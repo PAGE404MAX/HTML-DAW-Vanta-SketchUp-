@@ -1133,9 +1133,10 @@ window.addEventListener("keydown", function(e) {
      work, so you can play and keep navigating. */
   if (state.typingKeys && !ctrl && !e.altKey && FL_KEYMAP[e.code] != null) return;
 
-  /* drum browser: arrows walk the kit tree, Up/Down audition instantly.
-     Only active while the drum panel is open with a kit folder loaded, so
-     none of these keys collide with piano-roll shortcuts otherwise. */
+  /* side browser: arrows walk the kit list, Up/Down audition instantly.
+     Only active while the browser is open, a kit folder is loaded AND its
+     list has focus, so none of these keys collide with piano-roll
+     shortcuts otherwise. */
   if (kitKeysActive() && !ctrl && !e.altKey) {
     if (e.key === "ArrowDown") { e.preventDefault(); kitStep(1); return; }
     if (e.key === "ArrowUp") { e.preventDefault(); kitStep(-1); return; }

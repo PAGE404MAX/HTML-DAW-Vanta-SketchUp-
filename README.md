@@ -32,7 +32,8 @@ Or use any static server. The app uses strictly relative paths (`./css/...`, `./
 - `js/06-device-choice.js` — Mobile / PC startup choice.
 - `js/07-mobile.js` — mobile studio layout.
 - `js/08-advanced-playlist.js` — audio/automation clips, sampler, sidechain, ambient.
-- `js/09-fl-features.js` — FL muscle-memory batch: swing, metronome, rack velocity/menu, playlist tools, F8 browser, stamp/snap, arp tools.
+- `js/09-fl-features.js` — FL muscle-memory batch: swing, metronome, rack velocity/menu, playlist tools, F8 browser shell (left dock, tabs, search), stamp/snap, arp tools.
+- `js/10-side-browser.js` — left browser engine: folder import, IndexedDB persistence, inline waveform previews, drag-to-pad.
 
 Load order matters — scripts share globals. Do not reorder.
 
@@ -55,7 +56,7 @@ Notes use a palette-preserving enamel gradient (`fill` → `fill2`), slim 1px ed
 - **Mixer** — peak-hold caps on every meter (white line, ~1.5 s decay); double-click a fader to reset it (volume → unity, pan → center).
 - **Piano-roll tools II** — `Randomize` (`Alt+R` / Tools menu) opens an FL-style dialog with velocity ±, timing ± and pitch ± limits (pitch results snap to the active scale); `Flip Vertical / Flip Horizontal` in the Tools menu; `Ctrl+B` as a second `Ctrl+D` duplicate-after; `Alt+C` chop actually fires now (the menu label existed, the key binding didn't).
 - **Rack & mixer QoL** — `Alt+Z / Alt+U` zip-unzip the channel rack (compact rows, mute/solo stay); `Alt+L` locates the channel routed to the selected mixer insert — from any other view it does the reverse and jumps to the insert for the channel you're editing; while the typing keyboard is armed, Alt shortcuts never trigger a playing note.
-- **F8 browser** — right-side drawer with `PRESETS` (grouped by category, click = apply + audition a note) and `SAMPLES` (select + preview) tabs plus search. `BROWSER [F8]` button next to the view toggles; Esc closes.
+- **F8 browser — left dock** — the search browser now docks on the **left** and pushes the app (and the drum machine) aside instead of overlapping. Three tabs: **KIT** (default), **SAMPLES** (pads — select + preview), **PRESETS** (grouped, click = apply + audition). The KIT tab takes a whole folder of drums (`LOAD FOLDER…` or drop the folder anywhere on it), draws an **inline waveform** in every sample row (decoded in the background, peaks cached), and every row is **draggable onto a drum-machine pad**. The folder is stored in IndexedDB and **comes back after a reload** with no re-picking. Search filters the tree live; `Enter` loads the highlighted hit, `↑/↓` audition. The old embedded drum-machine import (`LOAD KIT…` / `LOAD FILES…` / the in-machine browser column) is gone — the side browser replaced it. `BROWSER [F8]` button next to the view toggles; Esc closes.
 - **Piano roll** — `STAMP` select (triad maj/min, dom7, maj7, sus4, power, octave) places whole chords; `SNAP` toggles snapping drawn notes to the highlighted scale (scale highlighting itself is untouched). Tools menu gains **Arp Up / Arp Down / Staccato / Humanize**.
 - **Keys** — `F5` playlist · `F6` channel rack · `F7` piano roll · `F8` browser · `F9` mixer (F1–F8 stay octave keys while the typing keyboard is on) · `Ctrl+R` export WAV. Undo/Redo buttons sit in the core bar.
 
@@ -68,4 +69,4 @@ Notes use a palette-preserving enamel gradient (`fill` → `fill2`), slim 1px ed
 
 ## Shortcuts
 
-`SPACE` play · `SHIFT+SPACE` stop · `TAB` synth · `S` slide · `G` ghost · `ALT+G` group pads · `SHIFT+RMB` quick-group · `ALT+R` randomize · `ALT+Z/U` rack zip · `ALT+L` locate · `CTRL+B` duplicate · `C` cycle colour · `F` fit · `F5–F9` views · `CTRL+R` export · `?` help. Full list in-app (`?`).
+`SPACE` play · `SHIFT+SPACE` stop · `TAB` synth · `S` slide · `G` ghost · `ALT+G` group pads · `SHIFT+RMB` quick-group · `ALT+R` randomize · `ALT+Z/U` rack zip · `ALT+L` locate · `CTRL+B` duplicate · `C` cycle colour · `F` fit · `F5–F9` views (`F8` = browser) · `CTRL+R` export · `?` help. Full list in-app (`?`).

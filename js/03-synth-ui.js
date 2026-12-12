@@ -564,9 +564,8 @@ function renderDrumPanel() {
   }
   grid.innerHTML = html;
   $("#drumMuteBtn").classList.toggle("on", !!(L && L.muted));
-  renderBrowser();
   renderInspector();
-  renderKitTree();
+  if (window.__flbRender) window.__flbRender(); else renderKitTree();
   renderPatternBar();
   renderStepGrid();
   wireModeSwitch();
@@ -841,68 +840,6 @@ function browserEntries() {
   names.sort(function(a, b) { return a.n.localeCompare(b.n); });
   return names;
 }
-function renderBrowser(filter) {
-  const list = $("#fileList");
-  if (!list) return;
-  const q = (filter || "").trim().toLowerCase();
-  const entries = browserEntries().filter(function(e) { return !q || e.n.toLowerCase().indexOf(q) >= 0; });
-  let html = "";
-  entries.forEach(function(e) {
-    html += '<div class="flRow' + (e.user ? " us" : "") + (e.i === drumUI.sel ? " on" : "") + '" data-elt="' + e.i + '">' +
-      '<span class="ic">' + (e.user ? "\u25a0" : "\u25cb") + '</span>' +
-      '<span class="nm">' + escapeHtml(e.n) + '</span>' +
-      '<span class="tg">' + (e.user ? "USER" : "SYNTH") + '</span></div>';
-  });
-  html += '<div class="flRow" id="browserLoad" style="border-top:1px solid var(--line);margin-top:4px;color:var(--accentTxt2)">' +
-    '<span class="ic">+</span><span class="nm">LOAD SAMPLE FILES&hellip;</span><span class="tg">BROWSE</span></div>';
-  if (!entries.length) html = '<div class="flEmpty">NO SAMPLES MATCH. LOAD YOUR OWN WAV / MP3 / OGG / FLAC FILES &mdash; THEY APPEAR HERE AND FILL THE RACK.</div>' + html;
-  list.innerHTML = html;
-  $("#browserCount").textContent = state.drums.filter(function(d) { return d.src === "FILE"; }).length + "/" + state.drums.length;
-  $$("#fileList .flRow[data-elt]").forEach(function(row) {
-    row.addEventListener("click", function() {
-      drumUI.sel = +row.dataset.elt;
-      renderInspector();
-      $$("#fileList .flRow").forEach(function(r) { r.classList.toggle("on", r === row); });
-    });
-    row.addEventListener("dblclick", function() { previewPad(drumUI.sel); });
-  });
-  const bl = $("#browserLoad");
-  if (bl) bl.addEventListener("click", openSampleBrowser);
-  const kl = $("#kitLoad"), kl2 = $("#kitLoad2"), kc = $("#kitClear"), ki = $("#kitInput");
-  if (kl && !kl.__wired) { kl.__wired = true; kl.addEventListener("click", function() { ki.click(); }); }
-  if (kl2 && !kl2.__wired) { kl2.__wired = true; kl2.addEventListener("click", function() { ki.click(); }); }
-  if (kc && !kc.__wired) {
-    kc.__wired = true;
-    kc.addEventListener("click", function() {
-      kit.open = false; kit.tree = []; kit.flat = []; kit.sel = -1; kit.root = "";
-      renderKitTree(); toast("KIT FOLDER CLOSED");
-    });
-  }
-  const tree = $("#kitTree");
-  if (tree && !tree.__wired) {
-    tree.__wired = true;
-    tree.addEventListener("dragover", function(e) { e.preventDefault(); tree.classList.add("dropHot"); });
-    tree.addEventListener("dragleave", function() { tree.classList.remove("dropHot"); });
-    tree.addEventListener("drop", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      tree.classList.remove("dropHot");
-      readDroppedItems(e.dataTransfer, function(files, isFolder) {
-        if (!files.length) return;
-        if (isFolder) handleKitFiles(files);
-        else handleSampleFiles(files);
-      });
-    });
-  }
-  if (ki && !ki.__wired) {
-    ki.__wired = true;
-    ki.addEventListener("change", function() {
-      handleKitFiles(this.files);
-      this.value = "";
-    });
-  }
-}
-
 /* ---------------------------------------------------------------
    DRUM KIT FOLDER BROWSER  (FL-style tree + arrow-key audition)
    ---------------------------------------------------------------
@@ -978,6 +915,19 @@ function buildKitTree(files, strip, rootLabel) {
 
 function flattenKit() {
   const out = [];
+  if (kit.query) {
+    /* search mode: a flat list of every sample whose name/path matches */
+    const q = kit.query;
+    (function walk(nodes) {
+      nodes.forEach(function(n) {
+        if (n.type === "folder") { walk(n.children); return; }
+        const hay = (n.name + " " + (n.path || "")).toLowerCase();
+        if (hay.indexOf(q) >= 0) { n.depth = 0; out.push(n); }
+      });
+    })(kit.tree);
+    kit.flat = out;
+    return out;
+  }
   (function walk(nodes, depth) {
     nodes.forEach(function(n) {
       n.depth = depth;
@@ -1005,13 +955,15 @@ function renderKitTree() {
   const nm = $("#kitName");
   if (nm) nm.textContent = kit.open ? kit.root : "NO FOLDER";
   if (!kit.open) {
-    box.innerHTML = '<div class="kEmpty">NO KIT FOLDER LOADED. HIT <b style="color:var(--accentTxt2)">LOAD DRUM KIT</b> AND PICK A FOLDER &mdash; OR DRAG ONE HERE &mdash; ITS SUBFOLDERS (808S, KICKS, SNARES, HATS&hellip;) APPEAR HERE. &#8593;&#8595; AUDITION &middot; &#8592;&#8594; COLLAPSE/EXPAND &middot; ENTER LOADS TO A PAD.</div>';
+    box.innerHTML = '<div class="kEmpty2">NO FOLDER LOADED. HIT <b>LOAD FOLDER&#8230;</b> AND PICK A DRUM FOLDER &mdash; OR DROP ONE HERE. SUBFOLDERS (808S, KICKS, SNARES, HATS&#8230;) BECOME THE TREE. <b>DRAG A ROW ONTO A PAD</b> TO LOAD IT &middot; CLICK TO AUDITION &middot; DBL-CLICK LOADS TO THE SELECTED PAD. THE FOLDER IS REMEMBERED ACROSS RELOADS.<br><button id="kitEmptyLoad">LOAD FOLDER&#8230;</button></div>';
+    const eb = $("#kitEmptyLoad");
+    if (eb) eb.addEventListener("click", function() { const kl = $("#kitLoad"); if (kl) kl.click(); });
     return;
   }
-  const rows = flattenKit();
+  const rows = flattenKit(); /* honors kit.query — the search box filters here */
   let html = "";
   if (!rows.length) {
-    html = '<div class="kEmpty">FOLDER CONTAINS NO WAV / MP3 / OGG / FLAC SAMPLES.</div>';
+    html = '<div class="kEmpty2">NO SAMPLES MATCH.</div>';
   }
   rows.forEach(function(n, i) {
     const vis = Math.min(n.depth, 5);
@@ -1024,9 +976,10 @@ function renderKitTree() {
         '<span class="kn">' + escapeHtml(n.name) + '</span>' +
         '<span class="kz">' + count + '</span></div>';
     } else {
-      html += '<div class="knode sample' + (i === kit.sel ? " on" : "") + '" data-krow="' + i + '" style="' + ind + '">' +
+      html += '<div class="knode sample' + (i === kit.sel ? " on" : "") + '" data-krow="' + i + '" draggable="true" style="' + ind + '" title="' + escapeHtml(n.path || n.name) + '">' +
         '<span class="kc">\u00b7</span>' +
-        '<span class="kn" title="' + escapeHtml(n.path || n.name) + '">' + escapeHtml(n.name) + '</span>' +
+        '<canvas class="kw" width="128" height="28"></canvas>' +
+        '<span class="kn">' + escapeHtml(n.name) + '</span>' +
         '<span class="kz">' + Math.max(1, Math.round((n.size || 0) / 1024)) + 'K</span>' +
         '<span class="kadd" data-kadd="' + i + '" title="Load into pad ' + (drumUI.sel + 1) + ' (Enter)">&#8629;</span></div>';
     }
@@ -1040,9 +993,19 @@ function renderKitTree() {
       const n = kit.flat[i];
       if (n.type === "folder") { n.open = !n.open; renderKitTree(); }
       else { renderKitTree(); previewKitSample(i); }
+      try { box.focus({ preventScroll: true }); } catch (err) { box.focus(); }
     });
     el.addEventListener("dblclick", function() { kitLoadToPad(+el.dataset.krow); });
   });
+  /* inline waveform previews — decoded progressively in the background (10) */
+  const fb = document.getElementById("flBrowser");
+  if (window.__sideWave && fb && !fb.classList.contains("hidden") && !box.classList.contains("hidden")) {
+    $$("#kitTree .knode.sample").forEach(function(el) {
+      const n = kit.flat[+el.dataset.krow];
+      const cv = el.querySelector("canvas.kw");
+      if (n && cv) window.__sideWave(cv, n);
+    });
+  }
   // keep the highlighted row in view
   const on = box.querySelector(".knode.on");
   if (on) {
@@ -1194,14 +1157,19 @@ function handleKitFiles(fileListObj) {
   if (!files.length) return;
   buildKitTree(files);
   renderKitTree();
+  if (window.__sidePersistKit) window.__sidePersistKit();
   const s = kitStats();
   toast("KIT \u00b7 " + kit.root + " \u00b7 " + s.folders + " FOLDERS \u00b7 " + s.samples + " SAMPLES");
   if (state.drumOpen) renderDrumPanel();
 }
 
-/* true while the drum browser should capture the arrow keys */
+/* true while the side browser's kit list should capture the arrow keys */
 function kitKeysActive() {
-  return state.drumOpen && kit.open && kit.flat.length > 0;
+  const t = document.getElementById("kitTree");
+  const fb = document.getElementById("flBrowser");
+  return !!(t && fb && !fb.classList.contains("hidden") && !t.classList.contains("hidden") &&
+    kit.open && kit.flat.length > 0 &&
+    (t === document.activeElement || t.contains(document.activeElement)));
 }
 
 function previewPad(i) {
@@ -1262,6 +1230,9 @@ function wirePadEvents() {
     el.addEventListener("dragleave", function() { el.classList.remove("drag"); });
     el.addEventListener("drop", function(e) {
       e.preventDefault(); el.classList.remove("drag");
+      /* a row dragged out of the side browser (10) hands over its File directly */
+      const sf = window.__sideDragFile;
+      if (sf) { window.__sideDragFile = null; loadDrumFiles(i, [sf]); drumUI.sel = i; return; }
       const files = e.dataTransfer && e.dataTransfer.files;
       if (files && files.length) { loadDrumFiles(i, files); drumUI.sel = i; }
     });
@@ -1338,7 +1309,6 @@ function wireDrumUI() {
     L.muted = !L.muted;
     syncLayerUI(); renderDrumPanel();
   });
-  $("#drumLoad").addEventListener("click", openSampleBrowser);
   $("#sampleInput").addEventListener("change", function(e) {
     handleSampleFiles(e.target.files);
     e.target.value = "";
@@ -1391,6 +1361,8 @@ function wireDrumUI() {
     el.addEventListener("drop", function(e) {
       if (e.target.closest && e.target.closest(".pad")) return;
       e.preventDefault();
+      const sf = window.__sideDragFile;
+      if (sf) { window.__sideDragFile = null; loadDrumFiles(drumUI.sel, [sf]); return; }
       if (e.dataTransfer.files && e.dataTransfer.files.length) handleSampleFiles(e.dataTransfer.files);
     });
   });

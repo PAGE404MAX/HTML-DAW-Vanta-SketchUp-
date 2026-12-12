@@ -66,8 +66,8 @@ flStyle([
   ".flCtx{position:fixed;z-index:400;background:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:180px;padding:3px}",
   ".flCtx .mi{padding:6px 9px;font-size:8.5px;letter-spacing:.06em;color:var(--txt);cursor:pointer;display:flex;justify-content:space-between;gap:14px}",
   ".flCtx .mi:hover{background:var(--accentSoft);color:var(--accentTxt2)}",
-  /* F8 browser drawer */
-  "#flBrowser{position:fixed;top:0;right:0;bottom:0;width:300px;background:var(--panel);border-left:1px solid var(--line2);z-index:300;display:flex;flex-direction:column}",
+  /* F8 browser drawer — docked LEFT; body.flb-open (10) shifts the app right */
+  "#flBrowser{position:fixed;top:0;left:0;bottom:0;width:300px;background:var(--panel);border-right:1px solid var(--line2);z-index:300;display:flex;flex-direction:column}",
   "#flBrowser.hidden{display:none}",
   ".flbHead{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--line2);font-size:9px;letter-spacing:.14em;color:var(--hi)}",
   ".flbHead button{font-size:9px;padding:1px 7px;border:1px solid var(--line2);background:var(--field);color:var(--txt);cursor:pointer;border-radius:2px}",
@@ -674,7 +674,7 @@ flWhen("#mixStrips", function(strips) {
 });
 
 /* ======================================================= F8 BROWSER ======== */
-var flbTab = "presets";
+var flbTab = "kit";
 (function buildFlBrowser() {
   var el = document.createElement("aside");
   el.id = "flBrowser";
@@ -682,15 +682,31 @@ var flbTab = "presets";
   el.innerHTML =
     '<div class="flbHead"><strong>BROWSER</strong><button id="flbClose" title="Close (Esc)">&#10005;</button></div>' +
     '<input id="flbSearch" placeholder="SEARCH&#8230;" spellcheck="false">' +
-    '<div class="flbTabs"><button data-tab="presets" class="on">PRESETS</button><button data-tab="samples">SAMPLES</button></div>' +
-    '<div id="flbList"></div>';
+    '<div class="flbTabs"><button data-tab="kit" class="on">KIT</button><button data-tab="samples">SAMPLES</button><button data-tab="presets">PRESETS</button></div>' +
+    '<div id="kitBar"><button id="kitLoad" title="Pick a drum folder — its subfolders become the tree">LOAD FOLDER&#8230;</button>' +
+    '<button id="kitClear" title="Clear the folder from the browser">&#10005;</button><span id="kitName">NO FOLDER</span></div>' +
+    '<div id="flbList"></div>' +
+    '<div id="kitTree" tabindex="-1"></div>';
   document.body.appendChild(el);
 
   function renderFlBrowser() {
     var list = document.getElementById("flbList");
-    if (!list) return;
+    var tree = document.getElementById("kitTree");
     var qEl = document.getElementById("flbSearch");
     var q = ((qEl && qEl.value) || "").trim().toLowerCase();
+    if (flbTab === "kit") {
+      if (list) list.classList.add("hidden");
+      if (tree) tree.classList.remove("hidden");
+      kit.query = q;
+      renderKitTree();
+      return;
+    }
+    if (!list) return;
+    if (tree) {
+      tree.classList.add("hidden");
+      if (tree.contains(document.activeElement)) tree.blur();
+    }
+    kit.query = "";
     var html = "";
     if (flbTab === "presets") {
       var groups = {};
@@ -761,10 +777,12 @@ var flbTab = "presets";
   });
 
   window.__flbRender = renderFlBrowser;
+  window.__flbTab = function() { return flbTab; };
   window.__flBrowserOpen = function() { return !el.classList.contains("hidden"); };
   window.__toggleFlBrowser = function(force) {
     var open = (force === undefined) ? el.classList.contains("hidden") : !!force;
     el.classList.toggle("hidden", !open);
+    document.body.classList.toggle("flb-open", open);
     if (open) {
       renderFlBrowser();
       var s = el.querySelector("#flbSearch");
@@ -780,7 +798,7 @@ flWhen("#viewToggles", function(vt) {
   var b = document.createElement("button");
   b.id = "btnBrowser";
   b.textContent = "BROWSER [F8]";
-  b.title = "FL browser — presets & samples (F8)";
+  b.title = "Left sample browser — kit folder, samples & presets (F8)";
   b.addEventListener("click", function() { if (window.__toggleFlBrowser) window.__toggleFlBrowser(); });
   vt.parentNode.insertBefore(b, vt.nextSibling);
 });

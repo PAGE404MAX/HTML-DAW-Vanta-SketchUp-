@@ -358,22 +358,12 @@
             <div id="songStrip"></div>
           </div>
           <div id="padFoot">
-            <button id="kitLoad2" title="Pick a drum kit folder">LOAD KIT&hellip;</button>
-            <button id="drumLoad">LOAD FILES&hellip;</button>
             <button id="drumReset">RESET TO SYNTH</button>
             <button id="drumShowRoll" title="Switch the piano roll to the drum layer">EDIT IN ROLL</button>
-            <span class="hint">DRAG &amp; DROP WAV / MP3 / OGG / FLAC</span>
+            <span class="hint">DRAG A SAMPLE FROM THE BROWSER &rarr; A PAD</span>
           </div>
         </div>
         <div id="drumRight">
-          <div class="secT"><span>BROWSER &middot; SAMPLES</span><b id="browserCount">0</b></div>
-          <div id="kitBar">
-            <button id="kitLoad" title="Pick a drum kit folder — its subfolders become the browser tree">LOAD DRUM KIT&hellip;</button>
-            <button id="kitClear" title="Close the kit folder">&#10005;</button>
-            <span id="kitName">NO FOLDER</span>
-          </div>
-          <div id="kitTree"></div>
-          <div id="fileList"></div>
           <div id="drumInsp">
             <div class="flCwBar"><span class="flCwDot"></span><div class="name" id="inspName">KICK</div><span class="flCwTag">CHANNEL SETTINGS</span></div>
             <div class="flKnobRow" id="inspMainKnobs">
@@ -509,6 +499,13 @@
           <div class="hrow"><span>Locate channel &harr; mixer insert</span><span>ALT+L</span></div>
           <div class="hrow"><span>Clone channel (settings + notes)</span><span>RMB ON CHANNEL NAME</span></div>
           <div class="hrow"><span>Playlist clip menu</span><span>RMB ON A CLIP</span></div>
+          <h4>BROWSER &middot; LEFT</h4>
+          <div class="hrow"><span>Open / close the browser</span><span>F8</span></div>
+          <div class="hrow"><span>Search the kit, pads, presets</span><span>TYPE IN SEARCH</span></div>
+          <div class="hrow"><span>Load a folder of drums</span><span>LOAD FOLDER &middot; DROP A FOLDER</span></div>
+          <div class="hrow"><span>Sample &rarr; pad</span><span>DRAG ROW ONTO PAD</span></div>
+          <div class="hrow"><span>Audition / load highlighted sample</span><span>CLICK &middot; ENTER</span></div>
+          <div class="hrow"><span>Folder remembered across reloads</span><span>AUTOMATIC</span></div>
           <h4>VIEW</h4>
           <div class="hrow"><span>Zoom at the cursor</span><span>SHIFT+WHEEL</span></div>
           <div class="hrow"><span>Scroll the roll</span><span>WHEEL</span></div>
@@ -594,5 +591,6 @@
 <script src="./js/07-mobile.js"></script>
 <script src="./js/08-advanced-playlist.js"></script>
 <script src="./js/09-fl-features.js"></script>
+<script src="./js/10-side-browser.js"></script>
 </body>
 </html>
