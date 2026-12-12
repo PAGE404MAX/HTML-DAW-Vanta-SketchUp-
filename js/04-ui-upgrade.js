@@ -135,7 +135,7 @@ body[data-view="mixer"] #rollWrap,body[data-view="mixer"] #laneWrap,body[data-vi
     // Side effects: preserve theme-reactivity and resize canvas for theme/device pixel ratio.
     const obs=new MutationObserver(()=>{if(document.body.dataset.view==='mixer')renderEQ();drawVis(true)});obs.observe(document.body,{attributes:true,attributeFilter:['data-theme']});
     window.addEventListener('resize',()=>{renderEQ();drawVis(true)});
-    window.__refreshPlaylist=renderPlaylist;window.__flPlaylist={get clips(){return clips},mk:function(o){o.id=++clipId;clips.push(o);return o},render:renderPlaylist};window.__refreshMixer=renderMixer;window.__drawVis=drawVis;
+    window.__refreshPlaylist=renderPlaylist;window.__flPlaylist={get clips(){return clips},mk:function(o){o.id=++clipId;clips.push(o);return o},render:renderPlaylist};window.__refreshMixer=renderMixer;window.__drawVis=drawVis;window.__mixerSelected=function(){return selected;};window.__selectMixerTrack=function(i){selected=Math.max(0,Math.min(16,+i||0));renderMixer();};
     subSwap();
   }
   function takeInto(id,parent){const e=document.getElementById(id);if(e)parent.appendChild(e)}

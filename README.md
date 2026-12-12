@@ -50,9 +50,11 @@ Notes use a palette-preserving enamel gradient (`fill` → `fill2`), slim 1px ed
 
 - **Swing** — slider in the Channel Rack header (`state.swing`, 0–100). Delays off-beat 16ths with a triangular curve: 100% = full triplet feel, downbeats never move so loops stay locked. Applied to live scheduling *and* WAV export; saved with the project.
 - **Metronome** — `METRO` button in the transport (moves next to Play/Stop on boot). Accent on every bar downbeat; live-only, never printed into exports.
-- **Channel Rack** — drag a step vertically (or wheel it) to set its velocity, with a velocity fill on every lit step; right-click a channel name for `FILL EVERY 2/4 STEPS`, `CLEAR STEPS`, `RANDOM VELOCITY`; the playing step column lights up while the rack view is open.
+- **Channel Rack** — drag a step vertically (or wheel it) to set its velocity, with a velocity fill on every lit step; right-click a channel name for `FILL EVERY 2/4 STEPS`, `CLEAR STEPS`, `RANDOM VELOCITY`, `CLONE CHANNEL` (copies settings + notes with fresh ids); the playing step column lights up while the rack view is open.
 - **Playlist tools** — `PENCIL / BRUSH / SLICE / MUTE / DELETE` in the view header (capture-phase handlers, so they coexist with the pencil defaults); brush drags paint a stroke as one undo step; mute dims the clip and silences it in playback and export; zoom buttons drive a `--plCell` CSS variable (16–72 px cells).
 - **Mixer** — peak-hold caps on every meter (white line, ~1.5 s decay); double-click a fader to reset it (volume → unity, pan → center).
+- **Piano-roll tools II** — `Randomize` (`Alt+R` / Tools menu) opens an FL-style dialog with velocity ±, timing ± and pitch ± limits (pitch results snap to the active scale); `Flip Vertical / Flip Horizontal` in the Tools menu; `Reverse Order` finally listed in the menu; `Ctrl+B` as a second `Ctrl+D` duplicate-after; `Alt+C` chop actually fires now (the menu label existed, the key binding didn't).
+- **Rack & mixer QoL** — `Alt+Z / Alt+U` zip-unzip the channel rack (compact rows, mute/solo stay); `Alt+L` locates the channel routed to the selected mixer insert — from any other view it does the reverse and jumps to the insert for the channel you're editing; while the typing keyboard is armed, Alt shortcuts never trigger a playing note.
 - **F8 browser** — right-side drawer with `PRESETS` (grouped by category, click = apply + audition a note) and `SAMPLES` (select + preview) tabs plus search. `BROWSER [F8]` button next to the view toggles; Esc closes.
 - **Piano roll** — `STAMP` select (triad maj/min, dom7, maj7, sus4, power, octave) places whole chords; `SNAP` toggles snapping drawn notes to the highlighted scale (scale highlighting itself is untouched). Tools menu gains **Arp Up / Arp Down / Staccato / Humanize**.
 - **Keys** — `F5` playlist · `F6` channel rack · `F7` piano roll · `F8` browser · `F9` mixer (F1–F8 stay octave keys while the typing keyboard is on) · `Ctrl+R` export WAV. Undo/Redo buttons sit in the core bar.
@@ -66,4 +68,4 @@ Notes use a palette-preserving enamel gradient (`fill` → `fill2`), slim 1px ed
 
 ## Shortcuts
 
-`SPACE` play · `SHIFT+SPACE` stop · `TAB` synth · `S` slide · `G` ghost · `ALT+G` group pads · `SHIFT+RMB` quick-group · `C` cycle colour · `F` fit · `F5–F9` views · `CTRL+R` export · `?` help. Full list in-app (`?`).
+`SPACE` play · `SHIFT+SPACE` stop · `TAB` synth · `S` slide · `G` ghost · `ALT+G` group pads · `SHIFT+RMB` quick-group · `ALT+R` randomize · `ALT+Z/U` rack zip · `ALT+L` locate · `CTRL+B` duplicate · `C` cycle colour · `F` fit · `F5–F9` views · `CTRL+R` export · `?` help. Full list in-app (`?`).

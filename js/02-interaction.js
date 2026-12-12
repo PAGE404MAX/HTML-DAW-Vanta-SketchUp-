@@ -760,6 +760,9 @@ function runCmd(cmd) {
     case "arpdn": toolArpDn(); break;
     case "staccato": toolStaccato(); break;
     case "humanize": toolHumanize(); break;
+    case "randomize": toolRandomize(); break;
+    case "flipv": toolFlipV(); break;
+    case "fliph": toolFlipH(); break;
   }
   closeMenu();
 }
@@ -1029,8 +1032,8 @@ window.addEventListener("keydown", function(e) {
   if (ctrl) return;
 
   // only swallow Z / X when the letter is not a modified shortcut
-  if (e.code === "KeyZ" && !e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); flOctave(-1); return; }
-  if (e.code === "KeyX" && !e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); flOctave(1); return; }
+  if (e.code === "KeyZ" && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); flOctave(-1); return; }
+  if (e.code === "KeyX" && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); flOctave(1); return; }
   if (e.altKey && e.code === "KeyG") {
     e.preventDefault(); e.stopImmediatePropagation();
     if (typeof openPadGroupPrompt === "function") openPadGroupPrompt();
@@ -1043,6 +1046,9 @@ window.addEventListener("keydown", function(e) {
     return;
   }
   if (e.code === "Escape") { flAllOff(); return; }
+  /* Alt is shortcuts-only (Alt+Q quantize, Alt+H strum, Alt+R randomize…) —
+     never let a modified key trigger a playing note. */
+  if (e.altKey) return;
   if (flNoteOn(e.code)) {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -1160,6 +1166,7 @@ window.addEventListener("keydown", function(e) {
       e.preventDefault(); switchLayer(1); return;
     case "c": case "C":
       if (ctrl) { e.preventDefault(); copySelection(); return; }
+      if (e.altKey) { e.preventDefault(); toolChop(); return; }
       e.preventDefault();
       if (e.shiftKey) cycleColor(); else if (window.__setAppView) window.__setAppView("channel"); else cycleColor();
       return;
@@ -1177,6 +1184,7 @@ window.addEventListener("keydown", function(e) {
       if (ctrl) return;
       e.preventDefault(); cycleTheme(); return;
     case "b": case "B":
+      if (ctrl) { e.preventDefault(); duplicateSelection(); return; }
       e.preventDefault(); openDrums(); return;
     case "1": case "2": case "3": case "4": case "5": case "6": case "7": case "8": case "9": case "0":
       e.preventDefault(); applyTheme(THEMES[e.key === "0" ? 9 : (+e.key - 1)].id); return;
@@ -1192,6 +1200,7 @@ window.addEventListener("keydown", function(e) {
       e.preventDefault(); if (window.__setAppView) window.__setAppView("mixer"); return;
     case "r": case "R":
       if (ctrl) { e.preventDefault(); if (typeof exportWav === "function") exportWav(); }
+      else if (e.altKey) { e.preventDefault(); toolRandomize(); }
       return;
     case "f": case "F":
       e.preventDefault(); fitView(); return;
@@ -1217,6 +1226,10 @@ window.addEventListener("keydown", function(e) {
       return;
     case "z": case "Z":
       if (ctrl) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      else if (e.altKey) { e.preventDefault(); flSetRackZip(true); }
+      return;
+    case "u": case "U":
+      if (e.altKey) { e.preventDefault(); flSetRackZip(false); }
       return;
     case "y": case "Y":
       if (ctrl) { e.preventDefault(); redo(); }
@@ -1226,6 +1239,7 @@ window.addEventListener("keydown", function(e) {
       return;
     case "l": case "L":
       if (ctrl) { e.preventDefault(); toolLegato(); }
+      else if (e.altKey) { e.preventDefault(); flLocateChannel(); }
       return;
     case "h": case "H":
       if (e.altKey) { e.preventDefault(); toolStrum(); }

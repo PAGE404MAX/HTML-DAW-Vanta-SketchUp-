@@ -445,7 +445,8 @@ flWhen("#channelRows", function(box) {
       { label: "FILL EVERY 2 STEPS", fn: function() { fillSteps(ch, 2); } },
       { label: "FILL EVERY 4 STEPS", fn: function() { fillSteps(ch, 4); } },
       { label: "CLEAR STEPS", fn: function() { clearSteps(ch); } },
-      { label: "RANDOM VELOCITY", fn: function() { randomVel(ch); } }
+      { label: "RANDOM VELOCITY", fn: function() { randomVel(ch); } },
+      { label: "CLONE CHANNEL", fn: function() { cloneChannel(ch); } }
     ]);
   });
 
@@ -1694,3 +1695,244 @@ flWhen("#plGrid", function(grid) {
 try { flPaintInsp(); } catch (e) {}
 try { if (window.__renderPadGroups) window.__renderPadGroups(); } catch (e) {}
 try { flSyncKnobs(); } catch (e) {}
+
+/* =========================================================================
+   TIER-2 BATCH — Randomize (FL dialog) · Flip V/H · Rack zip (Alt+Z/U) ·
+   Locate channel↔insert (Alt+L) · Clone channel (RMB).  FL muscle memory.
+   ========================================================================= */
+
+/* ---- FL-style tool dialog: sliders + APPLY, Enter applies, Esc cancels ---- */
+function flToolDialog(title, fields, onApply) {
+  var box = document.getElementById("flToolModal");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "flToolModal";
+    box.className = "hidden";
+    box.innerHTML = '<div id="flToolBox"><div class="flCwBar"><span class="flCwDot"></span><strong id="flToolTitle"></strong></div>' +
+      '<div id="flToolFields"></div>' +
+      '<div class="flBtnRow"><button id="flToolOk" class="primary">APPLY</button><button id="flToolCancel">CANCEL</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener("click", function(e) { if (e.target === box) box.classList.add("hidden"); });
+    box.addEventListener("keydown", function(ev) {
+      ev.stopPropagation(); /* the modal owns the keyboard while it is open */
+      if (ev.key === "Enter") { ev.preventDefault(); var ok = document.getElementById("flToolOk"); if (ok) ok.click(); }
+      else if (ev.key === "Escape") { ev.preventDefault(); box.classList.add("hidden"); }
+    });
+  }
+  document.getElementById("flToolTitle").textContent = title;
+  var fieldsEl = document.getElementById("flToolFields");
+  fieldsEl.innerHTML = "";
+  fields.forEach(function(f) {
+    var row = document.createElement("div");
+    row.className = "flToolField";
+    row.innerHTML = '<div class="flMetaRow"><span>' + f.label + '</span><b id="ftv_' + f.id + '">' + f.fmt(f.val) + '</b></div>' +
+      '<input type="range" id="ft_' + f.id + '" min="' + f.min + '" max="' + f.max + '" value="' + f.val + '">';
+    fieldsEl.appendChild(row);
+    var inp = row.querySelector("input");
+    inp.addEventListener("input", function() {
+      document.getElementById("ftv_" + f.id).textContent = f.fmt(+inp.value);
+    });
+  });
+  document.getElementById("flToolOk").onclick = function() {
+    var vals = {};
+    fields.forEach(function(f) { vals[f.id] = +document.getElementById("ft_" + f.id).value; });
+    box.classList.add("hidden");
+    onApply(vals);
+  };
+  document.getElementById("flToolCancel").onclick = function() { box.classList.add("hidden"); };
+  box.classList.remove("hidden");
+  setTimeout(function() {
+    var first = fieldsEl.querySelector("input[type=range]");
+    if (first) first.focus();
+  }, 0);
+}
+
+/* ---- nearest-scale snap (mirrors the draw path's scale correction) ---- */
+function flSnapPitchToScale(pitch) {
+  if (!(window.__scaleSnap && window.__scaleTint)) return pitch;
+  var sc = window.__scaleTint();
+  if (!sc || !sc.length) return pitch;
+  var root = window.__scaleRoot || 0;
+  var pc = ((pitch - root) % 12 + 12) % 12;
+  if (sc.indexOf(pc) >= 0) return pitch;
+  var best = pitch, bd = 99;
+  for (var d = 1; d <= 6; d++) {
+    if (sc.indexOf((pc + d) % 12) >= 0 && d < bd) { best = pitch + d; bd = d; }
+    if (sc.indexOf(((pc - d) % 12 + 12) % 12) >= 0 && d < bd) { best = pitch - d; bd = d; }
+  }
+  return clamp(best, PITCH_MIN, PITCH_MAX);
+}
+
+/* ---- Randomize (Alt+R): FL dialog with velocity / timing / pitch limits ---- */
+function toolRandomize() {
+  var s = flToolNotes();
+  if (!s.length) { toast("NO NOTES"); return; }
+  flToolDialog("RANDOMIZE", [
+    { id: "vel", label: "VELOCITY \u00b1", min: 0, max: 100, val: 25, fmt: function(v) { return v + "%"; } },
+    { id: "time", label: "TIMING \u00b1", min: 0, max: 100, val: 15, fmt: function(v) { return v + "%"; } },
+    { id: "pitch", label: "PITCH \u00b1", min: 0, max: 12, val: 0, fmt: function(v) { return v + " st"; } }
+  ], function(v) {
+    pushHistory("randomize");
+    var snap = state.snap || 0.25;
+    s.forEach(function(n) {
+      if (v.vel) n.vel = clamp(Math.round(n.vel + (Math.random() * 2 - 1) * (v.vel / 100) * 127), 1, 127);
+      if (v.time) n.start = clamp(n.start + (Math.random() * 2 - 1) * (v.time / 100) * snap, 0, Math.max(0, totalBeats() - n.len));
+      if (v.pitch) {
+        n.pitch = clamp(n.pitch + Math.round((Math.random() * 2 - 1) * v.pitch), PITCH_MIN, PITCH_MAX);
+        if (window.__scaleSnap) n.pitch = flSnapPitchToScale(n.pitch);
+      }
+    });
+    commitHistory();
+    requestDraw(); requestLaneDraw();
+    toast("RANDOMIZED \u00b7 " + s.length + " NOTES");
+  });
+}
+
+/* ---- Flip vertical / horizontal (Tools menu) ---- */
+function toolFlipV() {
+  var s = flToolNotes();
+  if (s.length < 2) { toast("SELECT 2+ NOTES"); return; }
+  pushHistory("flip vertical");
+  var lo = Math.min.apply(null, s.map(function(n) { return n.pitch; }));
+  var hi = Math.max.apply(null, s.map(function(n) { return n.pitch; }));
+  s.forEach(function(n) { n.pitch = lo + hi - n.pitch; });
+  commitHistory();
+  requestDraw(); requestLaneDraw();
+  toast("FLIPPED VERTICALLY");
+}
+function toolFlipH() {
+  var s = flToolNotes();
+  if (s.length < 2) { toast("SELECT 2+ NOTES"); return; }
+  pushHistory("flip horizontal");
+  var lo = Math.min.apply(null, s.map(function(n) { return n.start; }));
+  var hi = Math.max.apply(null, s.map(function(n) { return n.start + n.len; }));
+  s.forEach(function(n) { n.start = Math.max(0, lo + hi - (n.start + n.len)); });
+  commitHistory();
+  requestDraw(); requestLaneDraw();
+  toast("FLIPPED HORIZONTALLY");
+}
+
+/* ---- Rack zip / unzip (Alt+Z / Alt+U): compact channel rows, FL style ---- */
+var flRackZipped = false;
+function flSetRackZip(on) {
+  var box = document.getElementById("channelRows");
+  if (!box) { toast("CHANNEL RACK NOT FOUND"); return; }
+  on = !!on;
+  if (flRackZipped === on) { toast(on ? "RACK ALREADY ZIPPED" : "RACK ALREADY UNZIPPED"); return; }
+  flRackZipped = on;
+  box.classList.toggle("zipped", on);
+  toast(on ? "RACK ZIPPED" : "RACK UNZIPPED");
+}
+
+/* ---- Locate (Alt+L): mixer→channel when the mixer is up, channel→mixer otherwise ---- */
+function flLocateChannel() {
+  if (document.body.dataset.view === "mixer" && window.__mixerSelected) {
+    var t = +window.__mixerSelected() || 0;
+    var i;
+    for (i = 0; i < state.drums.length; i++) {
+      var d = state.drums[i];
+      if (d && (d.mixerInsert || 0) === t) {
+        drumUI.sel = i;
+        openDrums(true);
+        toast("LOCATED \u00b7 " + (d.name || "PAD " + (i + 1)) + " \u2192 INSERT " + t);
+        return;
+      }
+    }
+    for (i = 0; i < state.layers.length; i++) {
+      var L = state.layers[i];
+      if (!L || isDrumLayer(L) || !L.patch) continue;
+      if ((L.patch.mixerInsert || 0) === t) {
+        state.active = i;
+        syncLayerUI();
+        toggleSynth(true);
+        toast("LOCATED \u00b7 " + (L.name || "LAYER " + (i + 1)) + " \u2192 INSERT " + t);
+        return;
+      }
+    }
+    toast("NOTHING ROUTED TO INSERT " + t);
+    return;
+  }
+  var insert = 0, who = "";
+  if (state.drumOpen) {
+    var pd = state.drums[drumUI.sel];
+    if (pd) { insert = pd.mixerInsert || 0; who = pd.name || "PAD " + (drumUI.sel + 1); }
+  }
+  if (!who) {
+    var AL = layer();
+    if (AL && AL.patch) { insert = AL.patch.mixerInsert || 0; who = AL.name || "LAYER"; }
+  }
+  if (window.__selectMixerTrack) window.__selectMixerTrack(insert);
+  if (window.__setAppView) window.__setAppView("mixer");
+  toast("INSERT " + insert + " \u00b7 " + (who || "MASTER"));
+}
+
+/* ---- Clone channel (RMB → CLONE CHANNEL): settings + notes, fresh ids ---- */
+function cloneChannel(ch) {
+  if (!ch) return;
+  if (ch.kind === "drum") {
+    if (!state.drums[ch.ix]) return;
+    if (state.drums.length >= 80) { toast("PAD LIMIT REACHED"); return; }
+  } else if (!ch.L) return;
+  pushHistory("clone channel");
+  if (ch.kind === "drum") {
+    var src = state.drums[ch.ix];
+    var newIx = state.drums.length;
+    var opts = {};
+    Object.keys(src).forEach(function(k) { if (k !== "id") opts[k] = src[k]; });
+    var copy = makeDrum(newIx, opts);
+    var added = 0;
+    ch.L.notes.slice().forEach(function(n) {
+      if (PITCH_MAX - n.pitch === ch.ix) {
+        ch.L.notes.push(makeNote(PITCH_MAX - newIx, n.start, n.len, n.vel, {
+          pan: n.pan, slide: n.slide, slideType: n.slideType, slideSemis: n.slideSemis, color: n.color
+        }));
+        added++;
+      }
+    });
+    state.drums.push(copy);
+    drumUI.sel = newIx;
+    renderDrumPanel();
+    if (window.__renderChannelRack) window.__renderChannelRack();
+    commitHistory();
+    toast("CLONED \u00b7 " + (copy.name || "PAD") + (added ? " \u00b7 " + added + " NOTES" : ""));
+  } else {
+    var L2 = ch.L;
+    var copyL = makeLayer(L2.name, L2.color);
+    copyL.patch = JSON.parse(JSON.stringify(L2.patch || {}));
+    copyL.notes = (L2.notes || []).map(function(n) {
+      return makeNote(n.pitch, n.start, n.len, n.vel, {
+        pan: n.pan, slide: n.slide, slideType: n.slideType, slideSemis: n.slideSemis, color: n.color
+      });
+    });
+    copyL.muted = !!L2.muted;
+    copyL.solo = !!L2.solo;
+    copyL.preset = L2.preset || null;
+    state.layers.push(copyL);
+    state.active = state.layers.length - 1;
+    syncLayerUI();
+    if (window.__renderChannelRack) window.__renderChannelRack();
+    commitHistory();
+    toast("CLONED \u00b7 " + copyL.name);
+  }
+}
+
+/* ---- styles: tool dialog + zipped rack ---- */
+(function() {
+  var st = document.createElement("style");
+  st.id = "flTools2Style";
+  st.textContent = [
+    "#flToolModal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:210}",
+    "#flToolModal.hidden{display:none!important}",
+    "#flToolBox{width:min(340px,92vw);background:var(--panel);border:1px solid var(--line3);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:9px;box-shadow:0 18px 50px rgba(0,0,0,.6)}",
+    "#flToolBox strong{font-weight:700;font-size:9px;letter-spacing:.1em;color:var(--txt)}",
+    "#flToolFields{display:flex;flex-direction:column;gap:8px}",
+    ".flToolField .flMetaRow{display:flex;justify-content:space-between;align-items:center;font-size:8.5px;letter-spacing:.06em;color:var(--dimTxt)}",
+    ".flToolField .flMetaRow b{font-size:10px;color:var(--txt);font-variant-numeric:tabular-nums}",
+    ".flToolField input[type=range]{width:100%;height:18px}",
+    "#channelRows.zipped .crRow{display:flex;align-items:center;height:24px;overflow:hidden;gap:4px;padding:0 4px}",
+    "#channelRows.zipped .crName{flex:1;min-width:0}",
+    "#channelRows.zipped .crName button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#channelRows.zipped .crRow input,#channelRows.zipped .crRow select,#channelRows.zipped .crStep{display:none!important}"
+  ].join("\n");
+  document.head.appendChild(st);
+})();
