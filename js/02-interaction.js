@@ -37,9 +37,18 @@ function notesInRect(x0, y0, x1, y1) {
 }
 
 /* ---------------- pointer down on piano roll ---------------- */
+/* double-tap / double-click erase bookkeeping: a "tap" is a press+release
+   that barely moved; the second clean tap on the SAME note within ~450 ms
+   erases it. eraseSuppress swallows an accidental 3rd press so a triple-tap
+   cannot immediately redraw the note we just deleted. */
+let tapDownPos = null, lastTap = null, eraseSuppress = null;
+
 rollCv.addEventListener("pointerdown", function(e) {
   closeMenu(); hideNoteProps();
   const p = canvasPos(e, rollCv);
+  tapDownPos = e.button === 0
+    ? { x: p.x, y: p.y, shift: e.shiftKey, alt: e.altKey, mod: e.ctrlKey || e.metaKey }
+    : null;
   ac();
   if (e.button === 2) e.preventDefault();
 
@@ -75,6 +84,15 @@ rollCv.addEventListener("pointerdown", function(e) {
   /* --- grid --- */
   const n = noteAt(p.x, p.y);
   const mod = e.ctrlKey || e.metaKey;
+
+  /* swallow the trailing press of an accidental triple-tap right after an
+     erase — otherwise it would land on the empty grid and redraw the note */
+  if (e.button === 0 && eraseSuppress &&
+      performance.now() - eraseSuppress.t < 400 &&
+      Math.abs(p.x - eraseSuppress.x) < 24 && Math.abs(p.y - eraseSuppress.y) < 24) {
+    eraseSuppress = null;
+    return;
+  }
 
   // right button: on a note = erase (drag to sweep), on empty grid = marquee box
   if (e.button === 2) {
@@ -319,6 +337,7 @@ function updateCursor(p) {
 
 /* ---------------- pointer up ---------------- */
 function endDrag() {
+  tapDownPos = null;
   if (dragKeyVoice) {
     auditionOff(dragKeyVoice, ac().currentTime);
     dragKeyVoice = null; dragKeyPitch = -1;
@@ -341,16 +360,66 @@ window.addEventListener("pointercancel", endDrag);
 rollCv.addEventListener("contextmenu", function(e) { e.preventDefault(); });
 velCv.addEventListener("contextmenu", function(e) { e.preventDefault(); });
 
-/* ---------------- double click: note properties ---------------- */
+/* ---------------- tap bookkeeping + double click: erase ---------------- */
+/* pointerup records a clean tap (≤8 px movement, no modifiers). The next
+   press on the SAME note within 450 ms erases it — this is the touch path;
+   the dblclick below covers mice whose click gap outlives that window.
+   A press that moves (a real drag) clears the pair, so tap-then-drag to
+   move a note can never erase it. */
+rollCv.addEventListener("pointerup", function(e) {
+  if (e.button !== 0 || !tapDownPos) return;
+  const down = tapDownPos;
+  tapDownPos = null;
+  const up = canvasPos(e, rollCv);
+  const isTap = Math.abs(up.x - down.x) <= 8 && Math.abs(up.y - down.y) <= 8;
+  const clean = !down.shift && !down.alt && !down.mod;
+  const inGrid = down.x >= PR.x0 && down.y > PR.gutterTop;
+  if (!isTap || !clean || !inGrid) { lastTap = null; return; }
+  const n = noteAt(down.x, down.y);
+  const now = performance.now();
+  if (n && lastTap && lastTap.id != null && lastTap.id === n.id &&
+      now - lastTap.t < 450 &&
+      Math.abs(down.x - lastTap.x) < 24 && Math.abs(down.y - lastTap.y) < 24) {
+    lastTap = null;
+    eraseSuppress = { t: now, x: down.x, y: down.y };
+    /* the press above already pushed a move snapshot (no movement happened);
+       removing now lets endDrag's commitHistory record the erase in one step */
+    removeNote(n.id);
+    if (isDrumLayer(layer())) syncPatternFromRoll();
+    requestDraw(); requestLaneDraw();
+    toast("ERASED");
+    return;
+  }
+  lastTap = { t: now, x: down.x, y: down.y, id: n ? n.id : null };
+});
+
 rollCv.addEventListener("dblclick", function(e) {
   const p = canvasPos(e, rollCv);
   if (p.x < PR.x0 || p.y < PR.gutterTop) return;
   const n = noteAt(p.x, p.y);
-  if (n) {
+  if (!n) return;
+  if (e.shiftKey) {
+    /* Shift+double-click keeps the old behaviour: note properties */
     if (!sel.has(n.id)) sel.set([n.id]);
     openNoteProps(n, e.clientX, e.clientY);
     requestDraw();
+    return;
   }
+  if (e.altKey || e.ctrlKey || e.metaKey) return; /* slide / marquee own these */
+  /* only erase when this really is a double click on the same note —
+     the recorder above has usually erased already (n would be null) */
+  const now = performance.now();
+  if (!lastTap || lastTap.id == null || lastTap.id !== n.id ||
+      now - lastTap.t >= 450 ||
+      Math.abs(p.x - lastTap.x) >= 24 || Math.abs(p.y - lastTap.y) >= 24) return;
+  lastTap = null;
+  eraseSuppress = { t: now, x: p.x, y: p.y };
+  pushHistory("erase");
+  removeNote(n.id);
+  commitHistory();
+  if (isDrumLayer(layer())) syncPatternFromRoll();
+  requestDraw(); requestLaneDraw();
+  toast("ERASED");
 });
 
 /* ---------------- wheel: scroll / zoom ---------------- */
