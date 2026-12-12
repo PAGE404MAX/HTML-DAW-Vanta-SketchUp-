@@ -1,1 +1,69 @@
-# HTML-DAW-Vanta-SketchUp-
+# Vanta SketchUp — Music Studio
+
+A zero-dependency browser DAW. Pure HTML5 + CSS3 + Web Audio API + Canvas. No build step, no bundler, no npm.
+
+## Run locally
+
+Serve the folder over HTTP (ES modules / fetch need HTTP, `file://` works for the core but is not recommended):
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000/
+```
+
+Or use any static server. The app uses strictly relative paths (`./css/...`, `./js/...`) so it works at `/` and under a subpath like `/repo/`.
+
+## Deploy to GitHub Pages
+
+1. Push `index.html`, `css/`, `js/` to the repo.
+2. In GitHub: **Settings → Pages → Source: GitHub Actions**.
+3. The workflow in `.github/workflows/deploy.yml` uploads the repo root as a static artifact — no build.
+
+## Structure
+
+- `index.html` — app shell (toolbar, piano roll, modals). Loads CSS + ordered classic scripts.
+- `css/app.css` — all styles + theme tokens (Vanta, mono, paper, chrome, lime + upgrades).
+- `js/00-core-engine.js` — utils, state, synth engine, sequencer, presets, MIDI.
+- `js/01-roll-renderer.js` — piano-roll canvas + FL-style notes (`drawNote`).
+- `js/02-interaction.js` — mouse / keyboard editing, drag, marquee, zoom.
+- `js/03-synth-ui.js` — synth modal, toolbar/transport, persistence, WAV export.
+- `js/04-ui-upgrade.js` — Playlist / Mixer / Channel Rack views.
+- `js/05-themes-upgrade.js` — extra themes (aqua, amber, ultraviolet, cobalt, bloodstone).
+- `js/06-device-choice.js` — Mobile / PC startup choice.
+- `js/07-mobile.js` — mobile studio layout.
+- `js/08-advanced-playlist.js` — audio/automation clips, sampler, sidechain, ambient.
+- `js/09-fl-features.js` — FL muscle-memory batch: swing, metronome, rack velocity/menu, playlist tools, F8 browser, stamp/snap, arp tools.
+
+Load order matters — scripts share globals. Do not reorder.
+
+## Piano-roll notes (FL-style, Vanta palette)
+
+Notes use a palette-preserving enamel gradient (`fill` → `fill2`), slim 1px edge, top sheen, bottom velocity strip, white selection outline with corner handles, and clipped labels. Geometry, slide behaviour, and velocity values are unchanged.
+
+## Channel Rack + Playlist (FL-style)
+
+- **Channel Rack** (`C`): 16-step rows with beat grouping, hover lift, and glow on active steps.
+- **Playlist** (`P`): 64-bar arrangement with rounded clips, mini note previews, and a glowing playhead.
+- **Block themes** (selector in each view header): `THEME MATCHED` (theme gradient), `AQUA` (cyan cyber gradient), `LIQUID GLASS` (translucent blur + highlight). Audio clips in Playlist share the same aqua / liquid-glass styles.
+
+## FL feature batch (`js/09-fl-features.js`)
+
+- **Swing** — slider in the Channel Rack header (`state.swing`, 0–100). Delays off-beat 16ths with a triangular curve: 100% = full triplet feel, downbeats never move so loops stay locked. Applied to live scheduling *and* WAV export; saved with the project.
+- **Metronome** — `METRO` button in the transport (moves next to Play/Stop on boot). Accent on every bar downbeat; live-only, never printed into exports.
+- **Channel Rack** — drag a step vertically (or wheel it) to set its velocity, with a velocity fill on every lit step; right-click a channel name for `FILL EVERY 2/4 STEPS`, `CLEAR STEPS`, `RANDOM VELOCITY`; the playing step column lights up while the rack view is open.
+- **Playlist tools** — `PENCIL / BRUSH / SLICE / MUTE / DELETE` in the view header (capture-phase handlers, so they coexist with the pencil defaults); brush drags paint a stroke as one undo step; mute dims the clip and silences it in playback and export; zoom buttons drive a `--plCell` CSS variable (16–72 px cells).
+- **Mixer** — peak-hold caps on every meter (white line, ~1.5 s decay); double-click a fader to reset it (volume → unity, pan → center).
+- **F8 browser** — right-side drawer with `PRESETS` (grouped by category, click = apply + audition a note) and `SAMPLES` (select + preview) tabs plus search. `BROWSER [F8]` button next to the view toggles; Esc closes.
+- **Piano roll** — `STAMP` select (triad maj/min, dom7, maj7, sus4, power, octave) places whole chords; `SNAP` toggles snapping drawn notes to the highlighted scale (scale highlighting itself is untouched). Tools menu gains **Arp Up / Arp Down / Staccato / Humanize**.
+- **Keys** — `F5` playlist · `F6` channel rack · `F7` piano roll · `F8` browser · `F9` mixer (F1–F8 stay octave keys while the typing keyboard is on) · `Ctrl+R` export WAV. Undo/Redo buttons sit in the core bar.
+
+## FL revamp · drums, sampler, pad groups
+
+- **Drum machine → FL Channel Settings** — the pad inspector is now FL's channel-settings window: title bar, `LEVEL / PAN / TUNE` as rotary knobs (drag vertically · wheel = fine, Shift = ×10 · double-click = reset), `SMP | INS | MISC` tabs. **SMP** shows a waveform canvas of the pad (built-in synths draw their one-shot shape) plus `REPLACE / PLAY / MUTE`; **INS** has a green AHDSR line-graph with per-pad envelope knobs — audible live, in previews, and in the WAV export, while FL one-shot defaults stay transparent; **MISC** shows the pad's group and source with `GROUP… / UNGROUP`.
+- **Sampler → FL layout** — top knob row `LEVEL · PAN · CUT · RES · PITCH` (LEVEL/PAN drive the patch, so channel pan now actually sounds), tabs rebuilt as `SMP | INS | MISC`. **SMP** keeps start/fades/root/loop and gains the sample-name row; **INS** keeps the DAHDSR (knobs + green graph) with the pitch/filter block; **MISC** holds `BEND RANGE` and `CUT ITSELF`.
+- **Pad groups (FL channel groups)** — `Shift+RMB` on a pad quick-groups it (creates `DRUMS` or the first existing group; inside a filtered view it toggles membership); `Shift+click` multi-selects pads; `Alt+G` opens FL's *Group selected channels* name popup — it auto-selects the current pad and works even while the typing keyboard is armed; `PgUp / PgDn` cycle groups instead of layers while the rack or drum machine is focused; the chip bar above the pads filters the grid (`ALL` ↔ groups). Groups, envelopes and the active group save with the project.
+- **Separate By Channel** — right-click a playlist clip: `SEPARATE BY CHANNEL` (shown for drum clips) splits it into one clip per pad — the first pad keeps the original clip (retitled to the channel name), the rest are placed on free tracks below. Pad clips play, preview and export only their own channel. The same menu carries `MUTE` / `DELETE`, replacing the old instant right-click delete.
+
+## Shortcuts
+
+`SPACE` play · `SHIFT+SPACE` stop · `TAB` synth · `S` slide · `G` ghost · `ALT+G` group pads · `SHIFT+RMB` quick-group · `C` cycle colour · `F` fit · `F5–F9` views · `CTRL+R` export · `?` help. Full list in-app (`?`).
