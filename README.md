@@ -29,8 +29,7 @@ Or use any static server. The app uses strictly relative paths (`./css/...`, `./
 - `js/03-synth-ui.js` — synth modal, toolbar/transport, persistence, WAV export.
 - `js/04-ui-upgrade.js` — Playlist / Mixer / Channel Rack views.
 - `js/05-themes-upgrade.js` — extra themes (aqua, amber, ultraviolet, cobalt, bloodstone).
-- `js/06-device-choice.js` — Mobile / PC startup choice.
-- `js/07-mobile.js` — mobile studio layout.
+- `js/07-mobile.js` — mobile studio layout (inactive — the app is PC-only now).
 - `js/08-advanced-playlist.js` — audio/automation clips, sampler, sidechain, ambient.
 - `js/09-fl-features.js` — FL muscle-memory batch: swing, metronome, rack velocity/menu, playlist tools, F8 browser shell (left dock, tabs, search), stamp/snap, arp tools.
 - `js/10-side-browser.js` — left browser engine: folder import, IndexedDB persistence, inline waveform previews, drag-to-pad.
