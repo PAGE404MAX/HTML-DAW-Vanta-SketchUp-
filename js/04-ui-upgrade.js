@@ -35,11 +35,11 @@ body[data-view="mixer"] #rollWrap,body[data-view="mixer"] #laneWrap,body[data-vi
 .viewHead strong{color:var(--hi);font-size:11px;letter-spacing:.2em}
 .plScroll{overflow:auto;border:1px solid var(--line2);max-height:calc(100vh - 135px)}
 .plHead,.plRow{display:grid;grid-template-columns:142px repeat(64,var(--plCell,36px));width:max-content}
-.plHead{position:sticky;top:0;z-index:5;background:var(--panel2);height:24px}
+.plHead{position:sticky;top:0;z-index:12;background:var(--panel2);height:24px}
 .plHead div{border-right:1px solid var(--line2);padding:5px 4px;font-size:8px;color:var(--dim);text-align:center}
 .plHead div:first-child{text-align:left;position:sticky;left:0;background:var(--panel2);z-index:6}
 .plRow{height:34px;background:var(--cvRowA)}.plRow:nth-child(odd){background:var(--cvRowB)}
-.plTrack{position:sticky;left:0;z-index:2;background:var(--panel);border-right:1px solid var(--line3)!important;display:flex;align-items:center;gap:5px;padding:0 4px!important;color:var(--hi)!important}
+.plTrack{position:sticky;left:0;z-index:11;background:var(--panel);border-right:1px solid var(--line3)!important;display:flex;align-items:center;gap:5px;padding:0 4px!important;color:var(--hi)!important}
 .plTrack b{font-size:8px;flex:1}.plTrack button{height:18px;padding:0 4px;font-size:7px}
 .plCell{position:relative;border-right:1px solid var(--cvBeatLine);border-bottom:1px solid var(--line);cursor:crosshair}
 .plCell.bar{border-right-color:var(--cvBarLine)}.plCell:hover{background:var(--accentSoft)}
@@ -298,7 +298,7 @@ body[data-view="mixer"] #rollWrap,body[data-view="mixer"] #laneWrap,body[data-vi
           if(!ph.isConnected){sc.__plRaf=0;return}
           const beat=state.playing?currentPlayhead():state.playhead;
           const tw=trackW(),cw=cellW();
-          ph.style.left=(tw+Math.max(0,beat/4)*cw)+'px';
+          ph.style.left=Math.max(tw+sc.scrollLeft,tw+Math.max(0,beat/4)*cw)+'px'; /* tuck under the header column when scrolled past */
           updateBand();
           sc.__plRaf=(state.playing||document.body.dataset.view==='playlist')?requestAnimationFrame(paint):0;
         };
