@@ -131,6 +131,7 @@ const state = {
   transportMode: "pattern",   // "pattern" = loop the working section, "song" = play the whole project
   loopStart: 0,
   loopEnd: 16,
+  loopSel: false,        // playlist ruler selection loops SONG playback
   master: 0.78,
   swing: 0,             // 0-100 FL-style shuffle of off-beat 16ths (100 = triplets)
   metro: false,         // metronome click track
@@ -2478,10 +2479,11 @@ function startPlay(fromBeat, forceFrom) {
   const ctx = ac();
   seq.startTime = ctx.currentTime + 0.06;
   const dr = (typeof transportRange === "function") ? transportRange() : null;
-  const lo = state.transportMode === "song" ? 0 : (dr ? dr.start : state.loopStart);
-  const hi = state.transportMode === "song" ? totalBeats() : (dr ? dr.end : state.loopEnd);
+  const songLoop = state.transportMode === "song" && !!state.loopSel;
+  const lo = state.transportMode === "song" ? (songLoop ? state.loopStart : 0) : (dr ? dr.start : state.loopStart);
+  const hi = state.transportMode === "song" ? (songLoop ? state.loopEnd : totalBeats()) : (dr ? dr.end : state.loopEnd);
   let want = fromBeat != null ? fromBeat : state.playhead;
-  if (state.transportMode === "song" && forceFrom !== false && (want >= hi - 0.001 || want < lo)) want = 0;
+  if (state.transportMode === "song" && forceFrom !== false && (want >= hi - 0.001 || want < lo)) want = songLoop ? lo : 0;
   seq.startBeat = clamp(want, lo, Math.max(lo, hi - 0.001));
   seq.scheduledTo = seq.startBeat;
   seq.voices.forEach(function(v) { v.stopNow(ctx.currentTime); });
@@ -2501,8 +2503,9 @@ function schedulerTick(force) {
   const song = state.transportMode === "song";
   // a drum PAT/SONG range overrides the ruler loop markers
   const dr = (typeof transportRange === "function") ? transportRange() : null;
-  const rangeEnd = song ? totalBeats() : (dr ? dr.end : state.loopEnd);
-  const rangeStart = song ? 0 : (dr ? dr.start : state.loopStart);
+  const songLoop = song && !!state.loopSel;
+  const rangeEnd = song ? (songLoop ? state.loopEnd : totalBeats()) : (dr ? dr.end : state.loopEnd);
+  const rangeStart = song ? (songLoop ? state.loopStart : 0) : (dr ? dr.start : state.loopStart);
   const horizonBeat = timeToBeat(now + LOOKAHEAD);
 
   if (force) {
@@ -2514,7 +2517,7 @@ function schedulerTick(force) {
   }
 
   if (seq.scheduledTo >= rangeEnd) {
-    if (song) {
+    if (song && !songLoop) {
       // SONG plays through once, then stops at the end of the project
       const stopAt = beatToTime(totalBeats(), ctx) + 0.35;
       setTimeout(function() {
@@ -2556,6 +2559,7 @@ function currentPlayhead() {
   const ctx = ac();
   let b = timeToBeat(ctx.currentTime);
   if (state.transportMode === "song") {
+    if (state.loopSel) return clamp(b < 0 ? state.loopStart : b, state.loopStart, Math.max(state.loopStart, state.loopEnd));
     return clamp(b < 0 ? 0 : b, 0, totalBeats());
   }
   const dr = (typeof transportRange === "function") ? transportRange() : null;

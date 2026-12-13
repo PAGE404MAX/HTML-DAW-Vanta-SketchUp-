@@ -592,17 +592,40 @@ flWhen("#channelRackView .viewHead", function(head) {
   var lab = document.createElement("label");
   lab.id = "swingCtl";
   lab.title = "FL-style shuffle — delays off-beat 16ths (100% = triplet feel)";
-  lab.innerHTML = 'SWING <input type="range" id="swingSlider" min="0" max="100" value="0"> <b id="swingVal" style="color:var(--accentTxt2)">0%</b>';
+  lab.innerHTML = 'SWING <span class="knobWrap"><input type="range" id="swingSlider" min="0" max="100" value="0"><i class="vknob" id="swingKnob"></i></span> <b id="swingVal" style="color:var(--accentTxt2)">0%</b>';
   head.insertBefore(lab, head.lastElementChild);
   var sl = lab.querySelector("#swingSlider");
   var val = lab.querySelector("#swingVal");
+  var knob = lab.querySelector("#swingKnob");
+  function paintKnob() {
+    if (!knob) return;
+    var v = Math.max(0, Math.min(100, +sl.value || 0));
+    knob.style.setProperty("--p", v / 100);
+    knob.dataset.v = Math.round(v);
+  }
+  if (knob) knob.addEventListener("pointerdown", function(e) {
+    e.preventDefault();
+    var sy = e.clientY, start = +sl.value;
+    knob.setPointerCapture(e.pointerId);
+    var mv = function(ev) {
+      var v = Math.max(0, Math.min(100, Math.round(start + (sy - ev.clientY) * 0.8)));
+      sl.value = String(v);
+      sl.dispatchEvent(new Event("input", { bubbles: true }));
+      paintKnob();
+    };
+    var up = function() { knob.removeEventListener("pointermove", mv); knob.removeEventListener("pointerup", up); };
+    knob.addEventListener("pointermove", mv);
+    knob.addEventListener("pointerup", up, { once: true });
+  });
   sl.addEventListener("input", function() {
     state.swing = +sl.value;
     val.textContent = sl.value + "%";
+    paintKnob();
   });
   window.__syncSwingUI = function() {
     sl.value = state.swing || 0;
     val.textContent = (state.swing || 0) + "%";
+    paintKnob();
   };
   window.__syncSwingUI();
 });
@@ -612,14 +635,60 @@ flWhen("#playlistView .viewHead", function(head) {
   if (document.getElementById("plToolBar")) return;
   var bar = document.createElement("span");
   bar.id = "plToolBar";
-  var tools = ["pencil", "brush", "slice", "mute", "delete"];
+  var tools = ["pencil", "brush", "delete", "mute", "slip", "slice", "select", "zoom", "playback"];
+  var titles = {
+    pencil: "Draw — click the grid to place clips",
+    brush: "Paint — drag to place clips back to back",
+    delete: "Delete clips",
+    mute: "Mute clips",
+    slip: "Slip — drag clip content left/right inside the window",
+    slice: "Slice clips at the click point",
+    select: "Select — marquee or click, then drag the selection",
+    zoom: "Zoom in (Alt+click = out)",
+    playback: "Playback / scrub the timeline"
+  };
   var html = "<b>TOOL</b>";
   tools.forEach(function(t) {
-    html += '<button data-tool="' + t + '"' + (t === "pencil" ? ' class="on"' : "") + ">" + t.toUpperCase() + "</button>";
+    html += '<button data-tool="' + t + '" title="' + titles[t] + '"' + (t === "pencil" ? ' class="on"' : "") + ">" +
+      (t === "playback" ? "SCRUB" : t.toUpperCase()) + "</button>";
   });
+  html += '<b style="margin-left:8px">SNAP</b><select id="plSnapSel" title="Playlist snap-to-grid (Line / Cell / 1/2 / 1/4 / 1/6 / None)">' +
+    '<option value="1">LINE</option><option value="1">CELL</option>' +
+    '<option value="0.125">1/2</option><option value="0.0625">1/4</option>' +
+    '<option value="0.0416666667">1/6</option><option value="0">NONE</option></select>';
+  html += '<button id="plStretchBtn" title="Stretch mode — drag clip edges to time-stretch Audio, Pattern and Automation clips (Shift+M)">STRETCH</button>';
   html += '<b style="margin-left:8px">ZOOM</b><button id="plZoomOut" title="Zoom out">&#8722;</button><button id="plZoomIn" title="Zoom in">+</button>';
   bar.innerHTML = html;
   head.appendChild(bar);
+
+  /* ---- globals used by the 04 / 08 clip handlers ---- */
+  window.__plSnap = 1;
+  window.__plSnapQ = function(v) {
+    var s = window.__plSnap;
+    return s ? Math.round(v / s) * s : v;
+  };
+  window.__plStretch = false;
+  window.__plMoveSet = function(cl) {
+    var out = [cl];
+    var flags = window.__playlistTrackFlags || [];
+    var t = cl.track;
+    var partner = -1;
+    if (flags[t] && flags[t].group && t > 0) partner = t - 1;
+    else if (flags[t + 1] && flags[t + 1].group && t + 1 < 15) partner = t + 1;
+    var all = (window.__playlistClips || []).slice();
+    var A = window.__advancedPlaylist;
+    if (A) all = all.concat(A.audio, A.automation);
+    var sel = all.filter(function(c) { return c.sel; });
+    if (sel.length) {
+      if (sel.indexOf(cl) < 0) sel.push(cl);
+      return sel;
+    }
+    if (partner >= 0) {
+      all.forEach(function(c) { if (c.track === partner && out.indexOf(c) < 0) out.push(c); });
+    }
+    return out;
+  };
+
   var levels = [16, 24, 36, 48, 72];
   var zi = 2;
   function applyZoom() {
@@ -627,16 +696,42 @@ flWhen("#playlistView .viewHead", function(head) {
     if (pv) pv.style.setProperty("--plCell", levels[zi] + "px");
     toast("PLAYLIST ZOOM · " + Math.round((levels[zi] / 36) * 100) + "%");
   }
+  window.__plZoom = function(d) {
+    zi = Math.max(0, Math.min(levels.length - 1, zi + d));
+    applyZoom();
+  };
+
+  var stretchBtn = bar.querySelector("#plStretchBtn");
+  function setStretch(on) {
+    window.__plStretch = !!on;
+    stretchBtn.classList.toggle("on", !!on);
+    toast("STRETCH " + (on ? "ON — DRAG CLIP EDGES TO STRETCH" : "OFF — EDGES TRIM"));
+  }
+  stretchBtn.addEventListener("click", function() { setStretch(!window.__plStretch); });
+  document.addEventListener("keydown", function(e) {
+    if (e.target.matches("input,select,textarea,[contenteditable=true]")) return;
+    if (e.shiftKey && e.code === "KeyM") {
+      e.preventDefault();
+      setStretch(!window.__plStretch);
+    }
+  });
+
+  var snapSel = bar.querySelector("#plSnapSel");
+  snapSel.addEventListener("change", function() {
+    window.__plSnap = +snapSel.value;
+    toast("SNAP · " + snapSel.options[snapSel.selectedIndex].text);
+  });
+
   bar.addEventListener("click", function(e) {
     var t = e.target.closest("[data-tool]");
     if (t) {
       window.__plTool = t.dataset.tool;
       bar.querySelectorAll("button[data-tool]").forEach(function(b) { b.classList.toggle("on", b === t); });
-      toast("PLAYLIST TOOL · " + t.dataset.tool.toUpperCase());
+      toast("PLAYLIST TOOL · " + (t.dataset.tool === "playback" ? "SCRUB" : t.dataset.tool.toUpperCase()));
       return;
     }
-    if (e.target.id === "plZoomOut") { zi = Math.max(0, zi - 1); applyZoom(); }
-    if (e.target.id === "plZoomIn") { zi = Math.min(levels.length - 1, zi + 1); applyZoom(); }
+    if (e.target.id === "plZoomOut") window.__plZoom(-1);
+    if (e.target.id === "plZoomIn") window.__plZoom(1);
   });
 });
 
@@ -654,10 +749,70 @@ flWhen("#plGrid", function(grid) {
     return window.__playlistClipId ? window.__playlistClipId() : (Date.now() % 1000000 + Math.floor(Math.random() * 1000));
   }
   function refresh() { if (window.__refreshPlaylist) window.__refreshPlaylist(); }
+  function adv() { return window.__advancedPlaylist || { audio: [], automation: [] }; }
+  function resolveClip(el) {
+    if (!el) return null;
+    if (el.classList.contains("plClip")) { var c = clipById(el.dataset.cid); return c ? { o: c, el: el } : null; }
+    if (el.dataset.aid != null) {
+      var a = adv().audio.filter(function(x) { return String(x.id) === String(el.dataset.aid); })[0];
+      return a ? { o: a, el: el } : null;
+    }
+    if (el.dataset.automation != null) {
+      var u = adv().automation.filter(function(x) { return String(x.id) === String(el.dataset.automation); })[0];
+      return u ? { o: u, el: el } : null;
+    }
+    return null;
+  }
+  function elOf(o) {
+    if (clips().indexOf(o) >= 0) return grid.querySelector('.plClip[data-cid="' + o.id + '"]');
+    if (adv().audio.indexOf(o) >= 0) return grid.querySelector('.advClip[data-aid="' + o.id + '"]');
+    return grid.querySelector('.advAutomation[data-automation="' + o.id + '"]');
+  }
+  function clearSel() {
+    clips().forEach(function(c) { c.sel = false; });
+    adv().audio.forEach(function(c) { c.sel = false; });
+    adv().automation.forEach(function(c) { c.sel = false; });
+  }
+  function cellGeom() {
+    var tr = grid.querySelector(".plTrack");
+    var cell = grid.querySelector(".plCell");
+    return {
+      tw: tr ? tr.getBoundingClientRect().width || 142 : 142,
+      cw: cell ? cell.getBoundingClientRect().width || 36 : 36
+    };
+  }
+  function placeArmed(track, bar) {
+    var a = window.__plArmed;
+    if (!a) return;
+    if (a.type === "pattern") {
+      pushHistory("place pattern clip");
+      clips().push({ id: newClipId(), track: track, bar: bar, len: 1, layer: a.layer });
+      commitHistory(); refresh();
+      toast("CLIP PLACED");
+    } else if (a.type === "audio") {
+      if (window.__placeAudioClip) window.__placeAudioClip(a.ref, track, bar);
+    } else if (a.type === "auto") {
+      window.__addAutomationClip(a.param, a.target, a.label, null, bar);
+    }
+  }
 
   /* capture phase: runs before the cell/clip handlers bound in renderPlaylist */
   grid.addEventListener("click", function(e) {
+    if (window.__plArmed) {
+      var cellA = e.target.closest(".plCell");
+      if (!cellA) return;
+      e.stopPropagation(); e.preventDefault(); e.stopImmediatePropagation();
+      placeArmed(+cellA.dataset.track, +cellA.dataset.bar);
+      return;
+    }
     var tool = window.__plTool || "pencil";
+    if (tool === "select" || tool === "zoom" || tool === "playback") {
+      /* acted on pointerdown — swallow the click so no cell is added */
+      if (e.target.closest(".plCell")) {
+        e.stopPropagation(); e.preventDefault(); e.stopImmediatePropagation();
+      }
+      return;
+    }
     if (tool === "brush") {
       /* the stroke already painted on pointerdown — swallow the click */
       if (e.target.closest(".plCell")) {
@@ -709,11 +864,7 @@ flWhen("#plGrid", function(grid) {
     }
   }, true);
 
-  /* contextmenu: keep right-click delete alive for every tool (existing
-     per-clip handler already does it — only block the pencil tool's cell-add
-     path from stealing focus). Nothing to do here. */
-
-  /* ---- tool pointerdown: block clip drag / cell add outside pencil ---- */
+  /* ---- pointerdown: pencil + slip pass through to the clip elements ---- */
   var painting = false;
   function paintAt(cell) {
     var t = +cell.dataset.track, b = +cell.dataset.bar;
@@ -725,22 +876,136 @@ flWhen("#plGrid", function(grid) {
   }
   grid.addEventListener("pointerdown", function(e) {
     var tool = window.__plTool || "pencil";
-    if (tool === "pencil") return;
-    if (!e.target.closest(".plCell")) return;   /* ruler seek + track M/S keep working */
+    if (tool === "pencil" || tool === "slip") return;   /* clip elements own draw + slip */
+    if (!e.target.closest(".plCell")) return;            /* ruler seek + track M/S keep working */
     e.stopPropagation(); e.stopImmediatePropagation();
-    if (tool !== "brush") return;               /* slice / mute / delete: no dragging */
     if (e.button !== 0) return;
-    if (e.target.closest(".plClip")) return;    /* no clip dragging while painting */
-    e.preventDefault();
-    pushHistory("paint clips");
-    paintAt(e.target.closest(".plCell"));
-    painting = true;
+    var g = cellGeom();
+    var snapQ = window.__plSnapQ || function(v) { return v; };
+
+    if (tool === "brush") {
+      if (e.target.closest(".plClip")) return;    /* no clip dragging while painting */
+      e.preventDefault();
+      pushHistory("paint clips");
+      paintAt(e.target.closest(".plCell"));
+      painting = true;
+      return;
+    }
+
+    if (tool === "select") {
+      var clipEl = e.target.closest(".plClip,.advClip,.advAutomation");
+      var tgt = resolveClip(clipEl);
+      var sx = e.clientX, sy = e.clientY, moved = false;
+      if (tgt) {
+        if (e.shiftKey) {
+          tgt.o.sel = !tgt.o.sel;
+          tgt.el.classList.toggle("sel", !!tgt.o.sel);
+          return;
+        }
+        if (!tgt.o.sel) {
+          clearSel();
+          grid.querySelectorAll(".plClip.sel,.advClip.sel,.advAutomation.sel").forEach(function(x) { x.classList.remove("sel"); });
+          tgt.o.sel = true;
+          tgt.el.classList.add("sel");
+        }
+        var set = (window.__plMoveSet ? window.__plMoveSet(tgt.o) : [tgt.o]);
+        set.forEach(function(o) { o._b0 = o.bar; });
+        tgt.o._t0 = tgt.o.track;
+        pushHistory("move clips");
+        var mv = function(ev) {
+          var dx = (ev.clientX - sx) / g.cw;
+          if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 4) moved = true;
+          if (!moved) return;
+          set.forEach(function(o) {
+            o.bar = Math.max(0, Math.min(63.99, +snapQ((o._b0 == null ? o.bar : o._b0) + dx).toFixed(4)));
+            var el = elOf(o);
+            if (el) el.style.transform = "translateX(" + (dx * g.cw) + "px)";
+          });
+          var dt = Math.round((ev.clientY - sy) / 34);
+          if (dt) tgt.o.track = Math.max(0, Math.min(15, tgt.o._t0 + dt));
+        };
+        var up = function() {
+          window.removeEventListener("pointermove", mv);
+          window.removeEventListener("pointerup", up);
+          set.forEach(function(o) { delete o._b0; var el = elOf(o); if (el) el.style.transform = ""; });
+          delete tgt.o._t0;
+          if (moved) { commitHistory(); refresh(); }
+        };
+        window.addEventListener("pointermove", mv);
+        window.addEventListener("pointerup", up);
+        return;
+      }
+      /* marquee over empty grid */
+      var sc0 = document.querySelector(".plScroll");
+      if (!sc0) return;
+      var r0 = sc0.getBoundingClientRect();
+      var mq = document.createElement("div");
+      mq.className = "plMarquee";
+      sc0.appendChild(mq);
+      var x0 = e.clientX, y0 = e.clientY;
+      var mv2 = function(ev) {
+        var l = Math.min(x0, ev.clientX), t = Math.min(y0, ev.clientY);
+        mq.style.left = (l - r0.left + sc0.scrollLeft) + "px";
+        mq.style.top = (t - r0.top + sc0.scrollTop) + "px";
+        mq.style.width = Math.abs(ev.clientX - x0) + "px";
+        mq.style.height = Math.abs(ev.clientY - y0) + "px";
+      };
+      var up2 = function() {
+        window.removeEventListener("pointermove", mv2);
+        window.removeEventListener("pointerup", up2);
+        var mr = mq.getBoundingClientRect();
+        mq.remove();
+        if (mr.width < 4 && mr.height < 4) {
+          clearSel();
+          grid.querySelectorAll(".plClip.sel,.advClip.sel,.advAutomation.sel").forEach(function(x) { x.classList.remove("sel"); });
+          return;
+        }
+        pushHistory("select clips");
+        clearSel();
+        grid.querySelectorAll(".plClip,.advClip,.advAutomation").forEach(function(el) {
+          var rr = el.getBoundingClientRect();
+          if (rr.left < mr.right && rr.right > mr.left && rr.top < mr.bottom && rr.bottom > mr.top) {
+            var t2 = resolveClip(el);
+            if (t2) { t2.o.sel = true; el.classList.add("sel"); }
+          }
+        });
+        commitHistory();
+      };
+      window.addEventListener("pointermove", mv2);
+      window.addEventListener("pointerup", up2);
+      return;
+    }
+
+    if (tool === "zoom") {
+      window.__plZoom(e.altKey ? -1 : 1);
+      return;
+    }
+
+    if (tool === "playback") {
+      var wasPlaying = state.playing;
+      if (state.playing) stopPlay();
+      var seek = function(ev) {
+        var scP = document.querySelector(".plScroll");
+        if (!scP) return;
+        var rp = scP.getBoundingClientRect();
+        var gg = cellGeom();
+        state.playhead = Math.max(0, ((ev.clientX - rp.left + scP.scrollLeft - gg.tw) / gg.cw) * 4);
+        requestDraw();
+      };
+      seek(e);
+      var mv3 = function(ev) { seek(ev); };
+      var up3 = function() {
+        window.removeEventListener("pointermove", mv3);
+        window.removeEventListener("pointerup", up3);
+        if (wasPlaying) startPlay(state.playhead, false);
+      };
+      window.addEventListener("pointermove", mv3);
+      window.addEventListener("pointerup", up3);
+      return;
+    }
+    /* mute / delete / slice: no dragging — the click path above handles them */
   }, true);
-  grid.addEventListener("pointermove", function(e) {
-    if (!painting) return;
-    var cell = e.target.closest(".plCell");
-    if (cell) paintAt(cell);
-  }, true);
+
   function endPaint() {
     if (!painting) return;
     painting = false;
@@ -2048,3 +2313,111 @@ function cloneChannel(ch) {
   ].join("\n");
   document.head.appendChild(st);
 })();
+
+
+/* ======================================================= CLIP PICKER ====== */
+flWhen("#playlistView", function(pv) {
+  if (pv.__flPicker) return;
+  pv.__flPicker = true;
+  window.__plFocus = window.__plFocus || "pattern";
+  var tabs = pv.querySelector(".plPickTabs");
+  var list = pv.querySelector("#plPickList");
+  if (!tabs || !list) return;
+  var AUTO_PRESETS = [
+    ["mixerVol", 0, "MASTER LEVEL"],
+    ["filter", -1, "FILTER CUTOFF"],
+    ["lagMix", 0, "LAG MIX"],
+    ["sideDepth", 0, "SIDECHAIN DEPTH"]
+  ];
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function renderPicker() {
+    tabs.querySelectorAll("button").forEach(function(b) {
+      b.classList.toggle("on", b.dataset.pk === window.__plFocus);
+    });
+    var html = "";
+    if (window.__plFocus === "pattern") {
+      (state.layers || []).forEach(function(L, i) {
+        html += '<div class="pkItem' + (i === state.active ? " on" : "") + '" data-layer="' + i +
+          '" title="Click to arm — then click the grid to place">' + esc(L.name || ("LAYER " + (i + 1))) +
+          ' <span style="color:var(--dim3)">· ' + ((L.notes || []).length) + "N</span></div>";
+      });
+    } else if (window.__plFocus === "audio") {
+      var seen = {}, any = false;
+      var A = window.__advancedPlaylist;
+      (A ? A.audio : []).forEach(function(c) {
+        if (seen[c.name]) return;
+        seen[c.name] = 1; any = true;
+        html += '<div class="pkItem' + (window.__plArmed && window.__plArmed.type === "audio" && window.__plArmed.ref === c.id ? " on" : "") +
+          '" data-audio="' + c.id + '" title="Click to arm — then click the grid to place">♫ ' + esc(c.name || "AUDIO") + "</div>";
+      });
+      if (!any) html = '<div class="pkEmpty">NO AUDIO CLIPS YET — USE + AUDIO IN THE TOOLBAR, DROP FILES ON THE GRID, OR SEND SAMPLES FROM THE BROWSER.</div>';
+    } else {
+      AUTO_PRESETS.forEach(function(pp, i) {
+        var on = window.__plArmed && window.__plArmed.type === "auto" && window.__plArmed.param === pp[0];
+        html += '<div class="pkItem' + (on ? " on" : "") + '" data-auto="' + i +
+          '" title="Click to arm — then click the grid to place">↗ ' + pp[2] + "</div>";
+      });
+    }
+    list.innerHTML = html;
+  }
+  window.__renderPlPicker = renderPicker;
+  tabs.addEventListener("click", function(e) {
+    var b = e.target.closest("button[data-pk]");
+    if (!b) return;
+    window.__plFocus = b.dataset.pk;
+    renderPicker();
+    if (window.__refreshPlaylist) window.__refreshPlaylist();
+  });
+  list.addEventListener("click", function(e) {
+    var it = e.target.closest(".pkItem");
+    if (!it) return;
+    if (it.dataset.layer != null) {
+      state.active = +it.dataset.layer;
+      if (typeof syncLayerUI === "function") syncLayerUI();
+      window.__plArmed = { type: "pattern", layer: state.active };
+      toast("ARMED · " + (state.layers[state.active].name || "PATTERN") + " → CLICK GRID");
+    } else if (it.dataset.audio != null) {
+      window.__plArmed = { type: "audio", ref: +it.dataset.audio };
+      toast("ARMED · AUDIO CLIP → CLICK GRID");
+    } else if (it.dataset.auto != null) {
+      var pp = AUTO_PRESETS[+it.dataset.auto];
+      window.__plArmed = { type: "auto", param: pp[0], target: pp[1], label: pp[2] };
+      toast("ARMED · " + pp[2] + " → CLICK GRID");
+    }
+    renderPicker();
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.target.matches("input,select,textarea,[contenteditable=true]")) return;
+    if (e.code === "Escape" && window.__plArmed) {
+      window.__plArmed = null;
+      renderPicker();
+      toast("PLACEMENT CANCELLED");
+      return;
+    }
+    if ((e.code === "Delete" || e.code === "Backspace") && document.body.dataset.view === "playlist") {
+      var A = window.__advancedPlaylist;
+      var selP = (window.__playlistClips || []).filter(function(c) { return c.sel; });
+      var selA = A ? A.audio.filter(function(c) { return c.sel; }) : [];
+      var selU = A ? A.automation.filter(function(c) { return c.sel; }) : [];
+      if (!selP.length && !selA.length && !selU.length) return;
+      e.preventDefault();
+      pushHistory("delete selected clips");
+      selP.forEach(function(c) {
+        var ix = (window.__playlistClips || []).indexOf(c);
+        if (ix >= 0) window.__playlistClips.splice(ix, 1);
+      });
+      if (A) {
+        A.audio = A.audio.filter(function(c) { return !c.sel; });
+        A.automation = A.automation.filter(function(c) { return !c.sel; });
+      }
+      commitHistory();
+      if (window.__refreshPlaylist) window.__refreshPlaylist();
+      toast("SELECTED CLIPS DELETED");
+    }
+  });
+  renderPicker();
+});
