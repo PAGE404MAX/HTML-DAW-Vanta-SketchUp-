@@ -1135,3 +1135,134 @@ body #toolbar button:active{
 #playlistView .plPickList .pkItem span{font-weight:400}
 #plToolBar select{height:19px;font-size:7.5px;background:var(--field);color:var(--txt);border:1px solid var(--line2);border-radius:2px}
 #plStretchBtn.on{border-color:var(--red);color:var(--accentTxt2);background:var(--accentSoft)}
+
+
+/* ==========================================================================
+   FL REMASTER · menu panels (.flMenu) — the menu-bar / playlist / clip menus
+   ========================================================================== */
+.flMenu{
+  position:fixed;z-index:1600;min-width:214px;max-width:330px;padding:4px;
+  background:var(--panel);border:1px solid var(--line2);color:var(--txt);
+  font-size:9px;letter-spacing:.06em;
+  box-shadow:0 12px 30px rgba(0,0,0,.55), inset 0 1px 0 color-mix(in srgb, var(--hi) 12%, transparent);
+}
+.flMenu.hidden{display:none}
+.flMenu .mi{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:5px 9px;cursor:pointer;color:var(--hi);white-space:nowrap;
+}
+.flMenu .mi:hover{background:var(--accentSoft);color:var(--accentTxt2)}
+.flMenu .mi.on{color:var(--accentTxt2)}
+.flMenu .mi .k{color:var(--dim);font-size:8px;letter-spacing:.04em}
+.flMenu .mtitle{
+  padding:6px 9px 3px;font-size:8px;letter-spacing:.16em;color:var(--dim);
+  text-transform:uppercase;
+}
+.flMenu .mdiv{height:1px;background:var(--line2);margin:4px 7px}
+.flSubMenu{z-index:1700}
+
+/* ==========================================================================
+   FL REMASTER · two-row toolbar — row 1 = Main Menu & Hint + window panels
+   ========================================================================== */
+#tbMenus{height:28px}
+@media (max-width:1500px){ #brandTitle{display:none} }
+
+/* ==========================================================================
+   FL REMASTER · Transport — round Record, tempo LCD, Time Panel (bar:beat:tick)
+   (coreBar-scoped rules live in the injected 04 sheet so they keep winning
+    over same-specificity app.css rules; these are cross-file helpers)
+   ========================================================================== */
+#coreBar #trModeStat{font-size:8px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+#coreBar #trModeStat b{color:var(--hi)}
+
+/* ==========================================================================
+   Playlist ▸ Drop-down ▸ View ▸ Behind clips  (7 modes — Vanta tokens only)
+   glass / aqua = liquid glass: translucent layers, specular sheen, inner depth
+   ========================================================================== */
+#plDrop{
+  height:18px;min-width:18px;padding:0 5px;font-size:8px;line-height:1;
+  color:var(--dim);background:transparent;border:1px solid transparent;
+}
+#plDrop:hover,#plDrop.on{color:var(--hi);border-color:var(--line2);background:var(--panel2)}
+
+/* Nothing — lanes transparent, only hairline structure */
+#plGrid[data-behind="nothing"] .plRow,
+#plGrid[data-behind="nothing"] .plRow:nth-child(odd){background:transparent}
+#plGrid[data-behind="nothing"] .plCell{border-bottom-color:color-mix(in srgb, var(--line) 40%, transparent)}
+#plGrid[data-behind="nothing"] .plCell.bar{border-right-color:color-mix(in srgb, var(--line2) 70%, transparent)}
+
+/* Plain — flat lane tint, bar lines only (no cell grid) */
+#plGrid[data-behind="plain"] .plRow,
+#plGrid[data-behind="plain"] .plRow:nth-child(odd){background:color-mix(in srgb, var(--panel) 74%, transparent)}
+#plGrid[data-behind="plain"] .plCell{border-right-color:transparent;border-bottom-color:transparent}
+#plGrid[data-behind="plain"] .plCell.bar{border-right-color:color-mix(in srgb, var(--line2) 85%, transparent)}
+
+/* Cel — the classic FL cell grid (default; identical to the shipped look) */
+
+/* Glass — liquid glass lanes: translucent frosted stack + specular + depth */
+#plGrid[data-behind="glass"] .plRow,
+#plGrid[data-behind="glass"] .plRow:nth-child(odd){
+  background:
+    linear-gradient(172deg,
+      color-mix(in srgb, var(--hi) 13%, transparent) 0%,
+      color-mix(in srgb, var(--panel) 40%, transparent) 34%,
+      color-mix(in srgb, var(--panel) 56%, transparent) 67%,
+      color-mix(in srgb, var(--bg) 32%, transparent) 100%);
+  backdrop-filter:blur(7px) saturate(1.25);
+  -webkit-backdrop-filter:blur(7px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--hi) 28%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--bg) 44%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--bg) 22%, transparent);
+}
+#plGrid[data-behind="glass"] .plCell{border-right-color:color-mix(in srgb, var(--hi) 9%, transparent);border-bottom-color:color-mix(in srgb, var(--hi) 7%, transparent)}
+#plGrid[data-behind="glass"] .plCell.bar{border-right-color:color-mix(in srgb, var(--hi) 24%, transparent)}
+#plGrid[data-behind="glass"] .plCell:hover{background:color-mix(in srgb, var(--accentSoft) 75%, transparent)}
+
+/* Aqua — glass with the theme accent tint + brighter refraction */
+#plGrid[data-behind="aqua"] .plRow,
+#plGrid[data-behind="aqua"] .plRow:nth-child(odd){
+  background:
+    linear-gradient(172deg,
+      color-mix(in srgb, var(--accent) 27%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 11%, transparent) 44%,
+      color-mix(in srgb, var(--panel) 50%, transparent) 100%);
+  backdrop-filter:blur(7px) saturate(1.45);
+  -webkit-backdrop-filter:blur(7px) saturate(1.45);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent) 46%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--bg) 42%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+#plGrid[data-behind="aqua"] .plCell{border-right-color:color-mix(in srgb, var(--accent) 17%, transparent);border-bottom-color:color-mix(in srgb, var(--accent) 11%, transparent)}
+#plGrid[data-behind="aqua"] .plCell.bar{border-right-color:color-mix(in srgb, var(--accent) 42%, transparent)}
+#plGrid[data-behind="aqua"] .plCell:hover{background:color-mix(in srgb, var(--accentSoft) 75%, transparent)}
+
+/* Solid — opaque lanes */
+#plGrid[data-behind="solid"] .plRow,
+#plGrid[data-behind="solid"] .plRow:nth-child(odd){background:var(--panel)}
+#plGrid[data-behind="solid"] .plCell{border-right-color:color-mix(in srgb, var(--line2) 80%, transparent);border-bottom-color:var(--line)}
+#plGrid[data-behind="solid"] .plCell.bar{border-right-color:color-mix(in srgb, var(--hi) 55%, transparent)}
+
+/* Solid (more contrast) — alternating opaque lanes, strong separators */
+#plGrid[data-behind="solid2"] .plRow{background:var(--panel)}
+#plGrid[data-behind="solid2"] .plRow:nth-child(odd){background:var(--panel2)}
+#plGrid[data-behind="solid2"] .plCell{border-right-color:var(--line2);border-bottom-color:var(--line2)}
+#plGrid[data-behind="solid2"] .plCell.bar{border-right-color:var(--hi)}
+
+/* Optional liquid-glass track headers (View ▸ Liquid glass headers) */
+#plGrid[data-headers="glass"] .plTrack{
+  background:
+    linear-gradient(170deg,
+      color-mix(in srgb, var(--hi) 16%, transparent) 0%,
+      color-mix(in srgb, var(--panel) 60%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 46%, transparent) 100%);
+  backdrop-filter:blur(9px) saturate(1.35);
+  -webkit-backdrop-filter:blur(9px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--hi) 32%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--bg) 52%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--bg) 26%, transparent);
+  text-shadow:0 1px 2px var(--bg);
+  border-right-color:color-mix(in srgb, var(--hi) 20%, transparent)!important;
+}

@@ -206,6 +206,15 @@
     row.appendChild(mb);
     row.appendChild(hint);
     tb.insertBefore(row, tb.firstChild);
+    /* FL two-row layout: row 1 also hosts the transport status and the
+       Shortcut / Window panel (5 view toggles + BROWSER) to the right of the
+       live Hint Bar, exactly like the toolbar's right-hand icon cluster. */
+    var stat = document.getElementById("trModeStat");
+    if (stat) row.insertBefore(stat, hint);
+    var vt = document.getElementById("viewToggles");
+    if (vt) row.appendChild(vt);
+    var bb = document.getElementById("btnBrowser");
+    if (bb) row.appendChild(bb);
 
     /* the legacy TOOLS / MENU button is superseded by the menu bar */
     var old = document.getElementById("menuOpen");
@@ -235,16 +244,17 @@
   /* ---------------- playback scrubber ---------------- */
   function buildScrubber() {
     if (document.getElementById("scrubBar")) return;
-    var row1 = document.querySelector("#toolbar .tb-row");
-    if (!row1) return;
+    var host = document.getElementById("timePanel") ||
+               document.getElementById("coreBar") ||
+               document.querySelector("#toolbar .tb-row");
+    if (!host) return;
     var scrub = document.createElement("div");
     scrub.id = "scrubBar";
     scrub.title = "Playback scrubber — drag to seek";
     var pos = document.createElement("i");
     pos.id = "scrubPos";
     scrub.appendChild(pos);
-    var playBtn = document.getElementById("btnPlay");
-    row1.insertBefore(scrub, playBtn || null);
+    host.appendChild(scrub);
 
     var lastPct = -1;
     setInterval(function () {
@@ -254,6 +264,16 @@
       if (Math.abs(pct - lastPct) < 0.0005) return;
       lastPct = pct;
       pos.style.left = (pct * 100) + "%";
+      var ro = document.getElementById("timeReadout");
+      if (ro) {
+        var bb = Math.max(0, b);
+        var bar = Math.floor(bb / 4) + 1;
+        var beat = Math.floor(bb % 4) + 1;
+        var tick = Math.floor((bb - Math.floor(bb)) * 1000);
+        ro.textContent = String(bar).padStart(3, "0") + ":" +
+                         String(beat).padStart(2, "0") + ":" +
+                         String(tick).padStart(3, "0");
+      }
     }, 90);
 
     scrub.addEventListener("pointerdown", function (e) {
@@ -310,10 +330,76 @@
     });
   }
 
+  /* ---------------- Time Panel (bar:beat:tick LCD + scrubber) ------------- */
+  function buildTimePanel() {
+    var core = document.getElementById("coreBar");
+    if (!core || document.getElementById("timePanel")) return;
+    var tp = document.createElement("div");
+    tp.id = "timePanel";
+    tp.title = "Song position — bar:beat:tick · drag the scrubber to seek";
+    var ro = document.createElement("span");
+    ro.id = "timeReadout";
+    ro.textContent = "001:01:000";
+    tp.appendChild(ro);
+    var anchor = document.getElementById("layerBox");
+    if (anchor) core.insertBefore(tp, anchor);
+    else core.appendChild(tp);
+  }
+
+  /* ---------------- Record (FL transport round red button) ---------------- */
+  function bindRecord() {
+    var core = document.getElementById("coreBar");
+    if (!core || document.getElementById("btnRec")) return;
+    var rec = document.createElement("button");
+    rec.id = "btnRec";
+    rec.title = "Record arm — while the transport plays, type on the BandLab keyboard (A S D F…) or click the flBar keys to record notes into the active layer";
+    rec.innerHTML = "\u25cf";
+    var stop = document.getElementById("btnStop");
+    if (stop && stop.parentNode === core) core.insertBefore(rec, stop.nextSibling);
+    else core.appendChild(rec);
+
+    var armed = false, pend = null;
+    rec.addEventListener("click", function () {
+      armed = !armed;
+      rec.classList.toggle("on", armed);
+      if (!armed) pend = null;
+      if (typeof toast === "function") {
+        toast(armed ? "RECORD ARMED \u00b7 PLAY + TYPE TO RECORD INTO THE ACTIVE LAYER"
+                    : "RECORD OFF");
+      }
+    });
+
+    /* note-on/off hooks installed by 02-interaction (flNoteOn / flNoteOff) */
+    window.__recNote = function (pitch) {
+      if (!armed || !state.playing) return;
+      var L = state.layers[state.active];
+      if (!L) return;
+      var ph = Math.max(0, Math.min(63.75,
+        (typeof currentPlayhead === "function") ? currentPlayhead() : state.playhead));
+      var note = makeNote(pitch, ph, Math.max(state.snap || 0.25, 0.25), 100,
+        { color: state.noteColor });
+      L.notes.push(note);
+      pend = note;
+      if (typeof requestDraw === "function") requestDraw();
+    };
+    window.__recOff = function (pitch) {
+      if (!pend || pend.pitch !== pitch) return;
+      var ph = (typeof currentPlayhead === "function") ? currentPlayhead() : state.playhead;
+      var len = ph - pend.start;
+      if (len > 0.1 && len <= 16) {
+        pend.len = len;
+        if (typeof requestDraw === "function") requestDraw();
+      }
+      pend = null;
+    };
+  }
+
   function init() {
     buildMenuBar();
+    buildTimePanel();
     buildScrubber();
     bindTempoLcd();
+    bindRecord();
   }
 
   if (document.readyState === "loading") {

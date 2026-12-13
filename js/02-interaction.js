@@ -954,6 +954,7 @@ function flNoteOn(code) {
   const v = auditionOn(state.active, pitch, null, null, {});
   flKeys.held[code] = { v: v, pitch: pitch };
   flKeys.shown[code] = pitch;
+  if (window.__recNote) { try { window.__recNote(pitch); } catch (err) { console.error(err); } }
   renderFLMap();
   return true;
 }
@@ -961,6 +962,7 @@ function flNoteOff(code) {
   const h = flKeys.held[code];
   if (!h) return false;
   auditionOff(h.v);
+  if (window.__recOff) { try { window.__recOff(h.pitch); } catch (err) { console.error(err); } }
   delete flKeys.held[code];
   delete flKeys.shown[code];
   renderFLMap();

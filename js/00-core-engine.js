@@ -132,6 +132,8 @@ const state = {
   loopStart: 0,
   loopEnd: 16,
   loopSel: false,        // playlist ruler selection loops SONG playback
+  behindClips: "cel",     // Playlist ▸ View ▸ Behind clips (nothing|plain|cel|glass|aqua|solid|solid2)
+  glassHeaders: false,    // optional liquid-glass playlist track headers
   master: 0.78,
   swing: 0,             // 0-100 FL-style shuffle of off-beat 16ths (100 = triplets)
   metro: false,         // metronome click track
