@@ -521,7 +521,8 @@ input[type="range"]::-moz-range-thumb{width:7px;height:15px;background:var(--thu
 #drumInsp input[type="range"]{width:100%}
 #drumBtns{display:flex;gap:5px}
 #drumBtns button{flex:1 1 0;height:22px;font-size:8.5px}
-#kitBar{display:flex;align-items:center;gap:5px;padding:6px 9px;border-bottom:1px solid var(--line2);background:var(--card)}
+#kitBar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:6px 9px;border-bottom:1px solid var(--line2);background:var(--card)}
+#kitBar #kitName{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kitBar button{height:19px;font-size:8px;padding:0 6px}
 #kitName{font-size:8px;letter-spacing:.1em;color:var(--dim2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto}
 #kitTree{max-height:212px;overflow:auto;border-bottom:1px solid var(--line2)}
