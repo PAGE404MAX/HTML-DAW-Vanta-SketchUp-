@@ -33,6 +33,7 @@ Or use any static server. The app uses strictly relative paths (`./css/...`, `./
 - `js/08-advanced-playlist.js` — audio/automation clips, sampler, sidechain, ambient.
 - `js/09-fl-features.js` — FL muscle-memory batch: swing, metronome, rack velocity/menu, playlist tools, F8 browser shell (left dock, tabs, search), stamp/snap, arp tools.
 - `js/10-side-browser.js` — left browser engine: folder import, IndexedDB persistence, inline waveform previews, drag-to-pad.
+- `js/11-lag-finder.js` — lag monitor (frame drops, long tasks, event-loop stalls) + the themed bottom-left sticker.
 
 Load order matters — scripts share globals. Do not reorder.
 
@@ -65,6 +66,10 @@ Notes use a palette-preserving enamel gradient (`fill` → `fill2`), slim 1px ed
 - **Sampler → FL layout** — top knob row `LEVEL · PAN · CUT · RES · PITCH` (LEVEL/PAN drive the patch, so channel pan now actually sounds), tabs rebuilt as `SMP | INS | MISC`. **SMP** keeps start/fades/root/loop and gains the sample-name row; **INS** keeps the DAHDSR (knobs + green graph) with the pitch/filter block; **MISC** holds `BEND RANGE` and `CUT ITSELF`.
 - **Pad groups (FL channel groups)** — `Shift+RMB` on a pad quick-groups it (creates `DRUMS` or the first existing group; inside a filtered view it toggles membership); `Shift+click` multi-selects pads; `Alt+G` opens FL's *Group selected channels* name popup — it auto-selects the current pad and works even while the typing keyboard is armed; `PgUp / PgDn` cycle groups instead of layers while the rack or drum machine is focused; the chip bar above the pads filters the grid (`ALL` ↔ groups). Groups, envelopes and the active group save with the project.
 - **Separate By Channel** — right-click a playlist clip: `SEPARATE BY CHANNEL` (shown for drum clips) splits it into one clip per pad — the first pad keeps the original clip (retitled to the channel name), the rest are placed on free tracks below. Pad clips play, preview and export only their own channel. The same menu carries `MUTE` / `DELETE`, replacing the old instant right-click delete.
+
+## Lag finder (`js/11-lag-finder.js`)
+
+Three probes watch the main thread — rAF frame times (frozen frames + rolling FPS), `PerformanceObserver` long tasks, and timer drift (event-loop stalls from queued callbacks, request overflows, import/decode pumps). After a 4 s boot warm-up, a sustained hiccup pops a slightly-blurred sticker in the **bottom-left corner** (over the DAW, mixer, 3x OSC, every view) naming the cause, e.g. `Found: frame drop 412ms`. It auto-hides after 14 s, re-arms after a 20 s cooldown, and dismisses on click. Common fixes: close extra browser tabs, pause playback during WAV export or a big folder import, avoid scrubbing while waveforms decode. Force it from the console with `__lagFinder.show('test')`.
 
 ## Shortcuts
 
