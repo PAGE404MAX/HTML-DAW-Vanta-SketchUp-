@@ -46,6 +46,7 @@ flStyle([
   ".crStep{position:relative;overflow:hidden}",
   ".crStep.on::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:calc(var(--v,1) * 100%);background:rgba(0,0,0,.35);pointer-events:none}",
   ".crStep.live{outline:2px solid var(--hi);outline-offset:-2px}",
+  "#channelRows .crRow.flSel{background:var(--sel);box-shadow:inset 3px 0 0 var(--red)}",
   "#channelRackView .viewHead label#swingCtl{display:inline-flex;align-items:center;gap:5px;font-size:8px;color:var(--dim)}",
   "#swingSlider{width:90px;accent-color:var(--red)}",
   /* mixer peak-hold cap */
@@ -263,6 +264,91 @@ function rackRowChannel(row) {
 }
 
 flWhen("#channelRows", function(box) {
+  /* ---- channel selection: Alt+click toggles a row, Alt+LMB drag = range ---- */
+  var flRackSel = new Set();
+  function rackSelKey(ch) { return ch ? ch.kind + ":" + ch.ix : null; }
+  function syncRackSel() {
+    var rows = box.querySelectorAll(".crRow");
+    var chans = rackChannels();
+    for (var i = 0; i < rows.length; i++) {
+      var k = rackSelKey(chans[i]);
+      rows[i].classList.toggle("flSel", !!(k && flRackSel.has(k)));
+    }
+  }
+  window.__flRackSelectedChannels = function() {
+    var out = [], chans = rackChannels();
+    for (var i = 0; i < chans.length; i++) {
+      var k = rackSelKey(chans[i]);
+      if (k && flRackSel.has(k)) out.push(chans[i]);
+    }
+    return out;
+  };
+  function selToast() {
+    if (flRackSel.size) toast(flRackSel.size + " CHANNEL" + (flRackSel.size > 1 ? "S" : "") + " SELECTED");
+  }
+  var rowDrag = null;
+  var rowSelGuard = 0;
+  /* Alt-select must not also toggle the step / open the channel: swallow the
+     click that follows the gesture (capture runs before the step listeners) */
+  box.addEventListener("click", function(e) {
+    if (!rowSelGuard || performance.now() - rowSelGuard > 800) { rowSelGuard = 0; return; }
+    rowSelGuard = 0;
+    e.stopPropagation();
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  function applyRowRange(rows, a, b, additive, base) {
+    var chans = rackChannels();
+    var lo = Math.min(a, b), hi = Math.max(a, b);
+    var next = additive ? new Set(base) : new Set();
+    for (var i = lo; i <= hi; i++) {
+      var k = rackSelKey(chans[i]);
+      if (k) next.add(k);
+    }
+    flRackSel = next;
+    syncRackSel();
+  }
+  box.addEventListener("pointerdown", function(e) {
+    if (e.button !== 0 || !e.altKey) return;
+    var row = e.target.closest(".crRow");
+    if (!row) return;
+    e.preventDefault();
+    var rows = Array.prototype.slice.call(box.querySelectorAll(".crRow"));
+    var idx = rows.indexOf(row);
+    if (idx < 0) return;
+    rowDrag = { rows: rows, anchor: idx, moved: false, shift: e.shiftKey, base: new Set(flRackSel) };
+    rowSelGuard = performance.now();
+    if (!e.shiftKey) flRackSel.clear();
+    try { box.setPointerCapture(e.pointerId); } catch (err) { /* fine without */ }
+  });
+  box.addEventListener("pointermove", function(e) {
+    if (!rowDrag) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var row = el && el.closest ? el.closest(".crRow") : null;
+    if (!row) return;
+    var idx = rowDrag.rows.indexOf(row);
+    if (idx < 0) return;
+    if (idx !== rowDrag.anchor) rowDrag.moved = true;
+    if (rowDrag.moved) applyRowRange(rowDrag.rows, rowDrag.anchor, idx, rowDrag.shift, rowDrag.base);
+  });
+  function endRowDrag() {
+    if (!rowDrag) return;
+    var d = rowDrag;
+    rowDrag = null;
+    if (!d.moved) {
+      var k = rackSelKey(rackChannels()[d.anchor]);
+      if (k) {
+        if (!d.shift) flRackSel.clear();
+        if (flRackSel.has(k)) flRackSel.delete(k);
+        else flRackSel.add(k);
+        syncRackSel();
+      }
+    }
+    selToast();
+  }
+  box.addEventListener("pointerup", endRowDrag);
+  box.addEventListener("pointercancel", endRowDrag);
+
   /* ---- velocity fill: repaint --v whenever the rack re-renders ---- */
   function paintVelocities() {
     var chans = rackChannels();
@@ -276,6 +362,7 @@ flWhen("#channelRows", function(box) {
         steps[st].style.setProperty("--v", ((n ? n.vel : 127) / 127).toFixed(3));
       }
     }
+    syncRackSel();
   }
   var paintQueued = false;
   var mo = new MutationObserver(function() {
@@ -290,6 +377,7 @@ flWhen("#channelRows", function(box) {
   var velDrag = null, crClickGuard = false, wheelPushed = false, wheelTimer = 0;
   box.addEventListener("pointerdown", function(e) {
     if (e.button !== 0) return;
+    if (e.altKey) return; /* Alt+LMB owns channel selection, not velocity */
     var step = e.target.closest(".crStep");
     if (!step) return;
     var row = step.closest(".crRow");
@@ -441,12 +529,18 @@ flWhen("#channelRows", function(box) {
     e.preventDefault();
     var ch = rackRowChannel(btn.closest(".crRow"));
     if (!ch) return;
+    /* with a multi-selection active, the menu runs on every selected channel */
+    var sel = window.__flRackSelectedChannels ? window.__flRackSelectedChannels() : [];
+    var multi = sel.length > 1 && sel.indexOf(ch) >= 0;
+    var targets = multi ? sel : [ch];
+    var sfx = targets.length > 1 ? " (" + targets.length + ")" : "";
+    var each = function(fn) { targets.forEach(fn); };
     showFlCtx(e.clientX, e.clientY, [
-      { label: "FILL EVERY 2 STEPS", fn: function() { fillSteps(ch, 2); } },
-      { label: "FILL EVERY 4 STEPS", fn: function() { fillSteps(ch, 4); } },
-      { label: "CLEAR STEPS", fn: function() { clearSteps(ch); } },
-      { label: "RANDOM VELOCITY", fn: function() { randomVel(ch); } },
-      { label: "CLONE CHANNEL", fn: function() { cloneChannel(ch); } }
+      { label: "FILL EVERY 2 STEPS" + sfx, fn: function() { each(function(t) { fillSteps(t, 2); }); } },
+      { label: "FILL EVERY 4 STEPS" + sfx, fn: function() { each(function(t) { fillSteps(t, 4); }); } },
+      { label: "CLEAR STEPS" + sfx, fn: function() { each(function(t) { clearSteps(t); }); } },
+      { label: "RANDOM VELOCITY" + sfx, fn: function() { each(function(t) { randomVel(t); }); } },
+      { label: "CLONE CHANNEL" + sfx, fn: function() { each(function(t) { cloneChannel(t); }); } }
     ]);
   });
 
@@ -1650,21 +1744,21 @@ flWhen("#plGrid", function(grid) {
     "#padGroups{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 8px;background:var(--panel);border:1px solid var(--line2);border-radius:5px}",
     ".pgLbl{font-weight:700;font-size:7.5px;letter-spacing:.1em;color:var(--dim3)}",
     ".pgChip{font-weight:700;font-size:8px;line-height:1;letter-spacing:.08em;padding:4px 7px;border:1px solid var(--line2);border-radius:3px;background:var(--black);color:var(--dim);cursor:pointer;transition:.12s}",
-    ".pgChip:hover{border-color:var(--accent);color:var(--txt)}",
-    ".pgChip.on{background:var(--accent);border-color:var(--accent);color:#000}",
+    ".pgChip:hover{border-color:var(--red);color:var(--txt)}",
+    ".pgChip.on{background:var(--red);border-color:var(--red);color:#000}",
     ".pgHint{font-weight:700;font-size:7.5px;letter-spacing:.05em;color:var(--dim3);opacity:.8}",
-    ".pad.gsel{box-shadow:0 0 0 1px var(--accent),0 0 10px rgba(255,170,40,.35)}",
+    ".pad.gsel{box-shadow:0 0 0 1px var(--red),0 0 10px rgba(var(--hot),.35)}",
     "#padGrid{flex:1 1 auto;min-height:0;overflow:auto}",
     "#drumInsp{max-height:66%;overflow-y:auto}",
     /* FL channel-settings chrome */
     ".flCwBar{display:flex;align-items:center;gap:6px;padding:5px 7px;background:var(--panel);border:1px solid var(--line2);border-radius:5px}",
-    ".flCwDot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto;box-shadow:0 0 6px var(--accent)}",
+    ".flCwDot{width:7px;height:7px;border-radius:50%;background:var(--red);flex:0 0 auto;box-shadow:0 0 6px var(--red)}",
     "#drumInsp .flCwBar .name{flex:1 1 auto;min-width:0}",
     ".flCwTag{font-weight:700;font-size:6.5px;letter-spacing:.1em;color:var(--dim3);flex:0 0 auto}",
     ".flTabs{display:flex;gap:3px}",
     ".flTabs button{flex:1;padding:5px 4px;font-weight:700;font-size:8.5px;line-height:1;letter-spacing:.1em;background:var(--black);border:1px solid var(--line2);border-radius:4px;color:var(--dim);cursor:pointer;transition:.12s}",
     ".flTabs button:hover{color:var(--txt);border-color:var(--line3)}",
-    ".flTabs button.on{background:var(--accent);border-color:var(--accent);color:#000}",
+    ".flTabs button.on{background:var(--red);border-color:var(--red);color:#000}",
     ".inspPage{display:flex;flex-direction:column;gap:6px}",
     ".inspPage.hidden{display:none!important}",
     "#inspWave{width:100%;height:74px;border:1px solid var(--line2);border-radius:4px;background:var(--black);display:block}",
@@ -1675,15 +1769,15 @@ flWhen("#plGrid", function(grid) {
     ".flMetaRow b{color:var(--hi);font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".flBtnRow{display:flex;gap:5px}",
     ".flBtnRow button{flex:1;padding:6px 5px;font-weight:700;font-size:8.5px;line-height:1;letter-spacing:.1em;background:var(--black);border:1px solid var(--line2);border-radius:4px;color:var(--txt);cursor:pointer;transition:.1s}",
-    ".flBtnRow button:hover{border-color:var(--accent);color:var(--accent)}",
-    ".flBtnRow button.primary{background:var(--accent);border-color:var(--accent);color:#000}",
+    ".flBtnRow button:hover{border-color:var(--red);color:var(--red)}",
+    ".flBtnRow button.primary{background:var(--red);border-color:var(--red);color:#000}",
     ".inspHint{font-weight:700;font-size:7px;line-height:1.45;letter-spacing:.05em;color:var(--dim3)}",
     /* FL knobs */
     ".flKnobRow{display:flex;gap:6px;align-items:stretch}",
     ".dc.flKnob{position:relative;flex:1;min-width:0;align-items:center;gap:3px;padding:6px 2px 5px;background:var(--panel);border:1px solid var(--line2);border-radius:5px;cursor:ns-resize;user-select:none;touch-action:none}",
     ".dc.flKnob input[type=range]{display:none}",
     ".flKnobDial{position:relative;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3f46,#14161a 70%);border:1px solid var(--line3);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 4px rgba(0,0,0,.5)}",
-    ".flKnobDial::after{content:\"\";position:absolute;inset:3px;border-radius:50%;background:conic-gradient(var(--accent) var(--fill,0%),rgba(255,255,255,.07) 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}",
+    ".flKnobDial::after{content:\"\";position:absolute;inset:3px;border-radius:50%;background:conic-gradient(var(--red) var(--fill,0%),rgba(255,255,255,.07) 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}",
     ".flKnobPtr{position:absolute;left:50%;top:4px;width:2px;height:11px;background:#fff;border-radius:1px;transform-origin:50% 13px;transform:translateX(-50%) rotate(var(--rot,0deg));z-index:1;box-shadow:0 0 3px rgba(0,0,0,.8)}",
     ".dc.flKnob .top{justify-content:center;gap:4px;width:100%;font-size:7.5px}",
     ".dc.flKnob .top output{color:var(--hi);font-weight:700}",
@@ -1693,7 +1787,7 @@ flWhen("#plGrid", function(grid) {
     "#flPromptBox{width:min(340px,92vw);background:var(--panel);border:1px solid var(--line3);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:9px;box-shadow:0 18px 50px rgba(0,0,0,.6)}",
     "#flPromptBox strong{font-weight:700;font-size:9px;letter-spacing:.1em;color:var(--txt)}",
     "#flPromptInput{background:var(--black);border:1px solid var(--line2);border-radius:4px;color:var(--txt);font-weight:700;font-size:12px;line-height:1;letter-spacing:.12em;padding:9px 8px;outline:none;text-transform:uppercase}",
-    "#flPromptInput:focus{border-color:var(--accent)}",
+    "#flPromptInput:focus{border-color:var(--red)}",
     /* sampler FL layout */
     "#smpTopRow{margin-bottom:2px}",
     "#smpMetaRow{display:flex;gap:6px;align-items:center;margin-top:7px}",
