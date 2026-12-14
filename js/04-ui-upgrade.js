@@ -143,7 +143,7 @@ body[data-view="mixer"] #rollWrap,body[data-view="mixer"] #laneWrap,body[data-vi
       const grid=document.getElementById('plGrid');if(!grid)return;
       const themeSel=document.getElementById('plClipTheme'),playlistEl=document.getElementById('playlistView');
       if(playlistEl&&themeSel){playlistEl.dataset.clipTheme=themeSel.value;playlistEl.dataset.blockTheme=themeSel.value;
-        themeSel.onchange=()=>{playlistEl.dataset.clipTheme=themeSel.value;playlistEl.dataset.blockTheme=themeSel.value;renderPlaylist()}}
+        themeSel.onchange=()=>{playlistEl.dataset.clipTheme=themeSel.value;playlistEl.dataset.blockTheme=themeSel.value;renderPlaylist();if(typeof renderAdvanced==='function')renderAdvanced()}}
       const adv=window.__advancedPlaylist||{audio:[],automation:[]};
       const cellW=()=>{if(playlistEl){const v=parseFloat(playlistEl.style.getPropertyValue('--plCell'));if(v)return v}return 36};
       const trackW=()=>{const el=grid.querySelector('.plTrack');return el?el.getBoundingClientRect().width||142:142};
