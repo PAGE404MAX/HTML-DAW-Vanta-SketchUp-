@@ -909,7 +909,6 @@ function ensureDrumLayer(withPattern) {
     for (let i = 0; i < DRUM_NAMES.length; i++) state.drums.push(makeDrum(i));
     synthFallbackDrums();
     if (withPattern !== false) {
-      buildStarterDrums(L);
       if (!state.drumSong.patterns.length) initDrumPatterns();
     }
   }
@@ -1204,39 +1203,17 @@ function arrangeAudition(i) {
   requestDraw(); requestLaneDraw();
 }
 
-/* seed the bank with the starter beat plus two variations */
+/* pattern bank: blank PATTERN A — no starter beat (new projects start empty) */
 function initDrumPatterns() {
   const S = state.drumSong;
   if (S.patterns.length) return;
   ensureDrumLayerSafe(true);
-  // A = whatever is already in the drum layer (the starter beat)
+  // new projects start empty - one blank pattern, no starter beat
   S.patterns.push(makePattern("PATTERN A", {}));
   S.current = 0;
-  capturePattern(0);
-  const a = cloneBlocks(S.patterns[0].blocks);
-  if (!patternHitCount(S.patterns[0])) {
-    // no layer content: build a default beat straight into the pattern
-    const L0 = drumLayer();
-    buildStarterDrums(L0);
-    capturePattern(0);
-  }
-  // B = busier variation
-  const b = cloneBlocks(S.patterns[0].blocks);
-  b[3] = (b[3] || []).filter(function(h) { return h[0] % 2 === 0; });   // keep 8th hats
-  const add = function(blocks, pad, step, vel) { (blocks[pad] = blocks[pad] || []).push([step, vel]); };
-  add(b, 0, 19, 100); add(b, 0, 27, 96); add(b, 1, 15, 104); add(b, 2, 30, 90);
-  add(b, 7, 22, 92); add(b, 7, 23, 88); add(b, 4, 6, 72); add(b, 4, 14, 72);
-  S.patterns.push(makePattern("PATTERN B", b));
-  // C = half-time breakdown
-  const c = {};
-  [[0, 0, 120], [0, 8, 118], [1, 4, 108], [1, 12, 108], [3, 0, 60], [3, 4, 52],
-   [3, 8, 60], [3, 12, 52], [9, 0, 70], [9, 8, 70], [4, 2, 66]]
-    .forEach(function(h) { (c[h[0]] = c[h[0]] || []).push([h[1], h[2]]); });
-  S.patterns.push(makePattern("PATTERN C", c));
-  S.current = 0;
   S.mode = "pattern";
+  capturePattern(0);
   writePatternToLayer(0);
-  void a;
 }
 
 function makeDrumNote(pad, start, vel) {
@@ -1419,24 +1396,7 @@ function buildStarter() {
     env: { a: 0.006, d: 0.30, s: 0.55, r: 0.16 },
     glide: 0, phase: 0.15, poly: "poly", level: 0.62, drive: 0.25
   };
-  // dark gritty lead — A minor riff, bars 1-4
-  const riff = [
-    [69, 0.0, 0.75], [69, 1.0, 0.5], [72, 1.5, 0.5], [74, 2.0, 1.0],
-    [72, 3.0, 0.5], [69, 3.5, 0.5],
-    [67, 4.0, 0.75], [67, 5.0, 0.5], [69, 5.5, 0.5], [72, 6.0, 1.5],
-    [74, 7.5, 0.5],
-    [76, 8.0, 0.75], [74, 9.0, 0.5], [72, 9.5, 0.5], [69, 10.0, 1.0],
-    [67, 11.0, 1.0],
-    [64, 12.0, 0.5], [67, 12.5, 0.5], [69, 13.0, 0.5], [72, 13.5, 0.5], [74, 14.0, 1.75]
-  ];
-  riff.forEach(function(n, i) {
-    L1.notes.push(makeNote(n[0], n[1], n[2], 88 + (i % 3) * 12, { pan: (i % 2 ? 18 : -18) }));
-  });
-  // slides inside the lead: small lifted bends that always return to the base
-  // note pitch as soon as the slide note ends (FL "pitch" slides, +2 / +2 / -2)
-  L1.notes.push(makeNote(72, 3.25, 0.35, 96, { slide: true, slideSemis: 2 }));
-  L1.notes.push(makeNote(72, 5.25, 0.30, 94, { slide: true, slideSemis: 3 }));
-  L1.notes.push(makeNote(72, 13.30, 0.40, 100, { slide: true, slideSemis: -2 }));
+  /* 4-bar starter riff removed - new projects start empty */
 
   const L2 = makeLayer("808 SUB", "white");
   L2.patch = {
@@ -1449,20 +1409,7 @@ function buildStarter() {
     env: { a: 0.004, d: 0.55, s: 0.62, r: 0.30 },
     glide: 0.055, phase: 0, poly: "mono", level: 0.82, drive: 0.05
   };
-  // root notes + slide glides
-  const sub = [[33, 0, 2], [33, 4, 1.5], [36, 8, 2.5], [31, 12, 1.5], [33, 14, 2]];
-  sub.forEach(function(n) { L2.notes.push(makeNote(n[0], n[1], n[2], 118, { pan: 0 })); });
-  // FL-style 808 glides. Every slide note starts strictly INSIDE a held base
-  // note; it bends that voice then snaps back to the base pitch when the slide
-  // note ends. The last one is a HOLD slide, so it stays at the slid pitch.
-  L2.notes.push(makeNote(36, 0.75, 0.50, 112, { slide: true, slideSemis: 3 }));    // C1 -> D#1 -> C1
-  L2.notes.push(makeNote(29, 1.50, 0.40, 106, { slide: true, slideType: "smooth" })); // down to F1
-  L2.notes.push(makeNote(36, 4.75, 0.50, 110, { slide: true, slideSemis: 3 }));    // C1 -> D#1 -> C1
-  // bar 3: a SLOW two-octave downward slide. The slide note's length is the
-  // glide time (1.9 beats ~ 0.89 s at 128 BPM) and HOLD keeps it down there.
-  L2.notes.push(makeNote(24, 8.30, 1.90, 114, { slide: true, slideType: "hold" }));
-  L2.notes.push(makeNote(24, 12.60, 0.80, 118, { slide: true, slideType: "hold" }));// C1 -> C0 and hold
-  L2.notes.push(makeNote(36, 14.75, 0.50, 112, { slide: true, slideSemis: 3 }));   // C1 -> D#1 -> C1
+  /* starter 808 line removed */
 
   const L3 = makeLayer("PLUCK", "black");
   L3.patch = {
@@ -1475,12 +1422,7 @@ function buildStarter() {
     env: { a: 0.002, d: 0.16, s: 0.05, r: 0.12 },
     glide: 0, phase: 0.4, poly: "poly", level: 0.55, drive: 0
   };
-  const pl = [81, 84, 88, 84, 79, 83, 86, 83, 81, 84, 88, 91, 88, 84, 81, 79];
-  pl.forEach(function(p, i) {
-    L3.notes.push(makeNote(p, i * 0.5, 0.28, 70 + (i % 4) * 10, { pan: (i % 2 ? 26 : -26) }));
-  });
-  L3.notes.push(makeNote(88, 8.00, 0.60, 92));                                    // target note
-  L3.notes.push(makeNote(91, 8.15, 0.35, 96, { slide: true, slideSemis: 3 }));     // +3 st bend
+  /* starter pluck arp removed */
 
   [L1, L2, L3].forEach(function(l) { l.patch.fx = normalizeFX(l.patch.fx); });
   state.layers = [L1, L2, L3];

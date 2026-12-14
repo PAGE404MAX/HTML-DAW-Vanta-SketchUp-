@@ -694,6 +694,8 @@ flWhen("#playlistView .viewHead", function(head) {
   function applyZoom() {
     var pv = document.getElementById("playlistView");
     if (pv) pv.style.setProperty("--plCell", levels[zi] + "px");
+    if (window.__flPlaylist && window.__flPlaylist.render) window.__flPlaylist.render();
+    if (window.__renderAdvanced) window.__renderAdvanced();
     toast("PLAYLIST ZOOM · " + Math.round((levels[zi] / 36) * 100) + "%");
   }
   window.__plZoom = function(d) {
@@ -775,10 +777,11 @@ flWhen("#plGrid", function(grid) {
   }
   function cellGeom() {
     var tr = grid.querySelector(".plTrack");
-    var cell = grid.querySelector(".plCell");
+    var pv = document.getElementById("playlistView");
+    var v = pv ? parseFloat(getComputedStyle(pv).getPropertyValue("--plCell")) : 0;
     return {
       tw: tr ? tr.getBoundingClientRect().width || 142 : 142,
-      cw: cell ? cell.getBoundingClientRect().width || 36 : 36
+      cw: v || 36
     };
   }
   function placeArmed(track, bar) {
@@ -846,10 +849,9 @@ flWhen("#plGrid", function(grid) {
       return;
     }
     if (tool === "slice") {
-      var cell = clipEl.closest(".plCell");
-      if (!cell || cl.len < 2) { toast("CLIP TOO SHORT TO SLICE"); return; }
-      var cw = cell.getBoundingClientRect().width || 36;
-      var rel = e.clientX - cell.getBoundingClientRect().left;
+      if (cl.len < 2) { toast("CLIP TOO SHORT TO SLICE"); return; }
+      var cw = cellGeom().cw;
+      var rel = e.clientX - clipEl.getBoundingClientRect().left;
       var cut = cl.bar + Math.round(rel / cw);
       cut = Math.max(cl.bar + 1, Math.min(cl.bar + cl.len - 1, cut));
       if (cut <= cl.bar || cut >= cl.bar + cl.len) { toast("SLICE AT A BAR LINE"); return; }
@@ -917,7 +919,7 @@ flWhen("#plGrid", function(grid) {
           if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 4) moved = true;
           if (!moved) return;
           set.forEach(function(o) {
-            o.bar = Math.max(0, Math.min(63.99, +snapQ((o._b0 == null ? o.bar : o._b0) + dx).toFixed(4)));
+            o.bar = Math.max(0, +snapQ((o._b0 == null ? o.bar : o._b0) + dx).toFixed(4));
             var el = elOf(o);
             if (el) el.style.transform = "translateX(" + (dx * g.cw) + "px)";
           });
