@@ -879,65 +879,77 @@ button:focus-visible, select:focus-visible, input:focus-visible{
 }
 
 /* ============================================================
-   BLOCK THEME: AQUA (cyber / FL cyan)
+   BLOCK THEME: AQUA — light vertical gradient (Aqua Theme ref)
+   light-only tones, never black · rack steps + playlist clips
    ============================================================ */
+#playlistView[data-block-theme="aqua"]{--plBlockText:#0F4C5C}
 #channelRackView[data-block-theme="aqua"] .crStep.on,
 #playlistView[data-block-theme="aqua"] .plClip,
-#playlistView[data-block-theme="aqua"] .advClip.aqua{
-  background:linear-gradient(180deg,#8FF7FF 0%,#00E5FF 45%,#06B6D4 100%);
-  border-color:#06B6D4;
-  color:#041318;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(4,19,24,.25), 0 0 12px rgba(0,229,255,.5), 0 3px 10px rgba(0,0,0,.4);
+#playlistView[data-block-theme="aqua"] .advClip{
+  background:linear-gradient(180deg,#EAFCFF 0%,#A9EEF7 52%,#7FDCEE 100%);
+  border-color:#6FC9DE;
+  color:#0F4C5C;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.45), 0 0 12px rgba(110,205,225,.4), 0 3px 10px rgba(96,186,208,.38);
 }
 #channelRackView[data-block-theme="aqua"] .crStep{
-  border-color:rgba(0,229,255,.35);
+  border-color:rgba(110,201,222,.55);
 }
-#channelRackView[data-block-theme="aqua"] .crStep.on{
-  border-color:#06B6D4;
+#channelRackView[data-block-theme="aqua"] .crStep:hover,
+#playlistView[data-block-theme="aqua"] .plClip:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 14px rgba(110,205,225,.55), 0 5px 14px rgba(96,186,208,.45);
 }
-#playlistView[data-block-theme="aqua"] .plClip canvas{
-  opacity:.9;
+#playlistView[data-block-theme="aqua"] .plClip span,
+#playlistView[data-block-theme="aqua"] .advClip .advHead,
+#playlistView[data-block-theme="aqua"] .advClip .advHead span{
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
 }
+#playlistView[data-block-theme="aqua"] .plClip canvas{opacity:.9}
 #playlistView[data-block-theme="aqua"] .plClip .resize{
-  background:#041318;
-  opacity:.55;
+  background:#3FA8BE; opacity:.75;
 }
 
 /* ============================================================
-   BLOCK THEME: LIQUID GLASS (translucent, blur, highlight)
+   BLOCK THEME: LIQUID GLASS — light frosted vertical gradient
+   (Aqua Theme ref structure, light-only — never black) · rack + playlist
    ============================================================ */
+#playlistView[data-block-theme="liquid-glass"]{--plBlockText:#333D4A}
 #channelRackView[data-block-theme="liquid-glass"] .crStep,
 #playlistView[data-block-theme="liquid-glass"] .plClip,
 #playlistView[data-block-theme="liquid-glass"] .advClip{
-  background:linear-gradient(135deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.10) 38%,rgba(0,229,255,.16) 100%);
-  -webkit-backdrop-filter:blur(10px) saturate(1.5);
-  backdrop-filter:blur(10px) saturate(1.5);
-  border:1px solid rgba(255,255,255,.48);
-  color:#FFFFFF;
-  text-shadow:0 1px 3px rgba(0,0,0,.55);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -8px 16px rgba(255,255,255,.08), inset 0 8px 16px rgba(255,255,255,.10), 0 4px 18px rgba(0,229,255,.22), 0 2px 8px rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#F2F2F2 0%,#C9C9C9 52%,#A8A8A8 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);
+  backdrop-filter:blur(10px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.85);
+  color:#333D4A;
+  text-shadow:0 1px 0 rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -8px 16px rgba(255,255,255,.3), inset 0 8px 16px rgba(255,255,255,.22), 0 4px 14px rgba(130,140,150,.38);
   border-radius:6px;
 }
 #channelRackView[data-block-theme="liquid-glass"] .crStep.on{
-  background:linear-gradient(135deg,rgba(255,255,255,.45) 0%,rgba(0,229,255,.38) 55%,rgba(0,229,255,.22) 100%);
-  border-color:rgba(255,255,255,.75);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), inset 0 -1px 0 rgba(255,255,255,.25), 0 0 16px rgba(0,229,255,.55), 0 4px 14px rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#FFFFFF 0%,#E2E2E2 55%,#C4C4C4 100%);
+  border-color:#FFFFFF;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,.55), 0 0 14px rgba(255,255,255,.6), 0 3px 12px rgba(140,150,160,.42);
 }
 #channelRackView[data-block-theme="liquid-glass"] .crStep{
-  border-color:rgba(255,255,255,.28);
+  border-color:rgba(255,255,255,.65);
 }
-#playlistView[data-block-theme="liquid-glass"] .plClip{
-  border-radius:6px;
+#channelRackView[data-block-theme="liquid-glass"] .crStep:hover,
+#playlistView[data-block-theme="liquid-glass"] .plClip:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1), 0 0 16px rgba(255,255,255,.6), 0 5px 14px rgba(140,150,160,.45);
 }
+#playlistView[data-block-theme="liquid-glass"] .plClip span,
+#playlistView[data-block-theme="liquid-glass"] .advClip .advHead,
+#playlistView[data-block-theme="liquid-glass"] .advClip .advHead span{
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+#playlistView[data-block-theme="liquid-glass"] .plClip canvas{opacity:.95}
 #playlistView[data-block-theme="liquid-glass"] .plClip .resize{
-  background:rgba(255,255,255,.55);
-  opacity:.8;
+  background:rgba(255,255,255,.65); opacity:.85;
 }
-#playlistView[data-block-theme="liquid-glass"] .plClip canvas{
-  opacity:.95;
-}
-#playlistView[data-block-theme="liquid-glass"] .advClip .advHead{
-  text-shadow:0 1px 3px rgba(0,0,0,.6);
+/* automation labels sit on the now-light lanes — keep them legible */
+#playlistView[data-block-theme="aqua"] .advAutomation .autoLabel,
+#playlistView[data-block-theme="liquid-glass"] .advAutomation .autoLabel{
+  color:#523300; text-shadow:none;
 }
 
 /* ============================================================
