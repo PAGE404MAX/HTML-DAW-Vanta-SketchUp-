@@ -374,8 +374,8 @@
       if (!armed || !state.playing) return;
       var L = state.layers[state.active];
       if (!L) return;
-      var ph = Math.max(0, Math.min(63.75,
-        (typeof currentPlayhead === "function") ? currentPlayhead() : state.playhead));
+      var ph = Math.max(0,
+        (typeof currentPlayhead === "function") ? currentPlayhead() : state.playhead);
       var note = makeNote(pitch, ph, Math.max(state.snap || 0.25, 0.25), 100,
         { color: state.noteColor });
       L.notes.push(note);
