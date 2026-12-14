@@ -1095,6 +1095,7 @@ var flbTab = "kit";
       if (!html) html = '<div class="flbEmpty">NO SAMPLES. LOAD YOUR OWN FILES FROM THE DRUM KIT.</div>';
     }
     list.innerHTML = html;
+    list.classList.remove("hidden");   /* KIT tab hides the list — bring it back */
   }
 
   function previewPreset(id) {

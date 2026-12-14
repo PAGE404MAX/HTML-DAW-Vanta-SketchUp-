@@ -146,6 +146,7 @@
       <button id="btnLoad" title="Load .json project">LOAD</button>
       <button id="btnMidi" title="Import a Standard MIDI File (.mid)">MIDI</button>
       <button id="btnWav" class="danger" title="Render loop offline to 16-bit PCM WAV">WAV</button>
+      <button id="btnSongData" title="Copy the whole song as one portable VANTA1 string">SONG DATA</button>
       <div class="sep"></div>
       <div id="themeDd">
         <button id="btnTheme" title="UI theme (T to cycle)">THEME <b id="themeName" style="color:var(--accentTxt2);font-weight:600">VANTA</b> &#9662;</button>
@@ -230,7 +231,7 @@
   <div id="backdrop">
     <div id="synth" role="dialog" aria-label="3x Osc synthesizer">
       <div id="synthHead">
-        <span class="brand">3x OSC<em>.</em></span>
+        <span class="brand">VANTA SYNTH<em>.</em></span>
         <span class="tag">PER-LAYER SYNTHESIS</span>
         <div class="shmid">
           <button id="sPrev" title="Previous layer (&lt;)">&#9664;</button>
@@ -595,5 +596,7 @@
 <script src="./js/11-lag-finder.js"></script>
 <script src="./js/12-menubar.js"></script>
 <script src="./js/13-playlist-menu.js"></script>
+<script src="./js/14-window-manager.js"></script>
+<script src="./js/15-song-data.js"></script>
 </body>
 </html>

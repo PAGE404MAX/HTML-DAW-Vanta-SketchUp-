@@ -1,0 +1,547 @@
+/* ============================================================================
+   js/14-window-manager.js — FL-style magnetic floating window system
+   ----------------------------------------------------------------------------
+   Every studio window (Playlist, Piano Roll, Channel Rack, Mixer, Track/EQ,
+   Vanta Synth, Sampler, FX Rack) becomes a draggable, resizable, edge- and
+   window-snapping floating window inside #stage:
+
+     · drag by the title bar, resize from 8 edges/corners
+     · magnetic snap to workspace edges and to other windows (guide lines)
+     · click-to-focus z-index stacking + viewport clamping
+     · instant refit (ResizeObserver + devicePixelRatio canvas reflow)
+     · positions / sizes / open-closed persisted in localStorage
+     · Options > Reset Window Layout restores the default arrangement
+   The left Browser stays a docked panel (toggle only).
+   Zero dependencies · relative paths · desktop only.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var KEY = "vanta-winlayout-v1";
+  var stage = document.getElementById("stage");
+  if (!stage) return;
+
+  var defs = {}, order = [], savedLayout = null, zTop = 100;
+  var snapT = 10;                 /* magnetic threshold, px */
+  var saveTimer = 0, refitTimer = 0;
+
+  /* ---------------------------------------------------------------- state */
+  function loadSaved() {
+    if (savedLayout) return savedLayout;
+    try { savedLayout = JSON.parse(localStorage.getItem(KEY) || "null") || {}; }
+    catch (e) { savedLayout = {}; }
+    return savedLayout;
+  }
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      var out = {};
+      for (var i = 0; i < order.length; i++) {
+        var d = defs[order[i]], s = d.state;
+        out[d.id] = { x: Math.round(s.x), y: Math.round(s.y),
+                      w: Math.round(s.w), h: Math.round(s.h), open: !!s.open };
+      }
+      try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+    }, 220);
+  }
+  function stageSize() { return { w: stage.clientWidth || 1200, h: stage.clientHeight || 700 }; }
+
+  function fracRect(fr) {
+    var ss = stageSize();
+    return { x: Math.round(fr[0] * ss.w), y: Math.round(fr[1] * ss.h),
+             w: Math.round(fr[2] * ss.w), h: Math.round(fr[3] * ss.h) };
+  }
+
+  function clampState(d) {
+    var ss = stageSize(), s = d.state;
+    s.w = Math.max(d.minW, Math.min(s.w, ss.w));
+    s.h = Math.max(d.minH, Math.min(s.h, ss.h));
+    /* keep the title bar reachable at all times */
+    s.x = Math.max(-s.w + 96, Math.min(s.x, ss.w - 96));
+    s.y = Math.max(0, Math.min(s.y, Math.max(0, ss.h - 28)));
+  }
+  function applyGeom(d) {
+    var s = d.state, el = d.el;
+    el.style.left = Math.round(s.x) + "px";
+    el.style.top = Math.round(s.y) + "px";
+    el.style.width = Math.round(s.w) + "px";
+    el.style.height = Math.round(s.h) + "px";
+  }
+
+  /* ------------------------------------------------------------- refits */
+  function refit(d) {
+    if (!d || !d.state.open) return;
+    try { if (d.refit) d.refit(); } catch (e) {}
+  }
+  function refitAllOpen() {
+    for (var i = 0; i < order.length; i++) refit(defs[order[i]]);
+  }
+  function scheduleRefit(d) {
+    if (!d) return;
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(function () { refit(d); }, 60);
+  }
+
+  /* ------------------------------------------------------------ guides */
+  var guideV = null, guideH = null;
+  function ensureGuides() {
+    if (guideV) return;
+    guideV = document.createElement("i"); guideV.className = "vwin-guide gv";
+    guideH = document.createElement("i"); guideH.className = "vwin-guide gh";
+    stage.appendChild(guideV); stage.appendChild(guideH);
+  }
+  function showGuides(gx, gy) {
+    ensureGuides();
+    if (gx == null) guideV.style.display = "none";
+    else { guideV.style.display = "block"; guideV.style.left = Math.round(gx) + "px"; }
+    if (gy == null) guideH.style.display = "none";
+    else { guideH.style.display = "block"; guideH.style.top = Math.round(gy) + "px"; }
+  }
+  function hideGuides() {
+    if (guideV) { guideV.style.display = "none"; guideH.style.display = "none"; }
+  }
+
+  /* -------------------------------------------------------------- focus */
+  function syncToggles() {
+    var btns = document.querySelectorAll("#viewToggles button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i], id = b.dataset.win || b.dataset.view;
+      var d = defs[id];
+      b.classList.toggle("active", !!(d && d.state.open));
+    }
+  }
+  function focus(d) {
+    if (!d) return;
+    zTop += 1;
+    if (zTop > 199) {                  /* stay under snap guides (250) + dock (300) */
+      zTop = 101;
+      order.forEach(function (id) { if (defs[id] !== d) defs[id].el.style.zIndex = "100"; });
+    }
+    d.el.style.zIndex = String(zTop);
+    if (d.view) {
+      document.body.dataset.view = d.view;
+      syncToggles();
+    }
+  }
+
+  /* ---------------------------------------------------------- open/close */
+  function open(id) {
+    var d = defs[id];
+    if (!d) return;
+    if (!d.state.open) {
+      d.state.open = true;
+      d.el.classList.add("vopen");
+      clampState(d); applyGeom(d);
+      focus(d);
+      try { if (d.onOpen) d.onOpen(); } catch (e) {}
+      /* refit after layout has real sizes */
+      requestAnimationFrame(function () { refit(d); });
+    } else focus(d);
+    syncToggles(); save();
+  }
+  function close(id) {
+    var d = defs[id];
+    if (!d || !d.state.open) return;
+    d.state.open = false;
+    d.el.classList.remove("vopen");
+    try { if (d.onClose) d.onClose(); } catch (e) {}
+    syncToggles(); save();
+  }
+  function set(id, on) { on ? open(id) : close(id); }
+  function toggle(id, force) {
+    var d = defs[id];
+    if (!d) return;
+    var next = (force === undefined) ? !d.state.open : !!force;
+    set(id, next);
+  }
+  function isOpen(id) { return !!(defs[id] && defs[id].state.open); }
+
+  /* --------------------------------------------------------------- snap */
+  function snapAxis(pos, size, spans, lo, hi) {
+    /* spans = [{l,r}] of other windows on this axis.
+       Candidates are leading-edge positions; guide = the snapped edge line. */
+    var cands = [{ v: lo, g: lo }, { v: hi - size, g: hi }];
+    for (var i = 0; i < spans.length; i++) {
+      var l = spans[i].l, r = spans[i].r;
+      cands.push({ v: l, g: l });          /* left edges align        */
+      cands.push({ v: r, g: r });          /* our left touches their right */
+      cands.push({ v: l - size, g: l });   /* our right touches their left */
+      cands.push({ v: r - size, g: r });   /* right edges align       */
+    }
+    var best = null, bestD = snapT + 1;
+    for (var k = 0; k < cands.length; k++) {
+      var dd = Math.abs(pos - cands[k].v);
+      if (dd < bestD) { bestD = dd; best = cands[k]; }
+    }
+    if (best && bestD <= snapT) return { v: best.v, guide: best.g };
+    return { v: pos, guide: null };
+  }
+
+  function snapMove(d, x, y) {
+    var ss = stageSize(), s = d.state;
+    var spansX = [], spansY = [];
+    for (var i = 0; i < order.length; i++) {
+      var o = defs[order[i]];
+      if (o === d || !o.state.open) continue;
+      spansX.push({ l: o.state.x, r: o.state.x + o.state.w });
+      spansY.push({ l: o.state.y, r: o.state.y + o.state.h });
+    }
+    var sx = snapAxis(x, s.w, spansX, 0, ss.w);
+    var sy = snapAxis(y, s.h, spansY, 0, ss.h);
+    return { x: sx.v, y: sy.v, gx: sx.guide, gy: sy.guide };
+  }
+
+  /* -------------------------------------------------------------- drag */
+  function startDrag(d, e) {
+    if (e.button !== 0) return;
+    var t = e.target;
+    if (t.closest && t.closest("button,select,input,a,textarea,.vwin-x")) return;
+    focus(d);
+    var s = d.state, sx = e.clientX, sy = e.clientY, ox = s.x, oy = s.y;
+    var bar = d.bar;
+    try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+    var raf = 0, px = e.clientX, py = e.clientY, moved = false;
+    function frame() {
+      raf = 0;
+      var nx = ox + (px - sx), ny = oy + (py - sy);
+      var sn = snapMove(d, nx, ny);
+      s.x = sn.x; s.y = sn.y;
+      clampState(d); applyGeom(d);
+      showGuides(sn.gx, sn.gy);
+    }
+    function mv(ev) {
+      px = ev.clientX; py = ev.clientY;
+      if (!moved) {
+        if (Math.abs(px - sx) + Math.abs(py - sy) > 3) moved = true;
+        else return;
+      }
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function up() {
+      bar.removeEventListener("pointermove", mv);
+      bar.removeEventListener("pointerup", up);
+      bar.removeEventListener("pointercancel", up);
+      hideGuides(); save();
+      scheduleRefit(d);
+    }
+    bar.addEventListener("pointermove", mv);
+    bar.addEventListener("pointerup", up);
+    bar.addEventListener("pointercancel", up);
+    e.preventDefault();
+  }
+
+  /* ----------------------------------------------------------- resize */
+  function startResize(d, e, dir) {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    focus(d);
+    var s = d.state, sx = e.clientX, sy = e.clientY;
+    var o = { x: s.x, y: s.y, w: s.w, h: s.h };
+    var ss0 = stageSize();
+    var handle = e.target;
+    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+    var raf = 0, px = e.clientX, py = e.clientY;
+    function frame() {
+      raf = 0;
+      var dx = px - sx, dy = py - sy;
+      var x = o.x, y = o.y, w = o.w, h = o.h;
+      if (dir.indexOf("e") >= 0) w = o.w + dx;
+      if (dir.indexOf("s") >= 0) h = o.h + dy;
+      if (dir.indexOf("w") >= 0) { w = o.w - dx; x = o.x + dx; }
+      if (dir.indexOf("n") >= 0) { h = o.h - dy; y = o.y + dy; }
+      /* enforce min sizes against the anchor edge */
+      if (w < d.minW) { if (dir.indexOf("w") >= 0) x = o.x + o.w - d.minW; w = d.minW; }
+      if (h < d.minH) { if (dir.indexOf("n") >= 0) y = o.y + o.h - d.minH; h = d.minH; }
+      /* keep inside the workspace */
+      if (x < 0) { w += x; x = 0; }
+      if (y < 0) { h += y; y = 0; }
+      if (x + w > ss0.w) w = ss0.w - x;
+      if (y + h > ss0.h) h = ss0.h - y;
+      s.x = x; s.y = y; s.w = Math.max(d.minW, w); s.h = Math.max(d.minH, h);
+      clampState(d); applyGeom(d);
+    }
+    function mv(ev) {
+      px = ev.clientX; py = ev.clientY;
+      if (!raf) { raf = requestAnimationFrame(function () { raf = 0; frame(); scheduleRefit(d); }); }
+    }
+    function up() {
+      handle.removeEventListener("pointermove", mv);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+      save(); refit(d);
+    }
+    handle.addEventListener("pointermove", mv);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
+  }
+
+  /* ---------------------------------------------------------- register */
+  var RS_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
+  function register(def) {
+    var el = def.el || document.getElementById(def.id);
+    if (!el || defs[def.id]) return null;
+    var d = {
+      id: def.id, el: el, title: def.title || def.id.toUpperCase(),
+      minW: def.minW || 340, minH: def.minH || 160,
+      view: def.view || null, frac: def.frac || [0.1, 0.1, 0.6, 0.6],
+      openDefault: !!def.openDefault,
+      onOpen: def.onOpen || null, onClose: def.onClose || null,
+      refit: def.refit || null, state: null, bar: null
+    };
+
+    /* move into the workspace if it lives somewhere else (synth dialog…) */
+    if (el.parentNode !== stage) stage.appendChild(el);
+
+    /* title bar + close button */
+    var bar = document.createElement("div");
+    bar.className = "vwin-bar";
+    bar.innerHTML = '<span class="vwin-title"></span><button class="vwin-x" title="Close" aria-label="Close">&#10005;</button>';
+    bar.querySelector(".vwin-title").textContent = d.title;
+    el.insertBefore(bar, el.firstChild);
+    d.bar = bar;
+    bar.querySelector(".vwin-x").addEventListener("click", function (e) {
+      e.stopPropagation(); close(d.id);
+    });
+    bar.addEventListener("pointerdown", function (e) { startDrag(d, e); });
+
+    /* resize handles */
+    for (var i = 0; i < RS_DIRS.length; i++) {
+      var h = document.createElement("i");
+      h.className = "vwin-rs vwin-rs-" + RS_DIRS[i];
+      h.dataset.dir = RS_DIRS[i];
+      (function (dir) {
+        h.addEventListener("pointerdown", function (e) { startResize(d, e, dir); });
+      })(RS_DIRS[i]);
+      el.appendChild(h);
+    }
+
+    /* geometry: saved layout > default fraction */
+    var sv = loadSaved()[def.id];
+    d.state = sv && isFinite(sv.w)
+      ? { x: +sv.x || 0, y: +sv.y || 0, w: +sv.w, h: +sv.h, open: !!sv.open }
+      : (function () { var r = fracRect(d.frac); r.open = d.openDefault; return r; })();
+    clampState(d); applyGeom(d);
+    el.classList.add("vwin");
+    if (d.state.open) el.classList.add("vopen");
+
+    /* focus on any pointerdown inside the window */
+    el.addEventListener("pointerdown", function () { focus(d); }, true);
+
+    /* refit on resize (canvas DPR reflow, playlist re-window, …) */
+    if (typeof ResizeObserver === "function") {
+      var lastW = 0, lastH = 0;
+      var ro = new ResizeObserver(function () {
+        var r = el.getBoundingClientRect();
+        if (Math.abs(r.width - lastW) < 2 && Math.abs(r.height - lastH) < 2) return;
+        lastW = r.width; lastH = r.height;
+        scheduleRefit(d);
+      });
+      ro.observe(el);
+    }
+
+    defs[def.id] = d;
+    order.push(def.id);
+    if (d.state.open) { try { if (d.onOpen) d.onOpen(); } catch (e) {} }
+    return d;
+  }
+
+  /* ------------------------------------------------------------ reset */
+  function reset() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    savedLayout = {};
+    for (var i = 0; i < order.length; i++) {
+      var d = defs[order[i]];
+      var r = fracRect(d.frac);
+      d.state = { x: r.x, y: r.y, w: r.w, h: r.h, open: d.openDefault };
+      clampState(d); applyGeom(d);
+      var shouldOpen = d.state.open;
+      d.el.classList.toggle("vopen", shouldOpen);
+      if (shouldOpen) { focus(d); try { if (d.onOpen) d.onOpen(); } catch (e) {} }
+      else { try { if (d.onClose) d.onClose(); } catch (e) {} }
+    }
+    syncToggles(); save();
+    requestAnimationFrame(refitAllOpen);
+    if (typeof toast === "function") toast("WINDOW LAYOUT RESET");
+  }
+
+  /* ------------------------------------------------------- global resize */
+  window.addEventListener("resize", function () {
+    for (var i = 0; i < order.length; i++) {
+      var d = defs[order[i]];
+      clampState(d); applyGeom(d);
+    }
+    refitAllOpen();
+  });
+
+  /* ------------------------------------------------------------ api */
+  window.__vwin = {
+    register: register,
+    open: open, close: close, toggle: toggle, set: set, focus: function (id) { focus(defs[id]); },
+    isOpen: isOpen, reset: reset, save: save,
+    ids: function () { return order.slice(); },
+    def: function (id) { return defs[id] || null; },
+    rect: function (id) { return defs[id] ? { x: defs[id].state.x, y: defs[id].state.y,
+      w: defs[id].state.w, h: defs[id].state.h, open: defs[id].state.open } : null; },
+    /* test/debug helper: current snap math without DOM dragging */
+    _snapMove: snapMove
+  };
+
+  /* ------------------------------------------------- boot (views exist at
+     different times: 04 builds playlist/mixer at init, 05 at ready+10ms…) */
+  var REQUIRED = ["playlistView", "mixerView", "channelRackView",
+                  "rollWrap", "synth", "drumPanel", "fxRack"];
+  var tries = 0;
+  function ready() {
+    for (var i = 0; i < REQUIRED.length; i++) {
+      if (!document.getElementById(REQUIRED[i])) return false;
+    }
+    return !!document.querySelector("#mixerView .mixInserts");
+  }
+  function boot() {
+    if (!ready()) {
+      if (++tries > 80) return;            /* ~4s — never hang */
+      setTimeout(boot, 50);
+      return;
+    }
+    if (window.__vwinBooted) return;
+    window.__vwinBooted = true;
+    build();
+  }
+
+  function build() {
+    /* legacy view-switch artifacts must not offset the workspace */
+    stage.style.paddingTop = "0";
+    var legacyStrip = document.getElementById("pianoStrip");
+    if (legacyStrip) legacyStrip.classList.remove("hidden");
+
+    /* ---- extract sub-panels into their own windows ------------------ */
+    var inserts = document.querySelector("#mixerView .mixInserts");
+    var eqWin = document.createElement("section");
+    eqWin.id = "trackEQView";
+    eqWin.innerHTML = "";
+    if (inserts) {
+      while (inserts.firstChild) eqWin.appendChild(inserts.firstChild);
+      inserts.remove();
+    }
+    stage.appendChild(eqWin);
+
+    var fxRack = document.getElementById("fxRack");
+    var fxWin = null;
+    if (fxRack && fxRack.parentNode && fxRack.parentNode.id === "synth") {
+      fxWin = document.createElement("section");
+      fxWin.id = "fxRackView";
+      stage.appendChild(fxWin);
+      fxWin.appendChild(fxRack);            /* keep #fxRack id + its wiring */
+    }
+
+    /* ---- piano roll window: strip + roll + splitter + velocity lane -- */
+    var pianoWin = document.createElement("section");
+    pianoWin.id = "pianoRollView";
+    stage.appendChild(pianoWin);
+    ["pianoStrip", "rollWrap", "splitter", "laneWrap", "noteProps"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) pianoWin.appendChild(el);
+    });
+
+    /* ---- viewStage is dissolved: re-home its children first, then go --
+       (playlist / mixer / channel rack were built inside #viewStage)    */
+    var vs = document.getElementById("viewStage");
+    if (vs) {
+      while (vs.firstChild) stage.appendChild(vs.firstChild);
+      vs.remove();
+    }
+
+    /* ---- common refits ------------------------------------------------ */
+    function refitPlaylist() {
+      if (window.__refreshPlaylist) window.__refreshPlaylist();
+      if (window.__renderAdvanced) window.__renderAdvanced();
+    }
+    function refitPiano() {
+      if (typeof layoutCanvas === "function") layoutCanvas();
+      if (typeof requestDraw === "function") requestDraw();
+      if (typeof requestLaneDraw === "function") requestLaneDraw();
+    }
+    function refitMixer() { if (window.__refreshMixer) window.__refreshMixer(); }
+    function refitEQ() { if (window.__renderEQ) window.__renderEQ(); }
+    function refitChannel() { if (window.__renderChannelRack) window.__renderChannelRack(); }
+
+    /* ---- register every window --------------------------------------- */
+    /* FL-flavoured default arrangement (fraction of the workspace):
+       Channel Rack top-left · Mixer top-right · Playlist bottom full width.
+       Piano Roll / plugins start closed (open with their shortcuts).        */
+    register({ id: "playlist", el: document.getElementById("playlistView"),
+      title: "PLAYLIST", view: "playlist", minW: 640, minH: 300,
+      frac: [0.015, 0.33, 0.97, 0.64], openDefault: true, refit: refitPlaylist });
+    register({ id: "channel", el: document.getElementById("channelRackView"),
+      title: "CHANNEL RACK", view: "channel", minW: 560, minH: 170,
+      frac: [0.015, 0.02, 0.44, 0.24], openDefault: true, refit: refitChannel });
+    register({ id: "mixer", el: document.getElementById("mixerView"),
+      title: "MIXER", view: "mixer", minW: 560, minH: 240,
+      frac: [0.64, 0.02, 0.345, 0.29], openDefault: true, refit: refitMixer });
+    register({ id: "trackeq", el: eqWin,
+      title: "TRACK · EQ · INSERTS", minW: 250, minH: 340,
+      frac: [0.70, 0.34, 0.28, 0.62], openDefault: false, refit: refitEQ });
+    register({ id: "piano", el: pianoWin,
+      title: "PIANO ROLL", view: "piano", minW: 560, minH: 260,
+      frac: [0.24, 0.10, 0.62, 0.55], openDefault: false, refit: refitPiano,
+      onOpen: refitPiano });
+    register({ id: "synth", el: document.getElementById("synth"),
+      title: "VANTA SYNTH", minW: 720, minH: 340,
+      frac: [0.14, 0.06, 0.70, 0.78], openDefault: false,
+      onOpen: function () {
+        state.synthOpen = true;
+        if (typeof closeMenu === "function") closeMenu();
+        if (typeof syncPatchUI === "function") syncPatchUI();
+      },
+      onClose: function () {
+        state.synthOpen = false;
+        if (typeof closeMenu === "function") closeMenu();
+      } });
+    register({ id: "drum", el: document.getElementById("drumPanel"),
+      title: "SAMPLER · DRUMS", minW: 560, minH: 300,
+      frac: [0.20, 0.14, 0.60, 0.68], openDefault: false,
+      onOpen: function () {
+        state.drumOpen = true;
+        if (typeof ensureDrumLayerSafe === "function") ensureDrumLayerSafe(true);
+        if (typeof renderDrumPanel === "function") renderDrumPanel();
+      },
+      onClose: function () {
+        state.drumOpen = false;
+        if (typeof closeSampleBrowser === "function") closeSampleBrowser();
+      } });
+    if (fxWin) {
+      register({ id: "fx", el: fxWin,
+        title: "FX RACK · VITAL-STYLE 6-UNIT CHAIN", minW: 460, minH: 260,
+        frac: [0.30, 0.20, 0.55, 0.60], openDefault: false });
+    }
+
+    /* ---- view toggles / setView all route through the manager --------- */
+    document.querySelectorAll("#viewToggles button").forEach(function (b) {
+      var id = b.dataset.win || b.dataset.view;
+      b.addEventListener("click", function () { open(id); });   /* FL: focus, never close */
+    });
+    window.__setAppView = function (v) {
+      var map = { piano: "piano", playlist: "playlist", mixer: "mixer", channel: "channel" };
+      if (map[v]) open(map[v]);
+    };
+
+    /* mixer header button opens the floating Track / EQ / Inserts window */
+    var teBtn = document.getElementById("btnTrackEq");
+    if (teBtn) teBtn.addEventListener("click", function () { toggle("trackeq"); });
+
+    /* first paint: open windows then focus the Channel Rack (FL does this) */
+    if (isOpen("playlist")) requestAnimationFrame(refitPlaylist);
+    if (isOpen("channel")) requestAnimationFrame(refitChannel);
+    if (isOpen("mixer")) requestAnimationFrame(refitMixer);
+    focus(defs.channel && defs.channel.state.open ? defs.channel :
+          (defs.playlist || defs.channel));
+    syncToggles();
+
+    if (typeof toast === "function") toast("WINDOWS READY · DRAG TITLE BARS · OPTIONS > RESET LAYOUT");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  /* views are created asynchronously by 04/05 — keep polling briefly */
+  setTimeout(boot, 60); setTimeout(boot, 250); setTimeout(boot, 600);
+})();

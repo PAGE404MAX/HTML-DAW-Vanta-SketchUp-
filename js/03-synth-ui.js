@@ -14,6 +14,30 @@ function waveIcon(w) {
     '<path d="' + w.path + '" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 
+function knobCell(i, label, key, min, max, step) {
+  /* FL-style knob cell — the range input keeps every existing data pipeline
+     (input handler / updateOscReadouts / preset sync) untouched */
+  return '<div class="ctl ctlKnob"><i class="vknob" data-knob="' + i + '_' + key + '"></i>' +
+    '<div class="ctlTop"><span class="lbl">' + label + '</span>' +
+    '<span class="v" data-out="' + i + '_' + key + '"></span></div>' +
+    '<input type="range" data-osc="' + i + '" data-key="' + key + '" min="' + min +
+    '" max="' + max + '" step="' + step + '" value="0" hidden></div>';
+}
+function paintKnob(k) {
+  const inp = k.parentElement && k.parentElement.querySelector("input[type=range]");
+  if (!inp) return;
+  const min = +inp.min, max = +inp.max, v = +inp.value;
+  k.style.setProperty("--p", Math.max(0, Math.min(1, (v - min) / ((max - min) || 1))));
+  const key = inp.dataset.key;
+  let t;
+  if (key === "pan") t = v === 0 ? "C" : (v < 0 ? Math.round(-v) + "L" : Math.round(v) + "R");
+  else if (key === "coarse" || key === "fine") t = (v > 0 ? "+" : "") + Math.round(v);
+  else t = String(Math.round(v));
+  k.dataset.v = t;
+}
+function paintOscKnobs() {
+  document.querySelectorAll("#oscBank .vknob").forEach(paintKnob);
+}
 function buildOscBank() {
   const bank = $("#oscBank");
   let html = "";
@@ -27,13 +51,41 @@ function buildOscBank() {
       html += '<button class="wbtn" data-wave="' + w.id + '" data-osc="' + i + '" title="' + w.label + '">' + waveIcon(w) + '</button>';
     });
     html += '</div>';
-    html += sliderRow(i, "COARSE", "coarse", -24, 24, 1, "st");
-    html += sliderRow(i, "FINE", "fine", -100, 100, 1, "ct");
-    html += sliderRow(i, "MIX", "mix", 0, 100, 1, "%");
-    html += sliderRow(i, "DETUNE / SPREAD", "detune", 0, 100, 1, "ct");
+    html += '<div class="oscKnobs">' +
+      knobCell(i, "COARSE", "coarse", -24, 24, 1) +
+      knobCell(i, "FINE", "fine", -100, 100, 1) +
+      knobCell(i, "PAN", "pan", -100, 100, 1) +
+      knobCell(i, "DETUNE", "detune", 0, 100, 1) +
+      knobCell(i, "MIX", "mix", 0, 100, 1) +
+      knobCell(i, "PHASE", "phase", 0, 100, 1) +
+      '</div>';
     html += '</div>';
   }
   bank.innerHTML = html;
+
+  /* vertical-drag knob interaction (same feel as the mixer knobs) */
+  $$("#oscBank .vknob").forEach(function(k) {
+    k.addEventListener("pointerdown", function(e) {
+      e.preventDefault();
+      const inp = k.parentElement && k.parentElement.querySelector("input[type=range]");
+      if (!inp) return;
+      const min = +inp.min, max = +inp.max, step = +inp.step || 1;
+      const start = +inp.value, sy = e.clientY;
+      try { k.setPointerCapture(e.pointerId); } catch (err) {}
+      const mv = function(ev) {
+        let v = start + ((sy - ev.clientY) / 120) * (max - min);
+        v = Math.max(min, Math.min(max, Math.round(v / step) * step));
+        inp.value = String(v);
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      const up = function() {
+        k.removeEventListener("pointermove", mv);
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      k.addEventListener("pointermove", mv);
+      k.addEventListener("pointerup", up, { once: true });
+    });
+  });
 
   $$("#oscBank .wbtn").forEach(function(b) {
     b.addEventListener("click", function() {
@@ -58,7 +110,7 @@ function buildOscBank() {
       const i = +inp.dataset.osc, key = inp.dataset.key;
       let v = +inp.value;
       if (key === "mix") v = v / 100;
-      if (key === "detune") v = v;
+      if (key === "pan" || key === "phase") v = v / 100;
       layer().patch.osc[i][key] = v;
       updateOscReadouts();
     });
@@ -159,7 +211,17 @@ function updateOscReadouts() {
     if (sf) sf.value = o.fine;
     const sd = $('input[data-osc="' + i + '"][data-key="detune"]', col);
     if (sd) sd.value = o.detune;
+    const po = $('[data-out="' + i + '_pan"]');
+    if (po) po.textContent = (o.pan == null || !isFinite(o.pan)) ? "AUTO"
+      : (o.pan === 0 ? "C" : (o.pan < 0 ? Math.round(-o.pan * 100) + "L" : Math.round(o.pan * 100) + "R"));
+    const ph = $('[data-out="' + i + '_phase"]');
+    if (ph) ph.textContent = Math.round((o.phase || 0) * 100) + "%";
+    const spa = $('input[data-osc="' + i + '"][data-key="pan"]', col);
+    if (spa) spa.value = Math.round((o.pan == null ? 0 : o.pan) * 100);
+    const sph = $('input[data-osc="' + i + '"][data-key="phase"]', col);
+    if (sph) sph.value = Math.round((o.phase || 0) * 100);
   }
+  paintOscKnobs();
 }
 
 /* ---------------------------------------------------------------
@@ -496,6 +558,12 @@ function previewPing() {
 function toggleSynth(force) {
   if (typeof closeMenu === "function") closeMenu();
   const open = force === undefined ? !state.synthOpen : force;
+  if (window.__vwin) {                 /* floating-window system (14) */
+    __vwin.toggle("synth", open);
+    if (open) syncPatchUI();
+    if (!open && live.lastMono) { live.lastMono.stopNow(ac().currentTime); live.lastMono = null; }
+    return;
+  }
   state.synthOpen = open;
   $("#backdrop").classList.toggle("show", open);
   if (open) syncPatchUI();
@@ -526,6 +594,11 @@ function openDrums(force) {
   if (typeof closeMenu === "function") closeMenu();
   ac();
   const open = force === undefined ? !state.drumOpen : force;
+  if (window.__vwin) {                 /* floating-window system (14) */
+    __vwin.toggle("drum", open);
+    if (!open && typeof closeSampleBrowser === "function") closeSampleBrowser();
+    return;
+  }
   if (open) ensureDrumLayerSafe(true);
   state.drumOpen = open;
   $("#drumPanel").classList.toggle("show", open);
@@ -1273,6 +1346,11 @@ function wireDrumUI() {
   $("#btnDrum").addEventListener("click", function() { openDrums(); });
   $("#btnFx").addEventListener("click", function() {
     ac();
+    if (window.__vwin && window.__vwinBooted) {   /* floating FX rack window */
+      __vwin.open("fx");
+      toast("FX CHAIN \u00b7 " + layer().name);
+      return;
+    }
     if (!state.synthOpen) toggleSynth(true);
     const rack = $("#fxRack");
     if (rack) setTimeout(function() { rack.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 60);
@@ -1931,6 +2009,8 @@ function normalizePatch(p) {
     o.fine = clamp(+o.fine || 0, -100, 100);
     o.mix = clamp(o.mix != null ? +o.mix : dc.mix, 0, 1);
     o.detune = clamp(+o.detune || 0, 0, 100);
+    o.phase = clamp(o.phase != null && isFinite(+o.phase) ? +o.phase : 0, 0, 1);
+    o.pan = (o.pan != null && isFinite(+o.pan)) ? clamp(+o.pan, -1, 1) : null;
   });
   p.filter = Object.assign({}, d.filter, p.filter || {});
   p.filter.cutoff = clamp(+p.filter.cutoff || d.filter.cutoff, 20, 20000);
@@ -1948,6 +2028,7 @@ function normalizePatch(p) {
   return p;
 }
 function loadProject(e) {
+  window.__loadProject = loadProject;   /* Song Data (15) routes through here */
   const f = e.target.files && e.target.files[0];
   if (!f) return;
   const rd = new FileReader();
