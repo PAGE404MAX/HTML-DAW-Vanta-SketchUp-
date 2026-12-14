@@ -27,6 +27,11 @@
       ["-"],
       ["Export WAV…", function () { click("btnWav"); }],
       ["-"],
+      ["Copy Song Data", function () {
+        if (window.__songData) __songData.copy().catch(function (e) { toast("EXPORT FAILED · " + e.message); });
+      }],
+      ["Paste Song Data…", function () { if (window.__songData) __songData.paste(); }],
+      ["-"],
       ["Help / Shortcuts", function () { click("btnHelp"); }]
     ],
     EDIT: [
@@ -73,7 +78,10 @@
       ["Up Semitone", function () { run("up1"); }],
       ["Down Semitone", function () { run("dn1"); }],
       ["Up Octave", function () { run("up12"); }],
-      ["Down Octave", function () { run("dn12"); }]
+      ["Down Octave", function () { run("dn12"); }],
+      ["-"],
+      ["New Pattern", function () { if (typeof addPattern === "function") addPattern(); }],
+      ["Duplicate Pattern", function () { if (typeof duplicatePattern === "function") duplicatePattern(); }]
     ],
     VIEW: [
       ["Piano Roll", function () { setView("piano"); }],
@@ -107,6 +115,11 @@
     items.push(["-"]);
     items.push(["Typing keyboard to piano", function () { click("btnKeys"); }]);
     items.push(["Metronome", function () { click("btnMetro"); }]);
+    items.push(["-"]);
+    items.push(["Reset Window Layout", function () {
+      if (window.__vwin) window.__vwin.reset();
+      else toast("WINDOWS NOT READY");
+    }]);
     return items;
   })();
 
@@ -394,12 +407,114 @@
     };
   }
 
-  function init() {
-    buildMenuBar();
+  /* ---------------- FL pattern selector (coreBar module) -------------- */
+  function drumPatterns() {
+    return (state.drumSong && state.drumSong.patterns) || [];
+  }
+  function updatePatternPanel() {
+    var p = document.getElementById("patternPanel");
+    if (!p) return;
+    var ds = drumPatterns();
+    var cur = (state.drumSong && state.drumSong.current) || 0;
+    var idx = ds.length ? Math.min(ds.length, Math.max(1, cur + 1)) : 1;
+    p.innerHTML = '<span class="parrow" data-dir="-1" title="Previous pattern">&#9664;</span>' +
+      '<span>PATTERN</span><span class="pnum">' + idx + '</span>' +
+      '<span>/ ' + Math.max(1, ds.length) + '</span>' +
+      '<span class="parrow" data-dir="1" title="Next pattern">&#9654;</span>' +
+      '<span class="parrow" data-clone="1" title="Duplicate pattern">+</span>';
+  }
+  function buildPatternPanel() {
+    var core = document.getElementById("coreBar");
+    if (!core || document.getElementById("patternPanel")) return;
+    var p = document.createElement("div");
+    p.id = "patternPanel";
+    p.title = "Pattern selector — ◀ ▶ switch · + duplicate (Channel Rack patterns)";
+    var anchor = document.getElementById("layerBox");
+    if (anchor) core.insertBefore(p, anchor);
+    else core.appendChild(p);
+    p.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-dir],[data-clone]");
+      if (!t) return;
+      e.stopPropagation();
+      if (t.dataset.clone != null) {
+        if (typeof duplicatePattern === "function") duplicatePattern();
+        updatePatternPanel();
+        return;
+      }
+      var ds = drumPatterns();
+      if (!ds.length) return;
+      var cur = (state.drumSong && state.drumSong.current) || 0;
+      var next = (cur + (+t.dataset.dir) + ds.length) % ds.length;
+      if (typeof selectPattern === "function") selectPattern(next);
+      else state.drumSong.current = next;
+      updatePatternPanel();
+      toast("PATTERN " + (next + 1) + " / " + ds.length);
+    });
+    updatePatternPanel();
+    setInterval(updatePatternPanel, 600);
+  }
+
+  /* ---------------- FL toolbar modules (rounded boxes) ----------------- */
+  function wrapRange(fromEl, toEl, cls) {
+    if (!fromEl || !toEl) return null;
+    var parent = fromEl.parentNode;
+    if (!parent || parent !== toEl.parentNode) return null;
+    var m = document.createElement("div");
+    m.className = "tbMod " + (cls || "");
+    parent.insertBefore(m, fromEl);
+    var el = fromEl, stop = toEl.nextSibling;
+    while (el && el !== stop) {
+      var next = el.nextSibling;
+      m.appendChild(el);
+      el = next;
+    }
+    return m;
+  }
+  function buildToolbarModules() {
+    var core = document.getElementById("coreBar");
+    if (!core || core.dataset.mods) return;
+    core.dataset.mods = "1";
+    /* FL right-hand cluster: view toggles + BROWSER live beside the hint bar */
+    var tbm = document.getElementById("tbMenus");
+    var vt = document.getElementById("viewToggles");
+    if (vt && tbm && vt.parentNode !== tbm) tbm.appendChild(vt);
+    var bb = document.getElementById("btnBrowser");
+    if (bb && tbm && bb.parentNode !== tbm) tbm.appendChild(bb);
+    var g = function (id) { return document.getElementById(id); };
+    /* main row */
+    wrapRange(g("brandTitle"), g("brandTitle"), "brand");
+    wrapRange(g("trModeSeg"), g("btnMetro"), "transport");
+    var bpm = g("bpm");
+    if (bpm) wrapRange(bpm.previousElementSibling || bpm, g("bars"), "tempo");
+    var tp = g("timePanel");
+    if (tp) wrapRange(tp, g("patternPanel") || tp, "time");
+    if (g("layerBox") && g("btnNew")) wrapRange(g("layerBox"), g("btnNew"), "channels");
+    if (g("miniVis") && g("visMode")) wrapRange(g("miniVis"), g("visMode"), "vis");
+    /* second row: edit / file / theme / tools */
+    if (g("btnCopy") && g("btnPaste")) wrapRange(g("btnCopy"), g("btnPaste"), "edit");
+    if (g("btnSave") && g("btnSongData")) wrapRange(g("btnSave"), g("btnSongData"), "file");
+    if (g("themeDd") && g("btnHelp")) wrapRange(g("themeDd"), g("btnHelp"), "theme");
+    if (g("btnKeys") && g("btnFx")) wrapRange(g("btnKeys"), g("btnFx"), "tools2");
+    /* stray separators between modules just add noise */
+    document.querySelectorAll("#toolbar .tb-row > .sep").forEach(function (s) { s.remove(); });
+  }
+
+  function buildCoreParts() {
+    if (!document.getElementById("coreBar")) {
+      /* 04 creates #coreBar on a timer after DOMContentLoaded — wait for it */
+      setTimeout(buildCoreParts, 40);
+      return;
+    }
     buildTimePanel();
     buildScrubber();
     bindTempoLcd();
     bindRecord();
+    buildPatternPanel();
+    buildToolbarModules();
+  }
+  function init() {
+    buildMenuBar();
+    buildCoreParts();
   }
 
   if (document.readyState === "loading") {

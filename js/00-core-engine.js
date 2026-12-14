@@ -713,13 +713,34 @@ function openMidiPicker() { $("#midiInput").click(); }
 function renderPresetMenu() {
   const menu = $("#presetMenu");
   if (!menu) return;
-  let html = "";
+  /* category tab bar (FL-style clean preset tabs) + filtered list */
+  if (!window.__preCat) window.__preCat = "ALL";
+  const cats = ["ALL"];
   PRESETS.forEach(function(pr) {
+    const c = pr.cat || "OTHER";
+    if (cats.indexOf(c) < 0) cats.push(c);
+  });
+  let html = '<div class="preTabs">';
+  cats.forEach(function(c) {
+    html += '<button type="button" class="preTab' + (c === window.__preCat ? " on" : "") +
+      '" data-cat="' + c + '">' + c + '</button>';
+  });
+  html += '</div>';
+  PRESETS.forEach(function(pr) {
+    const cat = pr.cat || "OTHER";
+    if (window.__preCat !== "ALL" && cat !== window.__preCat) return;
     const cur = layer() && (layer().preset === pr.id);
     html += '<div class="mi' + (cur ? " on" : "") + '" data-preset="' + pr.id + '">' +
-      '<span>' + pr.name + '</span><span class="k">' + pr.cat + '</span></div>';
+      '<span>' + pr.name + '</span><span class="k">' + cat + '</span></div>';
   });
   menu.innerHTML = html;
+  $$("#presetMenu .preTab").forEach(function(el) {
+    el.addEventListener("click", function(e) {
+      e.stopPropagation();
+      window.__preCat = el.dataset.cat;
+      renderPresetMenu();
+    });
+  });
   $$("#presetMenu .mi").forEach(function(el) {
     el.addEventListener("click", function(e) {
       e.stopPropagation();
@@ -1835,7 +1856,9 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
     // stereo image of the three oscillators around the centre
     const spr = (o.detune || 0) / 100;
     const ph = (patch.phase || 0) * Math.PI * 2;
-    const panPos = Math.cos(ph + i * 2.1) * spr * ((i === 0) ? 0.7 : 1);
+    const autoPan = Math.cos(ph + i * 2.1) * spr * ((i === 0) ? 0.7 : 1);
+    const panPos = (typeof o.pan === "number" && isFinite(o.pan))
+      ? clamp(o.pan, -1, 1) : autoPan;
     let sp = null;
     if (ctx.createStereoPanner && Math.abs(panPos) > 0.002) {
       sp = ctx.createStereoPanner();
@@ -1847,7 +1870,13 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
     const spread = spr;
     const C = { src: src, gain: g, pan: sp, o: o, isNoise: o.wave === "noise", spread: spread, baseDetune: (o.detune || 0) };
     oscs.push(C);
-    try { src.start(t0); } catch (e) {}
+    let phOff = 0;
+    if (typeof o.phase === "number" && isFinite(o.phase) && o.phase > 0) {
+      const P = Math.min(0.999, Math.max(0, o.phase));
+      phOff = src.buffer ? P * (src.buffer.duration || 0)
+                         : (base > 0 ? P / base : 0);
+    }
+    try { src.start(t0, phOff); } catch (e) { try { src.start(t0); } catch (e2) {} }
   }
 
   if (driveNode) { sum.connect(driveNode); driveNode.connect(filt); }
