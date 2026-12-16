@@ -1470,3 +1470,21 @@ body #toolbar button:active{
   background:color-mix(in srgb,var(--hi) 14%,var(--field))}
 #presetMenu{max-height:min(60vh,460px);overflow-y:auto}
 .tbMod #brandTitle{border:none;background:transparent;box-shadow:none;height:auto;padding:0}
+
+/* ==========================================================================
+   TEXTURE · subtle film grain (request: film grain, very subtle ~3%)
+   Static SVG feTurbulence tile — zero deps, no animation, no repaint cost.
+   pointer-events:none so it never intercepts clicks; z 2500 sits above the
+   whole UI (menus 1600/1700) for one uniform, tactile surface.
+   ========================================================================== */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:2500;
+  pointer-events:none;
+  opacity:.035;                       /* the chosen ~3% band */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+  background-repeat:repeat;
+}
