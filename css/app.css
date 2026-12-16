@@ -1352,8 +1352,12 @@ body #toolbar button:active{
 /* ---- per-window content fit -------------------------------------------- */
 #pianoRollView{padding-top:27px}          /* piano strip clearance (was stage) */
 #playlistView{overflow:hidden}
-#playlistView .plScroll{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+#playlistView > .plBody{flex:1 1 auto;min-height:90px;align-items:stretch}
+#playlistView .plScroll{flex:1 1 auto;min-width:0;min-height:0;max-height:none;overflow:auto}
 #playlistView .advTools,#playlistView .advAudioPanel{flex:0 0 auto}
+#playlistView .plPicker{max-height:none}
+#stage .vwin > .vwin-bar{order:-1}
+#plToolBar,#playlistView .advTools{flex-wrap:wrap;row-gap:4px;max-width:100%}
 #mixerView{overflow:hidden}
 #mixerView .mixLayout{grid-template-columns:1fr;min-height:0;flex:1 1 auto;min-height:0}
 #mixerView .mixStrips{overflow-x:auto;overflow-y:hidden}
