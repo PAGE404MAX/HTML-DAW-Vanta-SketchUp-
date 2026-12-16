@@ -27,9 +27,10 @@
 #pianoStrip.hidden{display:none} #pianoStrip #colorSeg{gap:2px} #pianoStrip #colorSeg button{height:19px;padding:0 6px;font-size:7px}
 #pianoStrip select,#pianoStrip button{height:20px;font-size:7.5px}
 #pianoStrip #zoomReset{padding:0 5px}
-#synthHead #presetDd{margin-left:6px;order:1}
-#synthHead #presetDd #btnPreset{height:23px;max-width:160px}
-#synthHead #presetMenu{left:0;right:auto;top:calc(100% + 3px);z-index:600}
+#synthHead #presetDd{margin-left:6px;flex:0 0 auto}
+#synthHead #presetDd #btnPreset{height:23px;max-width:160px;overflow:hidden;white-space:nowrap}
+#synthHead #presetName{display:inline-block;max-width:126px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+#synthHead #presetMenu{left:auto;right:0;top:calc(100% + 3px);z-index:600}
 #viewStage{display:none}
 #playlistView,#mixerView{min-width:0;min-height:0;padding:10px;color:var(--txt)}
 .viewHead{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:9px;letter-spacing:.14em;color:var(--dim)}

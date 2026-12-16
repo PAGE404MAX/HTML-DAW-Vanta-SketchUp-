@@ -540,6 +540,51 @@
     if (typeof toast === "function") toast("WINDOWS READY · DRAG TITLE BARS · OPTIONS > RESET LAYOUT");
   }
 
+  /* ---- fullscreen: the APP decides (F11 · Alt+Enter), ChromeOS-aware ---- */
+  var fsDocEl = document.documentElement;
+  var isCrOS = /CrOS/.test(navigator.userAgent) ||
+    (navigator.userAgentData && navigator.userAgentData.platform === "Chrome OS");
+  function toggleAppFullscreen() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { ex.call(document); } catch (err) {} }
+      return;
+    }
+    var rq = fsDocEl.requestFullscreen || fsDocEl.webkitRequestFullscreen;
+    if (!rq) { if (typeof toast === "function") toast("FULLSCREEN NOT SUPPORTED HERE"); return; }
+    try {
+      /* navigationUI:"hide" — ChromeOS otherwise pins its own exit pill */
+      var p = rq.call(fsDocEl, { navigationUI: "hide" });
+      if (p && typeof p.catch === "function") p.catch(function () {
+        if (typeof toast === "function") toast("FULLSCREEN BLOCKED BY BROWSER");
+      });
+    } catch (err2) {
+      if (typeof toast === "function") toast("FULLSCREEN BLOCKED BY BROWSER");
+    }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.repeat) return; /* a held F11 must not rapid-toggle */
+    var isF11 = e.code === "F11" || e.key === "F11";
+    var isAltEnter = e.altKey && !e.ctrlKey && !e.metaKey &&
+      (e.code === "Enter" || e.key === "Enter");
+    if (!isF11 && !isAltEnter) return;
+    /* take the key from the browser: ChromeOS/Chrome would otherwise flip
+       chrome-level fullscreen behind the app's back — the app decides */
+    e.preventDefault();
+    e.stopPropagation();
+    toggleAppFullscreen();
+  }, true);
+  function fsSync() {
+    if (typeof toast !== "function") return;
+    var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    toast(on
+      ? (isCrOS ? "FULLSCREEN ON · CHROMEOS · F11 OR ESC TO EXIT"
+                : "FULLSCREEN ON · ESC OR F11 TO EXIT")
+      : "FULLSCREEN OFF");
+  }
+  document.addEventListener("fullscreenchange", fsSync);
+  document.addEventListener("webkitfullscreenchange", fsSync);
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   /* views are created asynchronously by 04/05 — keep polling briefly */
