@@ -1417,6 +1417,9 @@ function buildStarter() {
     env: { a: 0.006, d: 0.30, s: 0.55, r: 0.16 },
     glide: 0, phase: 0.15, poly: "poly", level: 0.62, drive: 0.25
   };
+  /* the starter LEAD is byte-for-byte the SAW LEAD preset — tag it so the
+     preset chooser shows and highlights the right entry instead of CUSTOM */
+  L1.preset = "sawlead";
   /* 4-bar starter riff removed - new projects start empty */
 
   const L2 = makeLayer("808 SUB", "white");
