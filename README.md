@@ -13,6 +13,10 @@ python3 -m http.server 8000
 
 Or use any static server. The app uses strictly relative paths (`./css/...`, `./js/...`) so it works at `/` and under a subpath like `/repo/`.
 
+## Automation clips
+
+Right-click a supported control to create an automation clip at its current value; right-clicking empty Playlist space does not create one. Supported controls are mixer volume and pan, synth filter cutoff, and the live-automatable Wet/Dry, delay time, predelay and damping controls on supported mixer insert effects. Effect automation is tied to its insert and effect slot, including when that slot is moved. Right-clicking an unsupported plug-in control reports that it cannot be automated yet; it does not create a misleading clip. The automation picker can place copies of clips already created. Existing clips and project files remain supported. The optional browser regression test runs with `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/automation-rmb.test.js` while the app is served.
+
 ## Window resize regression test
 
 The application remains dependency-free. An optional browser test exercises all eight floating windows with real mouse drags, minimum sizes, scrolling, drum controls and layout persistence. Serve the app, install `puppeteer-core` separately, and run `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-resize.test.js` (set `VANTA_URL` if the server is not on port 8000).

@@ -795,7 +795,7 @@ flWhen("#plGrid", function(grid) {
     } else if (a.type === "audio") {
       if (window.__placeAudioClip) window.__placeAudioClip(a.ref, track, bar);
     } else if (a.type === "auto") {
-      window.__addAutomationClip(a.param, a.target, a.label, null, bar);
+      if (window.__placeAutomationClip) window.__placeAutomationClip(a.ref, track, bar);
     }
   }
 
@@ -2326,12 +2326,6 @@ flWhen("#playlistView", function(pv) {
   var tabs = pv.querySelector(".plPickTabs");
   var list = pv.querySelector("#plPickList");
   if (!tabs || !list) return;
-  var AUTO_PRESETS = [
-    ["mixerVol", 0, "MASTER LEVEL"],
-    ["filter", -1, "FILTER CUTOFF"],
-    ["lagMix", 0, "LAG MIX"],
-    ["sideDepth", 0, "SIDECHAIN DEPTH"]
-  ];
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function(c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -2359,11 +2353,13 @@ flWhen("#playlistView", function(pv) {
       });
       if (!any) html = '<div class="pkEmpty">NO AUDIO CLIPS YET — USE + AUDIO IN THE TOOLBAR, DROP FILES ON THE GRID, OR SEND SAMPLES FROM THE BROWSER.</div>';
     } else {
-      AUTO_PRESETS.forEach(function(pp, i) {
-        var on = window.__plArmed && window.__plArmed.type === "auto" && window.__plArmed.param === pp[0];
-        html += '<div class="pkItem' + (on ? " on" : "") + '" data-auto="' + i +
-          '" title="Click to arm — then click the grid to place">↗ ' + pp[2] + "</div>";
+      var clips = (window.__advancedPlaylist && window.__advancedPlaylist.automation) || [];
+      clips.forEach(function(cl) {
+        var on = window.__plArmed && window.__plArmed.type === "auto" && window.__plArmed.ref === cl.id;
+        html += '<div class="pkItem' + (on ? " on" : "") + '" data-auto="' + cl.id +
+          '" title="Click to arm a copy — then click the grid">↗ ' + esc(cl.label || "AUTOMATION") + "</div>";
       });
+      if (!clips.length) html = '<div class="pkEmpty">RIGHT-CLICK AN AUTOMATABLE CONTROL TO CREATE A CLIP.</div>';
     }
     list.innerHTML = html;
   }
@@ -2387,9 +2383,10 @@ flWhen("#playlistView", function(pv) {
       window.__plArmed = { type: "audio", ref: +it.dataset.audio };
       toast("ARMED · AUDIO CLIP → CLICK GRID");
     } else if (it.dataset.auto != null) {
-      var pp = AUTO_PRESETS[+it.dataset.auto];
-      window.__plArmed = { type: "auto", param: pp[0], target: pp[1], label: pp[2] };
-      toast("ARMED · " + pp[2] + " → CLICK GRID");
+      var clip = (window.__advancedPlaylist.automation || []).find(function(c) { return c.id === +it.dataset.auto; });
+      if (!clip) return;
+      window.__plArmed = { type: "auto", ref: clip.id };
+      toast("ARMED · " + clip.label + " → CLICK GRID");
     }
     renderPicker();
   });
