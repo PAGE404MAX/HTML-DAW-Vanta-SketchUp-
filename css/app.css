@@ -1521,3 +1521,35 @@ body::after{
   background-size:180px 180px;
   background-repeat:repeat;
 }
+
+/* Vanta Synth: essential controls first; advanced controls remain on the same layer. */
+#synthNav{display:flex;align-items:center;gap:5px;padding:7px 10px;border-bottom:1px solid var(--line2);background:var(--panel)}
+#synthNav button{height:24px;padding:0 11px;font-size:9px;letter-spacing:.1em}
+#synthNav button.on{background:var(--sel);border-color:var(--red);color:var(--hi)}
+#synthNavHint{font-size:8px;letter-spacing:.1em;color:var(--dim);margin-left:7px}
+#synthNav #synthFx{margin-left:auto;white-space:nowrap}
+#synthBody{flex-wrap:nowrap;align-items:stretch}
+#synthLeft{flex:1 1 0;min-width:0}
+#synthRight{flex:0 0 300px;gap:7px;padding:8px}
+#synthBody:not(.advanced) #modPanel,#synthBody:not(.advanced) #synthVoice,
+#synthBody:not(.advanced) .oscAdvanced{display:none}
+#synthBody.advanced #synthFilter,#synthBody.advanced #synthAmp{display:none}
+#synthBody.advanced #scopeBank{display:none}
+#oscBank .oscCol{padding:10px 8px;gap:8px}
+#oscBank .oscKnobs{gap:8px;justify-content:center}
+#oscBank .ctlKnob{position:relative;width:54px;gap:4px}
+#oscBank .ctlKnob .lbl{font-size:8px}
+#oscBank .ctlKnob .v{font-size:8px}
+#oscBank .vknob{width:36px;height:36px;flex-basis:36px;cursor:ns-resize}
+/* The actual range stays keyboard-accessible while the rotary face handles drag. */
+#oscBank .ctlKnob input[type=range]{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+#oscBank .ctlKnob:focus-within .vknob{outline:2px solid var(--hi);outline-offset:2px}
+#synthRight .panelT{font-size:9px;color:var(--hi)}
+#synthRight .ctlTop .lbl{font-size:9px}
+#scopeBank{min-height:78px;flex:0 0 auto}
+#scopeBank .scopeCol canvas{height:52px}
+@media (max-width: 1000px){#synthNavHint{display:none}}
+#stage .vwin#synth #synthHead .brand,#stage .vwin#synth #synthHead .tag{display:none}
+#oscBank .oscCol .waveRow{flex-wrap:nowrap}
+#oscBank .wbtn{min-width:0}
+#oscBank .wbtn svg{width:18px;max-width:80%}
