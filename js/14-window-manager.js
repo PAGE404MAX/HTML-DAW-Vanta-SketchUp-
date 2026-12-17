@@ -23,7 +23,7 @@
 
   var defs = {}, order = [], savedLayout = null, zTop = 100;
   var snapT = 10;                 /* magnetic threshold, px */
-  var saveTimer = 0, refitTimer = 0;
+  var saveTimer = 0;
 
   /* ---------------------------------------------------------------- state */
   function loadSaved() {
@@ -54,8 +54,8 @@
 
   function clampState(d, fit) {
     var ss = stageSize(), s = d.state;
-    s.w = Math.max(d.minW, Math.min(s.w, ss.w));
-    s.h = Math.max(d.minH, Math.min(s.h, ss.h));
+    s.w = Math.max(Math.min(d.minW, ss.w), Math.min(s.w, ss.w));
+    s.h = Math.max(Math.min(d.minH, ss.h), Math.min(s.h, ss.h));
     /* keep the title bar reachable at all times */
     s.x = Math.max(-s.w + 96, Math.min(s.x, ss.w - 96));
     s.y = Math.max(0, Math.min(s.y, Math.max(0, ss.h - 28)));
@@ -86,8 +86,8 @@
   }
   function scheduleRefit(d) {
     if (!d) return;
-    clearTimeout(refitTimer);
-    refitTimer = setTimeout(function () { refit(d); }, 60);
+    clearTimeout(d.refitTimer);
+    d.refitTimer = setTimeout(function () { refit(d); }, 60);
   }
 
   /* ------------------------------------------------------------ guides */
@@ -229,6 +229,7 @@
       bar.removeEventListener("pointermove", mv);
       bar.removeEventListener("pointerup", up);
       bar.removeEventListener("pointercancel", up);
+      if (raf) { cancelAnimationFrame(raf); raf = 0; frame(); }
       hideGuides(); save();
       scheduleRefit(d);
     }
@@ -246,6 +247,7 @@
     var s = d.state, sx = e.clientX, sy = e.clientY;
     var o = { x: s.x, y: s.y, w: s.w, h: s.h };
     var ss0 = stageSize();
+    var minW = Math.min(d.minW, ss0.w), minH = Math.min(d.minH, ss0.h);
     var handle = e.target;
     try { handle.setPointerCapture(e.pointerId); } catch (err) {}
     var raf = 0, px = e.clientX, py = e.clientY;
@@ -258,14 +260,14 @@
       if (dir.indexOf("w") >= 0) { w = o.w - dx; x = o.x + dx; }
       if (dir.indexOf("n") >= 0) { h = o.h - dy; y = o.y + dy; }
       /* enforce min sizes against the anchor edge */
-      if (w < d.minW) { if (dir.indexOf("w") >= 0) x = o.x + o.w - d.minW; w = d.minW; }
-      if (h < d.minH) { if (dir.indexOf("n") >= 0) y = o.y + o.h - d.minH; h = d.minH; }
+      if (w < minW) { if (dir.indexOf("w") >= 0) x = o.x + o.w - minW; w = minW; }
+      if (h < minH) { if (dir.indexOf("n") >= 0) y = o.y + o.h - minH; h = minH; }
       /* keep inside the workspace */
       if (x < 0) { w += x; x = 0; }
       if (y < 0) { h += y; y = 0; }
       if (x + w > ss0.w) w = ss0.w - x;
       if (y + h > ss0.h) h = ss0.h - y;
-      s.x = x; s.y = y; s.w = Math.max(d.minW, w); s.h = Math.max(d.minH, h);
+      s.x = x; s.y = y; s.w = Math.max(minW, w); s.h = Math.max(minH, h);
       clampState(d, 1); applyGeom(d);
     }
     function mv(ev) {
@@ -276,6 +278,7 @@
       handle.removeEventListener("pointermove", mv);
       handle.removeEventListener("pointerup", up);
       handle.removeEventListener("pointercancel", up);
+      if (raf) { cancelAnimationFrame(raf); raf = 0; frame(); }
       save(); refit(d);
     }
     handle.addEventListener("pointermove", mv);
@@ -299,6 +302,21 @@
 
     /* move into the workspace if it lives somewhere else (synth dialog…) */
     if (el.parentNode !== stage) stage.appendChild(el);
+
+    /* Keep the window frame and its resize handles fixed while contents scroll. */
+    if (def.scrollContent) {
+      var content = document.createElement("div");
+      content.className = "vwin-content";
+      var pinned = def.pinned ? el.querySelector(def.pinned) : null;
+      while (el.firstChild) {
+        if (el.firstChild === pinned) break;
+        content.appendChild(el.firstChild);
+      }
+      if (pinned) {
+        while (pinned.nextSibling) content.appendChild(pinned.nextSibling);
+        el.appendChild(content);
+      } else el.appendChild(content);
+    }
 
     /* title bar + close button */
     var bar = document.createElement("div");
@@ -487,14 +505,14 @@
       title: "MIXER", view: "mixer", minW: 560, minH: 240,
       frac: [0.64, 0.02, 0.345, 0.29], openDefault: true, refit: refitMixer });
     register({ id: "trackeq", el: eqWin,
-      title: "TRACK · EQ · INSERTS", minW: 250, minH: 340,
+      title: "TRACK · EQ · INSERTS", minW: 250, minH: 340, scrollContent: true,
       frac: [0.70, 0.34, 0.28, 0.62], openDefault: false, refit: refitEQ });
     register({ id: "piano", el: pianoWin,
       title: "PIANO ROLL", view: "piano", minW: 560, minH: 260,
       frac: [0.24, 0.10, 0.62, 0.55], openDefault: false, refit: refitPiano,
       onOpen: refitPiano });
     register({ id: "synth", el: document.getElementById("synth"),
-      title: "VANTA SYNTH", minW: 720, minH: 340,
+      title: "VANTA SYNTH", minW: 720, minH: 340, scrollContent: true, pinned: "#synthHead",
       frac: [0.14, 0.06, 0.70, 0.78], openDefault: false,
       onOpen: function () {
         state.synthOpen = true;
@@ -519,7 +537,7 @@
       } });
     if (fxWin) {
       register({ id: "fx", el: fxWin,
-        title: "FX RACK · VITAL-STYLE 6-UNIT CHAIN", minW: 460, minH: 260,
+        title: "FX RACK · VITAL-STYLE 6-UNIT CHAIN", minW: 460, minH: 260, scrollContent: true,
         frac: [0.30, 0.20, 0.55, 0.60], openDefault: false });
     }
 
