@@ -841,6 +841,7 @@ button:focus-visible, select:focus-visible, input:focus-visible{
 }
 .plRow{
   height:38px;
+  position:relative; /* clips (.plClip/.advClip inset) must size to the ROW, not .plScroll */
 }
 .plTrack{
   font-size:8.5px;

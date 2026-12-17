@@ -40,7 +40,7 @@
 .plHead{position:sticky;top:0;z-index:12;background:var(--panel2);height:24px}
 .plHead div{border-right:1px solid var(--line2);padding:5px 4px;font-size:8px;color:var(--dim);text-align:center}
 .plHead div:first-child{text-align:left;position:sticky;left:0;background:var(--panel2);z-index:6}
-.plRow{height:34px;background:var(--cvRowA)}.plRow:nth-child(odd){background:var(--cvRowB)}
+.plRow{height:34px;position:relative;background:var(--cvRowA)}.plRow:nth-child(odd){background:var(--cvRowB)}
 .plTrack{position:sticky;left:0;z-index:11;background:var(--panel);border-right:1px solid var(--line3)!important;display:flex;align-items:center;gap:5px;padding:0 4px!important;color:var(--hi)!important}
 .plTrack b{font-size:8px;flex:1}.plTrack button{height:18px;padding:0 4px;font-size:7px}
 .plCell{position:relative;border-right:1px solid var(--cvBeatLine);border-bottom:1px solid var(--line);cursor:crosshair}
