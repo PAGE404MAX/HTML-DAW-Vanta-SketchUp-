@@ -1475,7 +1475,7 @@ body #toolbar button:active{
   background:color-mix(in srgb,var(--hi) 14%,var(--field))}
 #presetMenu{max-height:min(60vh,460px);overflow-y:auto}
 #presetMenu .preActions{
-  display:flex;gap:4px;padding:5px 6px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px 6px;
   border-bottom:1px solid var(--line2);background:var(--panel);
 }
 #presetMenu .preActions button{

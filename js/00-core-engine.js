@@ -621,6 +621,243 @@ function deleteCustomPreset(id) {
   return true;
 }
 
+/* ---------------------------------------------------------------
+   VITAL PRESET IMPORT (.vital = bare JSON with a settings object)
+   Vital is a wavetable synth; Vanta approximates each preset with the
+   closest 3-oscillator patch: wavetable name -> wave, filter/envelope/
+   LFO/unison/FX mapped by parameter name. Sample audio is skipped.
+   --------------------------------------------------------------- */
+function vNum(s, key, def) {
+  const v = s ? s[key] : undefined;
+  return typeof v === "number" && Number.isFinite(v) ? v : def;
+}
+function vOn(s, key) { return vNum(s, key, 0) > 0.5; }
+function vEnvTime(stored) { return clamp(Math.pow(Math.max(0, stored || 0), 4), 0.001, 32); }
+function vCutoffHz(stored) { return clamp(8.1757989156 * Math.pow(2, (stored == null ? 60 : stored) / 12), 20, 20000); }
+function vExpHz(stored) { return clamp(Math.pow(2, stored == null ? 1 : stored), 0.02, 20); }
+function vWaveFromName(name) {
+  const n = typeof name === "string" ? name.toLowerCase() : "";
+  if (n.indexOf("noise") >= 0) return "noise";
+  if (n.indexOf("saw") >= 0) return "sawtooth";
+  if (n.indexOf("square") >= 0 || n.indexOf("pulse") >= 0) return "square";
+  if (n.indexOf("tri") >= 0) return "triangle";
+  if (n.indexOf("sin") >= 0) return "sine";
+  return "sawtooth";
+}
+function vLfoShape(name) {
+  const n = typeof name === "string" ? name.toLowerCase() : "";
+  if (n.indexOf("tri") >= 0) return "triangle";
+  if (n.indexOf("saw") >= 0 || n.indexOf("ramp") >= 0) return "sawtooth";
+  if (n.indexOf("square") >= 0 || n.indexOf("sqr") >= 0) return "square";
+  return "sine";
+}
+function vitalPresetToPatch(data) {
+  if (!data || typeof data !== "object") return null;
+  const s = data.settings;
+  if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+  if (!["osc_1_on", "osc_2_on", "osc_3_on", "sample_on", "filter_1_cutoff", "env_1_attack"].some(function(k) { return typeof s[k] === "number" && Number.isFinite(s[k]); })) return null;
+  const patch = defaultPatch();
+  const wts = Array.isArray(s.wavetables) ? s.wavetables : [];
+  const lfos = Array.isArray(s.lfos) ? s.lfos : [];
+  const mods = Array.isArray(s.modulations) ? s.modulations : [];
+
+  /* oscillators */
+  for (let i = 1; i <= 3; i++) {
+    const lvl = clamp(vNum(s, "osc_" + i + "_level", 0.70710678119), 0, 1);
+    patch.osc[i - 1] = {
+      on: vNum(s, "osc_" + i + "_on", i === 1 ? 1 : 0) > 0.5,
+      wave: vWaveFromName(wts[i - 1] && wts[i - 1].name),
+      coarse: clamp(Math.round(vNum(s, "osc_" + i + "_transpose", 0)), -24, 24),
+      fine: clamp(Math.round(vNum(s, "osc_" + i + "_tune", 0) * 100), -100, 100),
+      mix: clamp(lvl * lvl, 0, 1),
+      detune: 0,
+      pan: clamp(vNum(s, "osc_" + i + "_pan", 0), -1, 1),
+      phase: clamp(vNum(s, "osc_" + i + "_phase", 0.5), 0, 1)
+    };
+  }
+  /* sub oscillator rides on OSC 3 when that slot is free */
+  if (vOn(s, "sub_on") && !patch.osc[2].on) {
+    const subWaves = ["sine", "sine", "triangle", "square", "square", "sawtooth"];
+    const sl = clamp(vNum(s, "sub_level", 0.7071), 0, 1);
+    patch.osc[2] = {
+      on: true,
+      wave: subWaves[clamp(Math.round(vNum(s, "sub_waveform", 0)), 0, 5)],
+      coarse: clamp(Math.round(vNum(s, "sub_transpose", 0)), -24, 24),
+      fine: clamp(Math.round(vNum(s, "sub_tune", 0) * 100), -100, 100),
+      mix: clamp(sl * sl, 0, 1),
+      detune: 0,
+      pan: clamp(vNum(s, "sub_pan", 0), -1, 1),
+      phase: 0.5
+    };
+  }
+
+  /* filter: prefer filter 1, fall back to filter 2 */
+  const fN = vOn(s, "filter_1_on") || !vOn(s, "filter_2_on") ? 1 : 2;
+  const fStyle = Math.round(vNum(s, "filter_" + fN + "_style", 0));
+  const fModel = Math.round(vNum(s, "filter_" + fN + "_model", 0));
+  const blend = vNum(s, "filter_" + fN + "_blend", 0);
+  patch.filter.type = (fStyle === 2 || fStyle === 3) ? "notch"
+    : (fStyle === 4 || fModel === 5 || fModel === 6 || fModel === 7) ? "bandpass"
+    : blend > 1.5 ? "highpass" : blend > 0.5 ? "bandpass" : "lowpass";
+  if (vOn(s, "filter_" + fN + "_on")) {
+    patch.filter.cutoff = vCutoffHz(vNum(s, "filter_" + fN + "_cutoff", 60));
+    patch.filter.q = clamp(0.5 + vNum(s, "filter_" + fN + "_resonance", 0.5) * 8, 0.1, 24);
+  } else {
+    /* Vanta always has a filter; an open low-pass approximates bypass. */
+    patch.filter.type = "lowpass"; patch.filter.cutoff = 20000; patch.filter.q = 0.1;
+  }
+
+  /* Vital Env 1 is permanently wired to voice amplitude. */
+  patch.env.a = vEnvTime(vNum(s, "env_1_attack", 0.1495));
+  patch.env.d = vEnvTime(vNum(s, "env_1_decay", 1));
+  patch.env.s = clamp(vNum(s, "env_1_sustain", 1), 0, 1);
+  patch.env.r = vEnvTime(vNum(s, "env_1_release", 0.5476));
+
+  /* voice */
+  patch.poly = vNum(s, "polyphony", 8) <= 1 ? "mono" : "poly";
+  patch.glide = clamp(Math.pow(2, vNum(s, "portamento_time", -10)), 0, 1.2);
+  patch.level = clamp(vNum(s, "voice_amplitude", 1), 0, 1);
+
+  /* Modulation: first supported LFO and envelope routes. */
+  const destTarget = function(dest) {
+    if (/^filter_[12]_cutoff$/.test(dest)) return "cutoff";
+    if (/^osc_[123]_(tune|transpose)$/.test(dest) || dest === "voice_tune") return "pitch";
+    if (/^osc_[123]_pan$/.test(dest)) return "pan";
+    if (/^osc_[123]_level$/.test(dest) || dest === "voice_amplitude") return "level";
+    return null;
+  };
+  let lfoPicked = false, envPicked = false;
+  mods.forEach(function(m, idx) {
+    if (!m || vOn(s, "modulation_" + (idx + 1) + "_bypass")) return;
+    const src = typeof m.source === "string" ? m.source : "";
+    const dest = typeof m.destination === "string" ? m.destination : "";
+    const amt = vNum(s, "modulation_" + (idx + 1) + "_amount", 0);
+    const lm = src.match(/^lfo_([1-8])$/), tgt = destTarget(dest);
+    if (!lfoPicked && lm && tgt && Math.abs(amt) > 0.001) {
+      const n = +lm[1], sync = Math.round(vNum(s, "lfo_" + n + "_sync", 1));
+      const tempo = clamp(Math.round(vNum(s, "lfo_" + n + "_tempo", 7)), 1, 12);
+      let rate = vExpHz(vNum(s, "lfo_" + n + "_frequency", 1));
+      if (sync >= 1 && sync <= 3) {
+        rate = clamp((state.bpm || 120) / 240 * Math.pow(2, tempo - 6) * (sync === 2 ? 2 / 3 : sync === 3 ? 1.5 : 1), 0.02, 20);
+      }
+      patch.mod.lfo = { on: true, rate: rate, depth: clamp(Math.abs(amt), 0, 1),
+        target: tgt, shape: vLfoShape(lfos[n - 1] && lfos[n - 1].name) };
+      lfoPicked = true;
+    }
+    const em = src.match(/^env_([1-6])$/);
+    if (!envPicked && em && /^filter_[12]_cutoff$/.test(dest) && Math.abs(amt) > 0.001) {
+      patch.mod.fenv.amount = clamp(amt * 2, -1, 1);
+      patch.mod.fenv.decay = clamp(vEnvTime(vNum(s, "env_" + em[1] + "_decay", 1)), 0.01, 2);
+      envPicked = true;
+    }
+  });
+
+  /* unison (global, from OSC 1) */
+  const uDet = vNum(s, "osc_1_unison_detune", 4.4721);
+  patch.mod.unison = {
+    voices: clamp(Math.round(vNum(s, "osc_1_unison_voices", 1)), 1, 4),
+    detune: clamp(uDet * uDet * 2, 0, 50),
+    spread: clamp(vNum(s, "osc_1_stereo_spread", 1), 0, 1)
+  };
+
+  /* effects */
+  const fx = patch.fx;
+  if (vOn(s, "distortion_on")) {
+    const types = ["soft", "hard", "fold", "fold", "hard", "soft"];
+    fx.dist.on = true;
+    fx.dist.drive = clamp(0.35 + vNum(s, "distortion_drive", 0) / 40, 0, 1);
+    fx.dist.mix = clamp(vNum(s, "distortion_mix", 1), 0, 1);
+    fx.dist.shape = types[clamp(Math.round(vNum(s, "distortion_type", 0)), 0, 5)];
+  }
+  if (vOn(s, "chorus_on") || vOn(s, "flanger_on")) {
+    const src = vOn(s, "chorus_on") ? "chorus" : "flanger";
+    fx.chor.on = true;
+    fx.chor.rate = vExpHz(vNum(s, src + "_frequency", -3));
+    fx.chor.depth = clamp(vNum(s, src + "_mod_depth", 0.5), 0, 1);
+    fx.chor.voices = clamp(Math.round(vNum(s, src + "_voices", 2)), 1, 3);
+    fx.chor.spread = clamp(vNum(s, src + "_spread", 1), 0, 1);
+    fx.chor.mix = clamp(vNum(s, src + "_dry_wet", 0.5), 0, 1);
+  }
+  if (vOn(s, "phaser_on")) {
+    fx.phas.on = true;
+    fx.phas.rate = vExpHz(vNum(s, "phaser_frequency", -3));
+    fx.phas.depth = clamp(vNum(s, "phaser_mod_depth", 24) / 48, 0, 1);
+    fx.phas.feedback = clamp(vNum(s, "phaser_feedback", 0.5), 0, 0.92);
+    fx.phas.mix = clamp(vNum(s, "phaser_dry_wet", 1), 0, 1);
+  }
+  if (vOn(s, "delay_on")) {
+    fx.dly.on = true;
+    fx.dly.time = clamp(1 / Math.pow(2, vNum(s, "delay_frequency", 2)), 0.02, 1.5);
+    fx.dly.feedback = clamp(Math.abs(vNum(s, "delay_feedback", 0.5)), 0, 0.92);
+    fx.dly.mix = clamp(vNum(s, "delay_dry_wet", 0.33), 0, 1);
+    fx.dly.pingpong = Math.round(vNum(s, "delay_style", 0)) >= 2 ? 1 : 0;
+    const sync = Math.round(vNum(s, "delay_sync", 0));
+    const tempo = Math.round(vNum(s, "delay_tempo", 9));
+    const tempoMap = { 7: "1/2", 8: "1/4", 9: "1/8", 10: "1/16" };
+    if (sync === 0 || !tempoMap[tempo]) fx.dly.sync = "free";
+    else if (sync === 2 && tempo === 9) fx.dly.sync = "1/8D";
+    else if (sync === 3 && tempo === 9) fx.dly.sync = "1/8T";
+    else fx.dly.sync = tempoMap[tempo];
+  }
+  if (vOn(s, "reverb_on")) {
+    const decaySecs = Math.pow(2, vNum(s, "reverb_decay_time", 0));
+    fx.rev.on = true;
+    fx.rev.size = clamp((decaySecs - 0.35) / 4.2, 0, 1);
+    fx.rev.predelay = clamp(vNum(s, "reverb_delay", 0), 0, 0.15);
+    fx.rev.mix = clamp(vNum(s, "reverb_dry_wet", 0.25), 0, 1);
+  }
+  if (vOn(s, "compressor_on")) {
+    fx.comp.on = true;
+    fx.comp.thresh = clamp(vNum(s, "compressor_band_upper_threshold", -25), -60, 0);
+    fx.comp.ratio = clamp(1 + vNum(s, "compressor_band_upper_ratio", 0.857) * 9, 1, 20);
+    fx.comp.attack = clamp(0.001 + vNum(s, "compressor_attack", 0.5) * 0.5, 0.001, 1);
+    fx.comp.release = clamp(0.01 + vNum(s, "compressor_release", 0.5), 0.01, 1);
+    fx.comp.makeup = clamp(vNum(s, "compressor_band_gain", 11.7) / 30, 0, 1);
+  }
+
+  const styleColors = { Bass: "red", Lead: "white", Keys: "steel", Pad: "ghost", Percussion: "maroon", Sequence: "black", Experiment: "red", SFX: "maroon", Template: "steel" };
+  return {
+    name: cleanPresetName(typeof data.preset_name === "string" ? data.preset_name : "", "VITAL IMPORT"),
+    color: (typeof data.preset_style === "string" && styleColors[data.preset_style]) || "red",
+    patch: normalizePatch(patch)
+  };
+}
+function importVitalPreset(data, fileName) {
+  const conv = vitalPresetToPatch(data);
+  const L = layer();
+  if (!conv || !L) { toast("NOT A VITAL PRESET"); return null; }
+  if ((typeof data.preset_name !== "string" || !data.preset_name.trim()) && fileName) conv.name = cleanPresetName(fileName.replace(/\.(vital|json)$/i, ""), "VITAL IMPORT");
+  pushHistory("vital import");
+  L.patch = conv.patch;
+  L.color = conv.color || L.color;
+  L.notes.forEach(function(n) { n.color = null; });
+  state.noteColor = L.color;
+  let saved = saveCurrentPresetAs(conv.name);
+  if (saved && !getCustomPresets().some(function(p) { return p.id === saved.id; })) {
+    /* Storage can be disabled or full; the patch still applies to this layer. */
+    L.preset = null; saved = null; syncLayerUI(); syncPatchUI();
+  }
+  commitHistory();
+  window.__preCat = "CUSTOM";
+  renderPresetMenu();
+  toast(saved ? "VITAL IMPORTED (APPROX.)" + (vOn(data.settings, "sample_on") ? " · SAMPLE SKIPPED" : "")
+    : "IMPORTED · PRESET NOT SAVED (STORAGE FULL)");
+  return saved;
+}
+function handleVitalFiles(fileListObj) {
+  const f = fileListObj && fileListObj[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = function() {
+    let data;
+    try { data = JSON.parse(String(rd.result).replace(/^\uFEFF/, "")); }
+    catch (e) { toast("INVALID VITAL JSON"); return; }
+    importVitalPreset(data, f.name);
+  };
+  rd.onerror = function() { toast("COULD NOT READ PRESET"); };
+  rd.readAsText(f);
+}
+
 /* apply a preset to the active layer (keeps the notes) */
 function applyPreset(id, silent) {
   const pr = presetByID(id);
@@ -864,6 +1101,7 @@ function renderPresetMenu() {
   html += '</div>';
   html += '<div class="preActions">' +
     '<button type="button" data-preact="save">SAVE AS…</button>' +
+    '<button type="button" data-preact="import" title="Import a Vital preset as an approximate Vanta patch; samples and custom wavetables are not imported">IMPORT VITAL…</button>' +
     '<button type="button" data-preact="rename"' + (curCustom ? "" : " disabled") + '>RENAME</button>' +
     '<button type="button" data-preact="delete"' + (curCustom ? "" : " disabled") + '>DELETE</button>' +
     '</div>';
@@ -901,6 +1139,9 @@ function renderPresetMenu() {
           window.__preCat = "CUSTOM";
           renderPresetMenu();
         }
+      } else if (act === "import") {
+        const inp = document.getElementById("vitalInput");
+        if (inp) inp.click();
       } else if (act === "rename" && curCustom) {
         const name = window.prompt ? window.prompt("Rename preset", curPreset.name) : null;
         if (name != null && String(name).trim()) {

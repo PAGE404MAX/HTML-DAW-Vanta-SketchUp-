@@ -1865,6 +1865,10 @@ function wireToolbar() {
   $("#btnSave").addEventListener("click", saveProject);
   $("#btnLoad").addEventListener("click", function() { $("#fileInput").click(); });
   $("#fileInput").addEventListener("change", loadProject);
+  $("#vitalInput").addEventListener("change", function(e) {
+    handleVitalFiles(e.target.files);
+    e.target.value = ""; // selecting the same file again must also fire change
+  });
   $("#btnWav").addEventListener("click", exportWav);
 }
 function closeMenu() {
