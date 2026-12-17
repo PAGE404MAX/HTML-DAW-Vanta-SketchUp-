@@ -1290,7 +1290,7 @@ body #toolbar button:active{
 #stage{overflow:hidden}
 #stage .vwin{
   display:none!important;
-  position:absolute;left:0;top:0;
+  position:absolute;left:0;top:0;right:auto;bottom:auto;
   flex-direction:column;
   min-width:0;min-height:0;
   background:var(--panel);
@@ -1301,9 +1301,21 @@ body #toolbar button:active{
   z-index:100;
 }
 #stage .vwin.vopen{display:flex!important}
-#stage .vwin#synth{max-height:none!important;overflow-y:auto;overflow-x:hidden;
+#stage .vwin#synth{max-height:none!important;overflow:hidden;
   background:linear-gradient(180deg,var(--card),var(--tbBot));}
-#stage .vwin#drumPanel{background:var(--panel)}
+#stage .vwin#drumPanel{background:var(--panel);align-items:stretch;justify-content:flex-start;backdrop-filter:none}
+#stage .vwin#drumPanel #drumBox{width:100%;max-height:none;min-width:0;min-height:0;flex:1 1 0;border:0;box-shadow:none}
+#stage .vwin#drumPanel #drumHead{flex:0 0 34px;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+#stage .vwin#drumPanel #drumBody{overflow:auto}
+#stage .vwin#drumPanel #drumHead > span[style]{display:none}
+#stage .vwin#drumPanel #drumLeft{min-width:300px;min-height:470px}
+#stage .vwin#drumPanel #padGrid{min-height:130px}
+#stage .vwin#drumPanel #stepWrap{min-height:120px}
+#stage .vwin#drumPanel #drumRight{flex:0 0 clamp(200px,38%,322px);overflow-y:auto}
+#stage .vwin .vwin-content{flex:1 1 0;min-width:0;min-height:0;overflow:auto}
+#stage .vwin#synth #synthHead{flex:0 0 34px;position:relative}
+#stage .vwin#synth .vwin-content{overflow-x:hidden}
+#stage .vwin#fxRackView .vwin-content{padding:8px}
 #stage .vwin .viewHead{flex:0 0 auto;margin-bottom:6px}
 
 /* title bar */
@@ -1363,9 +1375,9 @@ body #toolbar button:active{
 #mixerView .mixLayout{grid-template-columns:1fr;min-height:0;flex:1 1 auto;min-height:0}
 #mixerView .mixStrips{overflow-x:auto;overflow-y:hidden}
 #channelRackView{overflow:hidden}
-#trackEQView{overflow-y:auto;overflow-x:hidden;padding:0}
+#trackEQView{overflow:hidden;padding:0}
 #trackEQView .mixInserts{border:none;padding:0}
-#fxRackView{overflow-y:auto;overflow-x:hidden;padding:8px}
+#fxRackView{overflow:hidden;padding:0}
 #noteProps{z-index:40}
 
 /* ---- FL main toolbar: two rows of modules ------------------------------- */
@@ -1475,7 +1487,7 @@ body #toolbar button:active{
   background:color-mix(in srgb,var(--hi) 14%,var(--field))}
 #presetMenu{max-height:min(60vh,460px);overflow-y:auto}
 #presetMenu .preActions{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px 6px;
+  display:flex;gap:4px;padding:5px 6px;
   border-bottom:1px solid var(--line2);background:var(--panel);
 }
 #presetMenu .preActions button{

@@ -13,13 +13,9 @@ python3 -m http.server 8000
 
 Or use any static server. The app uses strictly relative paths (`./css/...`, `./js/...`) so it works at `/` and under a subpath like `/repo/`.
 
-## Import Vital presets
+## Window resize regression test
 
-Open **SYNTH**, open the preset menu in its title bar and choose **IMPORT VITAL…**, then select a `.vital` file (or a `.json` file containing a Vital preset). The converted sound is applied to the current layer and saved in **CUSTOM**, where it can be renamed or deleted. Import runs locally; no upload or installation is needed. Project JSON loading remains separate.
-
-This is an **approximation**, not the Vital engine: Vanta maps basic oscillator wave names, levels and tuning, one filter, amp envelope, one LFO/modulation route, unison and some effects. Custom wavetable data, samples, complex modulation/routing and many other Vital features are not imported. A sample-only preset may therefore be silent. Tempo-synced LFOs are approximated at the current project tempo rather than kept in sync. The original `.vital` file is not modified.
-
-Run the dependency-free conversion checks with `node tests/vital-import.test.js`.
+The application remains dependency-free. An optional browser test exercises all eight floating windows with real mouse drags, minimum sizes, scrolling, drum controls and layout persistence. Serve the app, install `puppeteer-core` separately, and run `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-resize.test.js` (set `VANTA_URL` if the server is not on port 8000).
 
 ## Deploy to GitHub Pages
 
