@@ -27,6 +27,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vanta SketchUp — Music Studio</title>
 <link rel="stylesheet" href="./css/app.css">
+  <!-- critical layout fix kept inline: F5 revalidates this document even when
+       heuristic cache holds old app.css/js — placed blocks size to their row -->
+  <style>#playlistView .plRow{position:relative}</style>
 </head>
 <body>
 <div id="app">
