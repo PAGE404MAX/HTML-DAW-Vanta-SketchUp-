@@ -66,6 +66,7 @@ function buildOscBank() {
   /* vertical-drag knob interaction (same feel as the mixer knobs) */
   $$("#oscBank .vknob").forEach(function(k) {
     k.addEventListener("pointerdown", function(e) {
+      if (e.button !== 0) return;
       e.preventDefault();
       const inp = k.parentElement && k.parentElement.querySelector("input[type=range]");
       if (!inp) return;
@@ -340,7 +341,7 @@ function renderFXRack() {
       if (lbl) lbl.textContent = pd.fmt(v);
       syncPatchUI();
     });
-    inp.addEventListener("pointerdown", function() { pushHistory("fx"); });
+    inp.addEventListener("pointerdown", function(e) { if (e.button === 0) pushHistory("fx"); });
     inp.addEventListener("change", function() { commitHistory(); });
   });
   // toggles
@@ -540,7 +541,7 @@ function wireSynthControls() {
   });
   const bind = function(sel, fn, histLabel) {
     const el = $(sel);
-    el.addEventListener("pointerdown", function() { pushHistory(histLabel || "patch"); });
+    el.addEventListener("pointerdown", function(e) { if (e.button === 0) pushHistory(histLabel || "patch"); });
     el.addEventListener("input", function() { fn(+el.value / 1000); syncPatchUI(); });
   };
   bind("#cut", function(v) { layer().patch.filter.cutoff = clamp(cutoffFromSlider(v), 20, 20000); });
@@ -579,7 +580,7 @@ function wireSynthControls() {
     commitHistory(); syncPatchUI();
   });
   if (modUniVoices) {
-    modUniVoices.addEventListener("pointerdown", function() { pushHistory("mod unison"); });
+    modUniVoices.addEventListener("pointerdown", function(e) { if (e.button === 0) pushHistory("mod unison"); });
     modUniVoices.addEventListener("input", function() {
       layer().patch.mod.unison.voices = clamp(Math.round(+this.value), 1, 4);
       syncPatchUI();
@@ -2334,7 +2335,7 @@ async function exportWav() {
 
     if (window.__schedulePlaylistAudio && songMode) window.__schedulePlaylistAudio(off, master, renderStart, renderEnd, spb, true);
     if (window.__scheduleAmbientOffline) window.__scheduleAmbientOffline(off, master, renderStart, renderEnd, spb);
-    if (window.__scheduleAdvancedAutomation) window.__scheduleAdvancedAutomation(off, renderStart, renderEnd, spb, master);
+    if (window.__scheduleAdvancedAutomation) window.__scheduleAdvancedAutomation(off, renderStart, renderEnd, spb, master, mpan);
     if (window.__scheduleOfflineSidechain) window.__scheduleOfflineSidechain(off, renderStart, renderEnd, spb, master);
     const rendered = await off.startRendering();
     window.__offlineVoices = [];

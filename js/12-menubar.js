@@ -51,14 +51,6 @@
         setView("playlist");
         var f = document.querySelector(".advAudioFile");
         if (f) f.click();
-      }],
-      ["Automation · Master Level", function () {
-        setView("playlist");
-        if (window.__addAutomationClip) window.__addAutomationClip("mixerVol", 0, "MASTER LEVEL", null);
-      }],
-      ["Automation · Filter Cutoff", function () {
-        setView("playlist");
-        if (window.__addAutomationClip) window.__addAutomationClip("filter", -1, "FILTER CUTOFF", null);
       }]
     ],
     PATTERNS: [
