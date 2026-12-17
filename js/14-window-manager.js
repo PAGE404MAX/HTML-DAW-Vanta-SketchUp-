@@ -52,13 +52,21 @@
              w: Math.round(fr[2] * ss.w), h: Math.round(fr[3] * ss.h) };
   }
 
-  function clampState(d) {
+  function clampState(d, fit) {
     var ss = stageSize(), s = d.state;
     s.w = Math.max(d.minW, Math.min(s.w, ss.w));
     s.h = Math.max(d.minH, Math.min(s.h, ss.h));
     /* keep the title bar reachable at all times */
     s.x = Math.max(-s.w + 96, Math.min(s.x, ss.w - 96));
     s.y = Math.max(0, Math.min(s.y, Math.max(0, ss.h - 28)));
+    /* placement paths (open / register / reset / resize / viewport refit):
+       minW can outgrow the stored fraction or saved rect — never let a
+       window hang off the right/bottom edge (mixer at default sizes).
+       Dragging keeps the looser titlebar-only rule above on purpose. */
+    if (fit) {
+      if (s.x + s.w > ss.w) s.x = Math.max(-s.w + 96, ss.w - s.w);
+      if (s.y + s.h > ss.h) s.y = Math.max(0, ss.h - s.h);
+    }
   }
   function applyGeom(d) {
     var s = d.state, el = d.el;
@@ -131,7 +139,7 @@
     if (!d.state.open) {
       d.state.open = true;
       d.el.classList.add("vopen");
-      clampState(d); applyGeom(d);
+      clampState(d, 1); applyGeom(d);
       focus(d);
       try { if (d.onOpen) d.onOpen(); } catch (e) {}
       /* refit after layout has real sizes */
@@ -258,7 +266,7 @@
       if (x + w > ss0.w) w = ss0.w - x;
       if (y + h > ss0.h) h = ss0.h - y;
       s.x = x; s.y = y; s.w = Math.max(d.minW, w); s.h = Math.max(d.minH, h);
-      clampState(d); applyGeom(d);
+      clampState(d, 1); applyGeom(d);
     }
     function mv(ev) {
       px = ev.clientX; py = ev.clientY;
@@ -320,7 +328,7 @@
     d.state = sv && isFinite(sv.w)
       ? { x: +sv.x || 0, y: +sv.y || 0, w: +sv.w, h: +sv.h, open: !!sv.open }
       : (function () { var r = fracRect(d.frac); r.open = d.openDefault; return r; })();
-    clampState(d); applyGeom(d);
+    clampState(d, 1); applyGeom(d);
     el.classList.add("vwin");
     if (d.state.open) el.classList.add("vopen");
 
@@ -353,7 +361,7 @@
       var d = defs[order[i]];
       var r = fracRect(d.frac);
       d.state = { x: r.x, y: r.y, w: r.w, h: r.h, open: d.openDefault };
-      clampState(d); applyGeom(d);
+      clampState(d, 1); applyGeom(d);
       var shouldOpen = d.state.open;
       d.el.classList.toggle("vopen", shouldOpen);
       if (shouldOpen) { focus(d); try { if (d.onOpen) d.onOpen(); } catch (e) {} }
@@ -368,7 +376,7 @@
   window.addEventListener("resize", function () {
     for (var i = 0; i < order.length; i++) {
       var d = defs[order[i]];
-      clampState(d); applyGeom(d);
+      clampState(d, 1); applyGeom(d);
     }
     refitAllOpen();
   });
