@@ -217,6 +217,33 @@ function normalizeFX(fx) {
   });
   return out;
 }
+/* Compact Vital-style modulation: one LFO, one filter envelope, and unison.
+   Kept deliberately small so the synth window stays uncrowded. */
+function defaultMod() {
+  return {
+    lfo: { on: false, rate: 2, depth: 0, target: "cutoff", shape: "sine" },
+    fenv: { amount: 0, decay: 0.25 },
+    unison: { voices: 1, detune: 12, spread: 0.5 }
+  };
+}
+function normalizeMod(mod) {
+  const out = defaultMod();
+  if (!mod) return out;
+  const lfo = mod.lfo || {};
+  out.lfo.on = !!lfo.on;
+  out.lfo.rate = clamp(lfo.rate != null ? +lfo.rate : out.lfo.rate, 0.02, 20);
+  out.lfo.depth = clamp(lfo.depth != null ? +lfo.depth : out.lfo.depth, 0, 1);
+  out.lfo.target = ["cutoff", "pitch", "pan", "level"].indexOf(lfo.target) >= 0 ? lfo.target : out.lfo.target;
+  out.lfo.shape = ["sine", "triangle", "sawtooth", "square"].indexOf(lfo.shape) >= 0 ? lfo.shape : out.lfo.shape;
+  const fenv = mod.fenv || {};
+  out.fenv.amount = clamp(fenv.amount != null ? +fenv.amount : out.fenv.amount, -1, 1);
+  out.fenv.decay = clamp(fenv.decay != null ? +fenv.decay : out.fenv.decay, 0.01, 2);
+  const unison = mod.unison || {};
+  out.unison.voices = clamp(Math.round(unison.voices != null ? +unison.voices : out.unison.voices), 1, 4);
+  out.unison.detune = clamp(unison.detune != null ? +unison.detune : out.unison.detune, 0, 50);
+  out.unison.spread = clamp(unison.spread != null ? +unison.spread : out.unison.spread, 0, 1);
+  return out;
+}
 function defaultPatch() {
   return {
     osc: [defaultOsc(0), defaultOsc(1), defaultOsc(2)],
@@ -227,7 +254,8 @@ function defaultPatch() {
     poly: "poly",
     level: 0.8,
     drive: 0,
-    fx: defaultFX()
+    fx: defaultFX(),
+    mod: defaultMod()
   };
 }
 
@@ -480,14 +508,118 @@ const PRESETS = [
     ], { type: "lowpass", cutoff: 1100, q: 1.8 }, { a: 0.006, d: 0.6, s: 0.30, r: 0.20 },
        { level: 0.8, poly: "mono", glide: 0.04,
          fx: FX({ comp: { thresh: -22, ratio: 3, attack: 0.012, release: 0.2, makeup: 0.18 },
-                  rev: { size: 0.26, mix: 0.12 } }) }) }
+                  rev: { size: 0.26, mix: 0.12 } }) }) },
+
+  { id: "wobblebass", name: "WOBBLE BASS", cat: "BASS", color: "red",
+    patch: P([
+      { wave: "sawtooth", mix: 0.72, detune: 10 },
+      { wave: "square", coarse: -12, mix: 0.24, detune: 16 },
+      { wave: "sine", coarse: -12, mix: 0.30 }
+    ], { type: "lowpass", cutoff: 850, q: 7 }, { a: 0.003, d: 0.22, s: 0.62, r: 0.10 },
+       { level: 0.78, poly: "mono", glide: 0.02,
+         mod: { lfo: { on: true, rate: 2.2, depth: 0.62, target: "cutoff", shape: "sine" },
+                fenv: { amount: 0.35, decay: 0.18 },
+                unison: { voices: 2, detune: 10, spread: 0.35 } },
+         fx: FX({ dist: { drive: 0.28, mix: 0.35 }, comp: { thresh: -20, ratio: 3.5, makeup: 0.18 } }) }) },
+
+  { id: "supersaw", name: "SUPER SAW", cat: "LEAD", color: "white",
+    patch: P([
+      { wave: "sawtooth", mix: 0.78, detune: 14 },
+      { wave: "sawtooth", coarse: 12, mix: 0.18, detune: 20 },
+      { wave: "square", mix: 0.10, detune: 8 }
+    ], { type: "lowpass", cutoff: 5200, q: 0.8 }, { a: 0.004, d: 0.28, s: 0.72, r: 0.16 },
+       { level: 0.66, poly: "poly",
+         mod: { lfo: { on: false, rate: 4, depth: 0, target: "pitch", shape: "sine" },
+                fenv: { amount: 0.18, decay: 0.30 },
+                unison: { voices: 4, detune: 18, spread: 0.85 } },
+         fx: FX({ chor: { rate: 0.8, depth: 0.45, voices: 3, spread: 0.8, mix: 0.32 },
+                  rev: { size: 0.45, mix: 0.20 }, dly: { sync: "1/8D", mix: 0.14, feedback: 0.25 } }) }) }
 ];
 
+const CUSTOM_PRESET_KEY = "vanta-custom-presets-v1";
+function escapePresetText(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, function(c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+}
+function cleanPresetName(name, fallback) {
+  const n = String(name == null ? "" : name).trim().replace(/\s+/g, " ").slice(0, 32);
+  return n || fallback || "CUSTOM";
+}
+function getCustomPresets() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PRESET_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function(p) { return p && p.id && p.name && p.patch; }).map(function(p) {
+      return {
+        id: String(p.id),
+        name: cleanPresetName(p.name, "CUSTOM"),
+        cat: "CUSTOM",
+        color: p.color || "red",
+        custom: true,
+        patch: normalizePatch(clonePatch(p.patch))
+      };
+    });
+  } catch (e) { return []; }
+}
+function setCustomPresets(list) {
+  try {
+    localStorage.setItem(CUSTOM_PRESET_KEY, JSON.stringify((list || []).map(function(p) {
+      return { id: p.id, name: p.name, cat: "CUSTOM", color: p.color || "red", patch: p.patch };
+    })));
+  } catch (e) {}
+  if (typeof renderPresetMenu === "function") renderPresetMenu();
+  if (typeof syncLayerUI === "function") syncLayerUI();
+}
+function allPresets() { return PRESETS.concat(getCustomPresets()); }
 function presetByID(id) {
-  for (let i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i];
+  const list = allPresets();
+  for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
   return null;
 }
 function clonePatch(p) { return JSON.parse(JSON.stringify(p)); }
+function saveCurrentPresetAs(name) {
+  const L = layer();
+  if (!L) return null;
+  const clean = cleanPresetName(name, "MY PRESET");
+  const list = getCustomPresets();
+  const id = "user-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  const pr = { id: id, name: clean, cat: "CUSTOM", color: L.color || "red", custom: true, patch: normalizePatch(clonePatch(L.patch)) };
+  list.push(pr);
+  setCustomPresets(list);
+  L.preset = id;
+  L.name = clean.length > 14 ? clean.slice(0, 14) : clean;
+  syncLayerUI(); syncPatchUI();
+  toast("PRESET SAVED · " + clean);
+  return pr;
+}
+function renameCustomPreset(id, name) {
+  const list = getCustomPresets();
+  const pr = list.filter(function(p) { return p.id === id; })[0];
+  if (!pr) return null;
+  pr.name = cleanPresetName(name, pr.name);
+  setCustomPresets(list);
+  const L = layer();
+  if (L && L.preset === id) {
+    L.name = pr.name.length > 14 ? pr.name.slice(0, 14) : pr.name;
+    syncLayerUI();
+  }
+  toast("PRESET RENAMED · " + pr.name);
+  return pr;
+}
+function deleteCustomPreset(id) {
+  const list = getCustomPresets().filter(function(p) { return p.id !== id; });
+  setCustomPresets(list);
+  const L = layer();
+  if (L && L.preset === id) {
+    L.preset = null;
+    L.name = "CUSTOM";
+    syncLayerUI();
+  }
+  toast("PRESET DELETED");
+  return true;
+}
 
 /* apply a preset to the active layer (keeps the notes) */
 function applyPreset(id, silent) {
@@ -715,23 +847,32 @@ function renderPresetMenu() {
   if (!menu) return;
   /* category tab bar (FL-style clean preset tabs) + filtered list */
   if (!window.__preCat) window.__preCat = "ALL";
+  const list = allPresets();
   const cats = ["ALL"];
-  PRESETS.forEach(function(pr) {
+  list.forEach(function(pr) {
     const c = pr.cat || "OTHER";
     if (cats.indexOf(c) < 0) cats.push(c);
   });
+  if (cats.indexOf("CUSTOM") < 0 && getCustomPresets().length) cats.push("CUSTOM");
+  const curPreset = layer() ? presetByID(layer().preset) : null;
+  const curCustom = !!(curPreset && curPreset.custom);
   let html = '<div class="preTabs">';
   cats.forEach(function(c) {
     html += '<button type="button" class="preTab' + (c === window.__preCat ? " on" : "") +
-      '" data-cat="' + c + '">' + c + '</button>';
+      '" data-cat="' + escapePresetText(c) + '">' + escapePresetText(c) + '</button>';
   });
   html += '</div>';
-  PRESETS.forEach(function(pr) {
+  html += '<div class="preActions">' +
+    '<button type="button" data-preact="save">SAVE AS…</button>' +
+    '<button type="button" data-preact="rename"' + (curCustom ? "" : " disabled") + '>RENAME</button>' +
+    '<button type="button" data-preact="delete"' + (curCustom ? "" : " disabled") + '>DELETE</button>' +
+    '</div>';
+  list.forEach(function(pr) {
     const cat = pr.cat || "OTHER";
     if (window.__preCat !== "ALL" && cat !== window.__preCat) return;
     const cur = layer() && (layer().preset === pr.id);
-    html += '<div class="mi' + (cur ? " on" : "") + '" data-preset="' + pr.id + '">' +
-      '<span>' + pr.name + '</span><span class="k">' + cat + '</span></div>';
+    html += '<div class="mi' + (cur ? " on" : "") + '" data-preset="' + escapePresetText(pr.id) + '">' +
+      '<span>' + escapePresetText(pr.name) + '</span><span class="k">' + escapePresetText(cat) + '</span></div>';
   });
   menu.innerHTML = html;
   $$("#presetMenu .preTab").forEach(function(el) {
@@ -746,6 +887,30 @@ function renderPresetMenu() {
       e.stopPropagation();
       applyPreset(el.dataset.preset);
       menu.classList.add("hidden");
+    });
+  });
+  $$("#presetMenu [data-preact]").forEach(function(el) {
+    el.addEventListener("click", function(e) {
+      e.stopPropagation();
+      const act = el.dataset.preact;
+      const L = layer();
+      if (act === "save") {
+        const name = window.prompt ? window.prompt("Preset name", curPreset ? curPreset.name : "MY PRESET") : null;
+        if (name != null && String(name).trim()) {
+          saveCurrentPresetAs(name);
+          window.__preCat = "CUSTOM";
+          renderPresetMenu();
+        }
+      } else if (act === "rename" && curCustom) {
+        const name = window.prompt ? window.prompt("Rename preset", curPreset.name) : null;
+        if (name != null && String(name).trim()) {
+          renameCustomPreset(curPreset.id, name);
+          renderPresetMenu();
+        }
+      } else if (act === "delete" && curCustom) {
+        deleteCustomPreset(curPreset.id);
+        renderPresetMenu();
+      }
     });
   });
 }
@@ -1833,53 +1998,59 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
     driveNode.oversample = "2x";
   }
 
+  const mod = normalizeMod(patch.mod);
+  const uni = mod.unison;
   for (let i = 0; i < 3; i++) {
     const o = patch.osc[i];
     if (!o || !o.on || o.mix <= 0.001) continue;
-    let src;
-    if (o.wave === "noise") {
-      src = ctx.createBufferSource();
-      src.buffer = getNoise(ctx);
-      src.loop = true;
-    } else {
-      src = ctx.createOscillator();
-      const pw = periodicWave(ctx, o.wave);
-      if (pw) src.setPeriodicWave(pw); else src.type = o.wave;
-      const det = (o.detune || 0);
-      const cents = o.coarse * 100 + o.fine + (opts.pitchBend || 0);
-      // NOTE: the pitch lives in `frequency`; coarse/fine/detune are cents offsets
-      src.frequency.value = base;
-      src.detune.value = cents + (det ? det : 0);
-      src._basePitch = pitch;
+    const uVoices = o.wave === "noise" ? 1 : clamp(Math.round(uni.voices || 1), 1, 4);
+    for (let uv = 0; uv < uVoices; uv++) {
+      const uOff = uVoices > 1 ? (uv - (uVoices - 1) / 2) : 0;
+      let src;
+      if (o.wave === "noise") {
+        src = ctx.createBufferSource();
+        src.buffer = getNoise(ctx);
+        src.loop = true;
+      } else {
+        src = ctx.createOscillator();
+        const pw = periodicWave(ctx, o.wave);
+        if (pw) src.setPeriodicWave(pw); else src.type = o.wave;
+        const det = (o.detune || 0) + uOff * (uni.detune || 0);
+        const cents = o.coarse * 100 + o.fine + (opts.pitchBend || 0);
+        // NOTE: the pitch lives in `frequency`; coarse/fine/detune are cents offsets
+        src.frequency.value = base;
+        src.detune.value = cents + (det ? det : 0);
+        src._basePitch = pitch;
+      }
+      const g = ctx.createGain();
+      g.gain.value = o.mix / uVoices;
+      if (src.connect) src.connect(g);
+      // per-oscillator stereo spread; the global PHASE control rotates the
+      // stereo image of the three oscillators around the centre
+      const spr = (o.detune || 0) / 100;
+      const ph = (patch.phase || 0) * Math.PI * 2;
+      const autoPan = Math.cos(ph + i * 2.1) * spr * ((i === 0) ? 0.7 : 1) + uOff * (uni.spread || 0) * 0.45;
+      const panPos = (typeof o.pan === "number" && isFinite(o.pan))
+        ? clamp(o.pan + uOff * (uni.spread || 0) * 0.45, -1, 1) : clamp(autoPan, -1, 1);
+      let sp = null;
+      if (ctx.createStereoPanner && Math.abs(panPos) > 0.002) {
+        sp = ctx.createStereoPanner();
+        sp.pan.value = clamp(panPos, -1, 1);
+        g.connect(sp); sp.connect(sum);
+      } else {
+        g.connect(sum);
+      }
+      const spread = spr;
+      const C = { src: src, gain: g, pan: sp, o: o, isNoise: o.wave === "noise", spread: spread, baseDetune: (o.detune || 0) + uOff * (uni.detune || 0) };
+      oscs.push(C);
+      let phOff = 0;
+      if (typeof o.phase === "number" && isFinite(o.phase) && o.phase > 0) {
+        const P = Math.min(0.999, Math.max(0, o.phase));
+        phOff = src.buffer ? P * (src.buffer.duration || 0)
+                           : (base > 0 ? P / base : 0);
+      }
+      try { src.start(t0, phOff); } catch (e) { try { src.start(t0); } catch (e2) {} }
     }
-    const g = ctx.createGain();
-    g.gain.value = o.mix;
-    if (src.connect) src.connect(g);
-    // per-oscillator stereo spread; the global PHASE control rotates the
-    // stereo image of the three oscillators around the centre
-    const spr = (o.detune || 0) / 100;
-    const ph = (patch.phase || 0) * Math.PI * 2;
-    const autoPan = Math.cos(ph + i * 2.1) * spr * ((i === 0) ? 0.7 : 1);
-    const panPos = (typeof o.pan === "number" && isFinite(o.pan))
-      ? clamp(o.pan, -1, 1) : autoPan;
-    let sp = null;
-    if (ctx.createStereoPanner && Math.abs(panPos) > 0.002) {
-      sp = ctx.createStereoPanner();
-      sp.pan.value = clamp(panPos, -1, 1);
-      g.connect(sp); sp.connect(sum);
-    } else {
-      g.connect(sum);
-    }
-    const spread = spr;
-    const C = { src: src, gain: g, pan: sp, o: o, isNoise: o.wave === "noise", spread: spread, baseDetune: (o.detune || 0) };
-    oscs.push(C);
-    let phOff = 0;
-    if (typeof o.phase === "number" && isFinite(o.phase) && o.phase > 0) {
-      const P = Math.min(0.999, Math.max(0, o.phase));
-      phOff = src.buffer ? P * (src.buffer.duration || 0)
-                         : (base > 0 ? P / base : 0);
-    }
-    try { src.start(t0, phOff); } catch (e) { try { src.start(t0); } catch (e2) {} }
   }
 
   if (driveNode) { sum.connect(driveNode); driveNode.connect(filt); }
@@ -1908,6 +2079,50 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
   g.exponentialRampToValueAtTime(Math.max(0.0001, peak * S), t0 + A + D);
 
   v.peak = peak;
+  v.mod = mod;
+
+  /* compact filter envelope: start offset from the static cutoff, then settle */
+  if (mod.fenv && Math.abs(mod.fenv.amount) > 0.001) {
+    const startHz = clamp(patch.filter.cutoff * Math.pow(2, mod.fenv.amount * 3), 20, 20000);
+    try {
+      filt.frequency.cancelScheduledValues(t0);
+      filt.frequency.setValueAtTime(startHz, t0);
+      filt.frequency.exponentialRampToValueAtTime(clamp(patch.filter.cutoff, 20, 20000), t0 + Math.max(0.01, mod.fenv.decay));
+    } catch (e) {}
+  }
+
+  /* one LFO, routed to a single destination — Vital-style without the matrix */
+  let lfoOsc = null, lfoGain = null;
+  if (mod.lfo && mod.lfo.on && mod.lfo.depth > 0.001) {
+    try {
+      lfoOsc = ctx.createOscillator();
+      lfoOsc.type = mod.lfo.shape || "sine";
+      lfoOsc.frequency.value = clamp(mod.lfo.rate || 2, 0.02, 20);
+      lfoGain = ctx.createGain();
+      const target = mod.lfo.target || "cutoff";
+      if (target === "cutoff") {
+        lfoGain.gain.value = mod.lfo.depth * patch.filter.cutoff * 0.9;
+        lfoGain.connect(filt.frequency);
+      } else if (target === "pitch") {
+        lfoGain.gain.value = mod.lfo.depth * 100;
+        oscs.forEach(function(c) { if (!c.isNoise && c.src.detune) lfoGain.connect(c.src.detune); });
+      } else if (target === "pan" && panner.pan) {
+        lfoGain.gain.value = mod.lfo.depth;
+        lfoGain.connect(panner.pan);
+      } else if (target === "level") {
+        lfoGain.gain.value = mod.lfo.depth * peak * 0.5;
+        lfoGain.connect(amp.gain);
+      }
+      lfoOsc.connect(lfoGain);
+      lfoOsc.start(t0);
+    } catch (e) { lfoOsc = null; lfoGain = null; }
+  }
+  v.lfo = lfoOsc;
+  v.stopLFO = function(when) {
+    if (!lfoOsc) return;
+    try { lfoOsc.stop(when); } catch (e) {}
+  };
+
   /* release(when, extraTail) — when the note ends, the envelope drops to zero
      over `R`. Slide notes may stretch the sounding tail past the note end, so
      `tailUntil` can extend the oscillator stop time. */
@@ -1941,6 +2156,7 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
     v.oscs.forEach(function(c) {
       try { c.src.stop(v.stopAt); } catch (e) {}
     });
+    if (v.stopLFO) v.stopLFO(v.stopAt);
   };
   v.stopNow = function(when) {
     const t = when || ctx.currentTime;
@@ -1950,6 +2166,7 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
       g.exponentialRampToValueAtTime(0.0001, t + 0.008);
     } catch (e) {}
     v.oscs.forEach(function(c) { try { c.src.stop(t + 0.02); } catch (e) {} });
+    if (v.stopLFO) v.stopLFO(t + 0.02);
     v.stopAt = t + 0.02;
   };
   /* glide all oscillators to a new pitch.

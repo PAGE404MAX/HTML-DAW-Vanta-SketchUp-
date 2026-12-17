@@ -1071,7 +1071,7 @@ var flbTab = "kit";
     var html = "";
     if (flbTab === "presets") {
       var groups = {};
-      PRESETS.forEach(function(p) {
+      (typeof allPresets === "function" ? allPresets() : PRESETS).forEach(function(p) {
         var cat = p.cat || "OTHER";
         (groups[cat] = groups[cat] || []).push(p);
       });

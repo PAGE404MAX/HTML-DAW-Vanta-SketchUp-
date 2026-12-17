@@ -403,6 +403,20 @@ function syncPatchUI() {
   $("#lvl").value = Math.round(P.level * 1000);
   $("#drv").value = Math.round(P.drive * 1000);
   $$("#polySeg button").forEach(function(b) { b.classList.toggle("on", b.dataset.poly === P.poly); });
+  // compact mod
+  const M = P.mod || (P.mod = defaultMod());
+  const modRateEl = $("#modRate"), modAmtEl = $("#modAmt"), modFenvAmtEl = $("#modFenvAmt"), modFenvDecEl = $("#modFenvDec");
+  const modUniVoicesEl = $("#modUniVoices"), modUniWidthEl = $("#modUniWidth");
+  if (modRateEl) modRateEl.value = Math.round((Math.log(Math.max(0.02, M.lfo.rate) / 0.02) / Math.log(1000)) * 1000);
+  if (modAmtEl) modAmtEl.value = Math.round(M.lfo.depth * 1000);
+  if (modFenvAmtEl) modFenvAmtEl.value = Math.round((M.fenv.amount + 1) / 2 * 1000);
+  if (modFenvDecEl) modFenvDecEl.value = Math.round(Math.sqrt(clamp(M.fenv.decay / 2, 0, 1)) * 1000);
+  if (modUniVoicesEl) modUniVoicesEl.value = String(M.unison.voices);
+  if (modUniWidthEl) modUniWidthEl.value = Math.round(clamp((M.unison.detune / 50 + M.unison.spread) / 2, 0, 1) * 1000);
+  const modLfoOn = $("#modLfoOn"), modTarget = $("#modTarget"), modShape = $("#modShape");
+  if (modLfoOn) modLfoOn.classList.toggle("on", !!M.lfo.on);
+  if (modTarget) modTarget.value = M.lfo.target;
+  if (modShape) modShape.value = M.lfo.shape;
   // labels
   $("#cutV").textContent = fmtHz(P.filter.cutoff);
   $("#resV").textContent = P.filter.q.toFixed(2);
@@ -415,7 +429,17 @@ function syncPatchUI() {
   $("#lvlV").textContent = Math.round(P.level * 100) + "%";
   $("#drvV").textContent = Math.round(P.drive * 100) + "%";
   $("#polyRead").textContent = P.poly === "poly" ? "POLY" : "MONO LEGATO";
-  $("#fltRead").textContent = (P.filter.type === "lowpass" ? "LP " : P.filter.type === "highpass" ? "HP " : "BP ") + fmtHzShort(P.filter.cutoff);
+  $("#fltRead").textContent = (P.filter.type === "lowpass" ? "LP " : P.filter.type === "highpass" ? "HP " : P.filter.type === "notch" ? "NT " : "BP ") + fmtHzShort(P.filter.cutoff);
+  const M2 = P.mod || defaultMod();
+  const modRateV = $("#modRateV"), modAmtV = $("#modAmtV"), modFenvAmtV = $("#modFenvAmtV"), modFenvDecV = $("#modFenvDecV");
+  const modUniVoicesV = $("#modUniVoicesV"), modUniWidthV = $("#modUniWidthV"), modRead = $("#modRead");
+  if (modRateV) modRateV.textContent = M2.lfo.rate.toFixed(2) + " Hz";
+  if (modAmtV) modAmtV.textContent = Math.round(M2.lfo.depth * 100) + "%";
+  if (modFenvAmtV) modFenvAmtV.textContent = Math.round(M2.fenv.amount * 100) + "%";
+  if (modFenvDecV) modFenvDecV.textContent = fmtMs(M2.fenv.decay);
+  if (modUniVoicesV) modUniVoicesV.textContent = String(M2.unison.voices);
+  if (modUniWidthV) modUniWidthV.textContent = Math.round(clamp((M2.unison.detune / 50 + M2.unison.spread) / 2, 0, 1) * 100) + "%";
+  if (modRead) modRead.textContent = M2.lfo.on ? ("LFO " + M2.lfo.target.toUpperCase() + " " + Math.round(M2.lfo.depth * 100) + "%") : "LFO OFF";
   $("#synthLayerTxt").textContent = "LAYER " + (state.active + 1) + " \u00b7 " + layer().name;
   renderFXRack(); wireFX();
   $("#synthDot").style.background = colorHex(layer().color);
@@ -529,6 +553,39 @@ function wireSynthControls() {
   bind("#phase", function(v) { layer().patch.phase = clamp(v, 0, 1); });
   bind("#lvl", function(v) { layer().patch.level = clamp(v, 0, 1); });
   bind("#drv", function(v) { layer().patch.drive = clamp(v, 0, 1); });
+  bind("#modRate", function(v) { layer().patch.mod.lfo.rate = clamp(0.02 * Math.pow(1000, v), 0.02, 20); });
+  bind("#modAmt", function(v) { layer().patch.mod.lfo.depth = clamp(v, 0, 1); });
+  bind("#modFenvAmt", function(v) { layer().patch.mod.fenv.amount = clamp(v * 2 - 1, -1, 1); });
+  bind("#modFenvDec", function(v) { layer().patch.mod.fenv.decay = clamp(v * v * 2, 0.01, 2); });
+  bind("#modUniWidth", function(v) {
+    layer().patch.mod.unison.detune = clamp(v * 50, 0, 50);
+    layer().patch.mod.unison.spread = clamp(v, 0, 1);
+  });
+  const modLfoOn = $("#modLfoOn"), modTarget = $("#modTarget"), modShape = $("#modShape"), modUniVoices = $("#modUniVoices");
+  if (modLfoOn) modLfoOn.addEventListener("click", function() {
+    pushHistory("mod lfo");
+    layer().patch.mod.lfo.on = !layer().patch.mod.lfo.on;
+    if (layer().patch.mod.lfo.on && layer().patch.mod.lfo.depth <= 0.001) layer().patch.mod.lfo.depth = 0.35;
+    commitHistory(); syncPatchUI();
+  });
+  if (modTarget) modTarget.addEventListener("change", function() {
+    pushHistory("mod target");
+    layer().patch.mod.lfo.target = this.value;
+    commitHistory(); syncPatchUI();
+  });
+  if (modShape) modShape.addEventListener("change", function() {
+    pushHistory("mod shape");
+    layer().patch.mod.lfo.shape = this.value;
+    commitHistory(); syncPatchUI();
+  });
+  if (modUniVoices) {
+    modUniVoices.addEventListener("pointerdown", function() { pushHistory("mod unison"); });
+    modUniVoices.addEventListener("input", function() {
+      layer().patch.mod.unison.voices = clamp(Math.round(+this.value), 1, 4);
+      syncPatchUI();
+    });
+    modUniVoices.addEventListener("change", function() { commitHistory(); });
+  }
   $$("#polySeg button").forEach(function(b) {
     b.addEventListener("click", function() {
       layer().patch.poly = b.dataset.poly;
@@ -1848,6 +1905,7 @@ function projectData() {
     metro: !!state.metro,
     drumGroup: state.drumGroup || "",
     active: state.active,
+    customPresets: (typeof getCustomPresets === "function" ? getCustomPresets() : []),
     layers: state.layers,
     drums: state.drums.map(function(d) {
       return { id: d.id, name: d.name, src: d.src, gain: d.gain, pan: d.pan, pitch: d.pitch, muted: d.muted, fileName: d.fileName, mixerInsert: d.mixerInsert || 0, group: d.group || "", env: d.env || null };
@@ -2013,8 +2071,10 @@ function normalizePatch(p) {
     o.pan = (o.pan != null && isFinite(+o.pan)) ? clamp(+o.pan, -1, 1) : null;
   });
   p.filter = Object.assign({}, d.filter, p.filter || {});
+  if (["lowpass", "highpass", "bandpass", "notch"].indexOf(p.filter.type) < 0) p.filter.type = d.filter.type;
   p.filter.cutoff = clamp(+p.filter.cutoff || d.filter.cutoff, 20, 20000);
   p.filter.q = clamp(+p.filter.q || d.filter.q, 0.1, 24);
+  p.mod = normalizeMod(p.mod);
   p.env = Object.assign({}, d.env, p.env || {});
   p.env.a = clamp(+p.env.a, 0.001, 2);
   p.env.d = clamp(+p.env.d, 0.005, 3);
@@ -2053,6 +2113,11 @@ function loadProject(e) {
   state.drumGroup = d.drumGroup || "";
   if (window.__syncSwingUI) window.__syncSwingUI();
   if (window.__syncMetroUI) window.__syncMetroUI();
+      if (Array.isArray(d.customPresets) && typeof setCustomPresets === "function") {
+        setCustomPresets(d.customPresets.map(function(p) {
+          return { id: String(p.id), name: cleanPresetName(p.name, "CUSTOM"), cat: "CUSTOM", color: p.color || "red", patch: normalizePatch(p.patch) };
+        }).filter(function(p) { return p.id && p.patch; }));
+      }
       state.layers = d.layers.map(function(L) {
         return {
           id: L.id || uid(),

@@ -262,12 +262,50 @@
                 <button data-ft="lowpass" class="on" style="flex:1 1 0">LP</button>
                 <button data-ft="highpass" style="flex:1 1 0">HP</button>
                 <button data-ft="bandpass" style="flex:1 1 0">BP</button>
+                <button data-ft="notch" style="flex:1 1 0">NT</button>
               </div>
             </div>
             <div class="ctl"><div class="ctlTop"><span class="lbl">Cutoff</span><span class="v" id="cutV">2400 Hz</span></div>
               <input type="range" id="cut" min="0" max="1000" value="650"></div>
             <div class="ctl"><div class="ctlTop"><span class="lbl">Resonance</span><span class="v" id="resV">0.70</span></div>
               <input type="range" id="res" min="0" max="1000" value="120"></div>
+          </div>
+
+          <div class="panel" id="modPanel">
+            <div class="panelT"><span>MOD</span><b id="modRead">LFO OFF</b></div>
+            <div class="modRow">
+              <button id="modLfoOn" class="sq" title="Enable the single LFO">LFO</button>
+              <select id="modTarget" title="LFO destination">
+                <option value="cutoff">CUTOFF</option>
+                <option value="pitch">PITCH</option>
+                <option value="pan">PAN</option>
+                <option value="level">LEVEL</option>
+              </select>
+              <select id="modShape" title="LFO shape">
+                <option value="sine">SINE</option>
+                <option value="triangle">TRI</option>
+                <option value="sawtooth">SAW</option>
+                <option value="square">SQR</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Rate</span><span class="v" id="modRateV">2.00 Hz</span></div>
+                <input type="range" id="modRate" min="0" max="1000" value="150"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Amt</span><span class="v" id="modAmtV">0%</span></div>
+                <input type="range" id="modAmt" min="0" max="1000" value="0"></div>
+            </div>
+            <div class="row2" style="margin-top:5px">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">F Env</span><span class="v" id="modFenvAmtV">0%</span></div>
+                <input type="range" id="modFenvAmt" min="0" max="1000" value="500"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">F Dec</span><span class="v" id="modFenvDecV">250 ms</span></div>
+                <input type="range" id="modFenvDec" min="0" max="1000" value="354"></div>
+            </div>
+            <div class="row2" style="margin-top:5px">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Unison</span><span class="v" id="modUniVoicesV">1</span></div>
+                <input type="range" id="modUniVoices" min="1" max="4" step="1" value="1"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Width</span><span class="v" id="modUniWidthV">24%</span></div>
+                <input type="range" id="modUniWidth" min="0" max="1000" value="240"></div>
+            </div>
           </div>
 
           <div class="panel">

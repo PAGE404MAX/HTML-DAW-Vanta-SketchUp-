@@ -1474,6 +1474,22 @@ body #toolbar button:active{
 #presetMenu .preTab.on{border-color:var(--hi);color:var(--hi);
   background:color-mix(in srgb,var(--hi) 14%,var(--field))}
 #presetMenu{max-height:min(60vh,460px);overflow-y:auto}
+#presetMenu .preActions{
+  display:flex;gap:4px;padding:5px 6px;
+  border-bottom:1px solid var(--line2);background:var(--panel);
+}
+#presetMenu .preActions button{
+  flex:1 1 0;height:18px;padding:0 4px;font-size:7px;letter-spacing:.08em;
+  border:1px solid var(--line2);border-radius:3px;background:var(--field);color:var(--hi);
+}
+#presetMenu .preActions button:disabled{opacity:.38;cursor:default}
+#modPanel .modRow{display:flex;gap:5px;margin-bottom:7px}
+#modPanel .modRow select{
+  flex:1 1 0;min-width:0;height:19px;font-size:7.5px;padding:0 3px;
+  background:var(--field);color:var(--fieldTxt);border:1px solid var(--line2);
+}
+#modPanel #modLfoOn{flex:0 0 42px;height:19px;font-size:7.5px}
+#modPanel #modLfoOn.on{background:var(--red2);border-color:var(--red);color:var(--onInk)}
 .tbMod #brandTitle{border:none;background:transparent;box-shadow:none;height:auto;padding:0}
 
 /* ==========================================================================
