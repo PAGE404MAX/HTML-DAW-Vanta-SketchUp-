@@ -232,7 +232,7 @@
 
   <!-- ================= SYNTH MODAL ================= -->
   <div id="backdrop">
-    <div id="synth" role="dialog" aria-label="3x Osc synthesizer">
+    <div id="synth" role="dialog" aria-label="Vanta Synth">
       <div id="synthHead">
         <span class="brand">VANTA SYNTH<em>.</em></span>
         <span class="tag">PER-LAYER SYNTHESIS</span>
@@ -248,6 +248,12 @@
         <button id="sClose" title="Close (Esc / Tab)">&#10005;</button>
       </div>
 
+      <div id="synthNav" aria-label="Synth controls">
+        <button id="synthSound" class="on" aria-pressed="true">SOUND</button>
+        <button id="synthAdvanced" aria-pressed="false">ADVANCED</button>
+        <span id="synthNavHint">OSCILLATORS · FILTER · ENVELOPE</span>
+        <button id="synthFx" title="Open this layer’s effects chain">EFFECTS ↗</button>
+      </div>
       <div id="synthBody">
         <div id="synthLeft">
           <div id="oscBank"></div>
@@ -255,7 +261,7 @@
         </div>
 
         <div id="synthRight">
-          <div class="panel">
+          <div class="panel" id="synthFilter">
             <div class="panelT"><span>FILTER</span><b id="fltRead">LP 2.4k</b></div>
             <div class="row2" style="margin-bottom:7px">
               <div class="seg" id="fltSeg" style="width:100%">
@@ -308,7 +314,7 @@
             </div>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="synthAmp">
             <div class="panelT"><span>AMP ENVELOPE</span><b>ADSR</b></div>
             <canvas id="envCanvas"></canvas>
             <div class="row2" style="margin-top:7px">
@@ -325,7 +331,7 @@
             </div>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="synthVoice">
             <div class="panelT"><span>VOICE</span><b id="polyRead">POLY</b></div>
             <div class="row2">
               <div class="ctl"><div class="ctlTop"><span class="lbl">Glide</span><span class="v" id="glideV">0 ms</span></div>
@@ -339,11 +345,14 @@
                 <button data-poly="mono" style="flex:1 1 0">MONO LEGATO</button>
               </div>
             </div>
-            <div class="row2" style="margin-top:6px">
+          </div>
+          <div class="panel" id="synthOutput">
+            <div class="panelT"><span>OUTPUT</span></div>
+            <div class="row2">
               <div class="ctl"><div class="ctlTop"><span class="lbl">Level</span><span class="v" id="lvlV">80%</span></div>
-                <input type="range" id="lvl" min="0" max="1000" value="800"></div>
+                <input type="range" id="lvl" min="0" max="1000" value="800" aria-label="Output level"></div>
               <div class="ctl"><div class="ctlTop"><span class="lbl">Drive</span><span class="v" id="drvV">0%</span></div>
-                <input type="range" id="drv" min="0" max="1000" value="0"></div>
+                <input type="range" id="drv" min="0" max="1000" value="0" aria-label="Drive"></div>
             </div>
           </div>
         </div>
@@ -362,7 +371,7 @@
       <div id="synthFoot">
         <kbd>TAB</kbd><span>CLOSE</span><kbd>ESC</kbd><span>CLOSE</span>
         <kbd>&lt;</kbd><kbd>&gt;</kbd><span>SWITCH LAYER</span>
-        <span style="margin-left:auto;color:var(--dim)">SHIFT+DRAG A KNOB FOR FINE CONTROL</span>
+        <span style="margin-left:auto;color:var(--dim)">DRAG KNOBS UP OR DOWN · ARROW KEYS FOR FINE CONTROL</span>
       </div>
     </div>
   </div>

@@ -513,7 +513,7 @@
       onOpen: refitPiano });
     register({ id: "synth", el: document.getElementById("synth"),
       title: "VANTA SYNTH", minW: 720, minH: 340, scrollContent: true, pinned: "#synthHead",
-      frac: [0.14, 0.06, 0.70, 0.78], openDefault: false,
+      frac: [0.14, 0.06, 0.70, 0.64], openDefault: false,
       onOpen: function () {
         state.synthOpen = true;
         if (typeof closeMenu === "function") closeMenu();

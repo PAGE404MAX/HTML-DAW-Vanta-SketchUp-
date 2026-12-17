@@ -17,11 +17,11 @@ function waveIcon(w) {
 function knobCell(i, label, key, min, max, step) {
   /* FL-style knob cell — the range input keeps every existing data pipeline
      (input handler / updateOscReadouts / preset sync) untouched */
-  return '<div class="ctl ctlKnob"><i class="vknob" data-knob="' + i + '_' + key + '"></i>' +
+  return '<div class="ctl ctlKnob ' + (key === 'mix' || key === 'coarse' ? 'oscBasic' : 'oscAdvanced') + '"><i class="vknob" aria-hidden="true" data-knob="' + i + '_' + key + '"></i>' +
     '<div class="ctlTop"><span class="lbl">' + label + '</span>' +
     '<span class="v" data-out="' + i + '_' + key + '"></span></div>' +
     '<input type="range" data-osc="' + i + '" data-key="' + key + '" min="' + min +
-    '" max="' + max + '" step="' + step + '" value="0" hidden></div>';
+    '" max="' + max + '" step="' + step + '" value="0" aria-label="Oscillator ' + (i + 1) + ' ' + label + '"></div>';
 }
 function paintKnob(k) {
   const inp = k.parentElement && k.parentElement.querySelector("input[type=range]");
@@ -44,19 +44,19 @@ function buildOscBank() {
   for (let i = 0; i < 3; i++) {
     html += '<div class="oscCol" data-i="' + i + '">' +
       '<div class="oscHead"><span class="t">OSC ' + (i + 1) + '</span>' +
-      '<button class="oscOn" data-on="' + i + '" style="height:16px;padding:0 5px;font-size:8px">ON</button>' +
+      '<button class="oscOn" data-on="' + i + '" aria-label="Toggle oscillator ' + (i + 1) + '" style="height:16px;padding:0 5px;font-size:8px">ON</button>' +
       '<span class="lv" data-lv="' + i + '">0%</span></div>' +
       '<div class="waveRow">';
     WAVES.forEach(function(w) {
-      html += '<button class="wbtn" data-wave="' + w.id + '" data-osc="' + i + '" title="' + w.label + '">' + waveIcon(w) + '</button>';
+      html += '<button class="wbtn" data-wave="' + w.id + '" data-osc="' + i + '" title="' + w.label + '" aria-label="Oscillator ' + (i + 1) + ' ' + w.label + '">' + waveIcon(w) + '</button>';
     });
     html += '</div>';
     html += '<div class="oscKnobs">' +
-      knobCell(i, "COARSE", "coarse", -24, 24, 1) +
+      knobCell(i, "PITCH", "coarse", -24, 24, 1) +
       knobCell(i, "FINE", "fine", -100, 100, 1) +
       knobCell(i, "PAN", "pan", -100, 100, 1) +
       knobCell(i, "DETUNE", "detune", 0, 100, 1) +
-      knobCell(i, "MIX", "mix", 0, 100, 1) +
+      knobCell(i, "LEVEL", "mix", 0, 100, 1) +
       knobCell(i, "PHASE", "phase", 0, 100, 1) +
       '</div>';
     html += '</div>';
@@ -196,8 +196,9 @@ function updateOscReadouts() {
     const col = $('#oscBank .oscCol[data-i="' + i + '"]');
     if (!col) continue;
     col.classList.toggle("active", !!o.on);
-    $$(".wbtn", col).forEach(function(b) { b.classList.toggle("on", b.dataset.wave === o.wave); });
+    $$(".wbtn", col).forEach(function(b) { const on = b.dataset.wave === o.wave; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     $(".oscOn", col).classList.toggle("on", !!o.on);
+    $(".oscOn", col).setAttribute("aria-pressed", String(!!o.on));
     $(".oscOn", col).textContent = o.on ? "ON" : "OFF";
     $('[data-lv="' + i + '"]').textContent = Math.round(o.mix * 100) + "%";
     $('[data-out="' + i + '_coarse"]').textContent = (o.coarse > 0 ? "+" : "") + Math.round(o.coarse) + " st";
@@ -533,6 +534,20 @@ function drawEnv() {
 
 /* wire filter / env / voice controls */
 function wireSynthControls() {
+  // Two views only change presentation, never the layer patch or its audio.
+  const synthBody = $("#synthBody"), sound = $("#synthSound"), advanced = $("#synthAdvanced");
+  function setSynthView(isAdvanced) {
+    synthBody.classList.toggle("advanced", isAdvanced);
+    sound.classList.toggle("on", !isAdvanced); advanced.classList.toggle("on", isAdvanced);
+    sound.setAttribute("aria-pressed", String(!isAdvanced));
+    advanced.setAttribute("aria-pressed", String(isAdvanced));
+    $("#synthNavHint").textContent = isAdvanced ? "OSCILLATOR DETAILS · MODULATION · VOICE" : "OSCILLATORS · FILTER · ENVELOPE";
+    const scroller = $("#synth .vwin-content"); if (scroller) scroller.scrollTop = 0;
+    if (typeof drawScopes === "function") drawScopes();
+  }
+  sound.addEventListener("click", function() { setSynthView(false); });
+  advanced.addEventListener("click", function() { setSynthView(true); });
+  $("#synthFx").addEventListener("click", function() { $("#btnFx").click(); });
   $$("#fltSeg button").forEach(function(b) {
     b.addEventListener("click", function() {
       layer().patch.filter.type = b.dataset.ft;
