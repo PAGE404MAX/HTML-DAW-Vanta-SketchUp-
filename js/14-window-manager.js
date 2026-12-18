@@ -576,8 +576,8 @@
       title: "PLAYLIST", view: "playlist", minW: 640, minH: 300,
       frac: [0.015, 0.33, 0.97, 0.64], openDefault: true, refit: refitPlaylist });
     register({ id: "channel", el: document.getElementById("channelRackView"),
-      title: "CHANNEL RACK", view: "channel", minW: 560, minH: 170,
-      frac: [0.015, 0.02, 0.44, 0.24], openDefault: true, refit: refitChannel });
+      title: "CHANNEL RACK", view: "channel", minW: 560, minH: 200,
+      frac: [0.015, 0.02, 0.44, 0.28], openDefault: true, refit: refitChannel });
     register({ id: "mixer", el: document.getElementById("mixerView"),
       title: "MIXER", view: "mixer", minW: 560, minH: 240,
       frac: [0.64, 0.02, 0.345, 0.29], openDefault: true, refit: refitMixer });

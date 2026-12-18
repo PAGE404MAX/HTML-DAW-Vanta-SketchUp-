@@ -2209,6 +2209,7 @@ function loadProject(e) {
       $("#snap").value = String(state.snap);
       syncToolbarToggles();
       syncLayerUI();
+      if (window.__renderChannelRack) window.__renderChannelRack();
       clampScroll();
       requestDraw(); requestLaneDraw();
       if (window.__restorePlaylist && d.playlist) window.__restorePlaylist(d.playlist);
