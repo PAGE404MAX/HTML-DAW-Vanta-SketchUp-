@@ -9,11 +9,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     page.on('pageerror',e=>errors.push(e.message));
     await page.setViewport({width,height:800});
     await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});
-    await page.waitForFunction(()=>window.__vwinBooted && document.querySelector('#flToolbarDeck') && document.querySelector('#coreBar[data-mods="1"]'));
+    await page.waitForFunction(()=>window.__vwinBooted && document.querySelector('#flToolbarDeck') && document.querySelector('#coreBar[data-mods="1"][data-extras-ready="1"]'));
     return {context,page,errors};
   }
   async function click(page,selector) {
-    const e=await page.$(selector);assert(e,'missing '+selector);await e.scrollIntoView();
+    const e=await page.$(selector);assert(e,'missing '+selector);
+    if(await page.evaluate(e=>document.querySelector('#vantaOverflowContents').contains(e) && document.querySelector('#vantaOverflowPanel').hidden,e)) {
+      await click(page,'#vantaOverflowButton');
+    }
+    await e.scrollIntoView();
     const r=await e.boundingBox();assert(r,'hidden '+selector);const x=r.x+r.width/2,y=r.y+r.height/2;
     assert(await page.evaluate((e,x,y)=>{const hit=document.elementFromPoint(x,y);return hit===e||e.contains(hit)},e,x,y),'covered '+selector);
     await page.mouse.click(x,y);await wait(100);
@@ -28,12 +32,19 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       assert.deepEqual(await page.$$eval('#menuBar button',bs=>bs.map(b=>b.textContent)),['FILE','EDIT','ADD','PATTERNS','VIEW','OPTIONS','TOOLS','HELP']);
       assert.deepEqual(await page.$$eval('#viewToggles button',bs=>bs.map(b=>b.dataset.view)),['playlist','channel','piano','mixer']);
       const layout=await page.evaluate(()=>{
-        const ids=['#menuBar','#flTransportRow','#flShortcutRow','#coreBar'];
+        const ids=['#menuBar','#flTransportRow','#flShortcutRow'];
         return ids.map(id=>{const e=document.querySelector(id);return {id,client:e.clientWidth,scroll:e.scrollWidth}});
       });
       for(const l of layout) assert(l.scroll<=l.client+1,`${l.id} overflows at ${width}`);
       const important=['#menuBar button:last-child','#trModeSeg [data-tmode="pattern"]','#trModeSeg [data-tmode="song"]','#btnPlay','#btnStop','#btnRec','#bpm','#timeReadout','#scrubBar','#btnMetro','#patternPanel','#btnBrowser','#viewToggles [data-view="playlist"]','#viewToggles [data-view="channel"]','#viewToggles [data-view="piano"]','#viewToggles [data-view="mixer"]','#btnUndo','#btnRedo','#layerBox','#btnSynth','#btnDrum','#btnKeys','#btnFx','#btnNew','#bars','#visMode'];
+      assert(await page.$eval('#coreBar',e=>getComputedStyle(e).display==='none'),'no secondary row');
+      const toolbarHeight=await page.$eval('#toolbar',e=>e.getBoundingClientRect().height);
+      assert(toolbarHeight<=80,'toolbar must stay within the two rows');
       for(const sel of important){
+        const inOverflow=await page.$eval(sel,e=>document.querySelector('#vantaOverflowContents').contains(e));
+        const panelHidden=await page.$eval('#vantaOverflowPanel',e=>e.hidden);
+        if(inOverflow && panelHidden) await click(page,'#vantaOverflowButton');
+        if(!inOverflow && !panelHidden) await click(page,'#vantaOverflowButton');
         const result=await page.$eval(sel,e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return {visible:r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth,hit:h===e||e.contains(h)}});
         assert(result.visible&&result.hit,`${sel} is clipped or covered at ${width}`);
       }
@@ -47,7 +58,28 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       await page.mouse.move(rack.x+rack.width-30,rack.y+rack.height/2);
       await page.mouse.wheel({deltaX:700});await wait(180);
       assert(await page.$eval('#flShortcutRow',e=>e.scrollLeft>0));
-      await click(page,'#btnRedo');assert.deepEqual(errors,[]);await context.close();
+      await click(page,'#btnRedo');
+      await click(page,'#vantaOverflowButton');
+      assert.equal(await page.$eval('#vantaOverflowButton',e=>e.getAttribute('aria-expanded')),'true');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'layerPrev');
+      const oldLayer=await page.evaluate(()=>state.active);
+      await click(page,'#layerNext');assert.notEqual(await page.evaluate(()=>state.active),oldLayer);
+      assert(!(await page.$eval('#vantaOverflowPanel',e=>e.hidden)),'layer navigation keeps panel open');
+      await click(page,'#bars');await page.keyboard.press('ArrowUp');await page.keyboard.press('Enter');
+      assert(!(await page.$eval('#vantaOverflowPanel',e=>e.hidden)),'bar selector keeps panel open');
+      await page.keyboard.press('Escape');
+      assert(await page.$eval('#vantaOverflowPanel',e=>e.hidden));
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'vantaOverflowButton');
+      await click(page,'#btnDrum');assert(await page.evaluate(()=>__vwin.isOpen('drum')));
+      assert(await page.$eval('#vantaOverflowPanel',e=>e.hidden),'action closes panel');
+      await click(page,'#vantaOverflowButton');
+      await page.setViewport({width:1920,height:800});await wait(200);
+      assert(await page.$eval('#vantaOverflowButton',e=>e.hidden));
+      assert.equal(await page.$eval('#vantaOverflowContents',e=>e.children.length),0);
+      await click(page,'#btnSynth');assert(await page.evaluate(()=>__vwin.isOpen('synth')));
+      await page.setViewport({width:800,height:800});await wait(200);
+      assert(!(await page.$eval('#vantaOverflowButton',e=>e.hidden)));
+      assert.deepEqual(errors,[]);await context.close();
     }
     {
       const {context,page,errors}=await setup(1024);
@@ -94,6 +126,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       const original=await page.evaluate(()=>JSON.stringify(projectData()));
       await menu(page,'OPTIONS');const theme=await page.evaluateHandle(()=>[...document.querySelectorAll('#menuPanel .mi')].find(e=>e.textContent.startsWith('PAPER')));const tr=await theme.boundingBox();await page.mouse.click(tr.x+tr.width/2,tr.y+tr.height/2);await wait(100);
       assert.equal(await page.evaluate(()=>state.theme),'paper');
+      await click(page,'#vantaOverflowButton');
+      assert(!(await page.$eval('#vantaOverflowPanel',e=>e.hidden)),'overflow opens in paper theme');
+      const paperLayer=await page.evaluate(()=>state.active);
+      await click(page,'#layerNext');assert.notEqual(await page.evaluate(()=>state.active),paperLayer);
+      await click(page,'#layerPrev');
+      await click(page,'#vantaOverflowButton');
       assert.equal(await page.evaluate(()=>JSON.stringify(projectData().layers)),JSON.stringify(JSON.parse(original).layers),'theme/layout must not alter song layers');
       assert.deepEqual(errors,[]);await context.close();
     }

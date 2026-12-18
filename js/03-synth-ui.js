@@ -1559,6 +1559,7 @@ function syncLayerUI() {
   const L = layer();
   if (!L) return;
   $("#layerText").textContent = "LAYER " + (state.active + 1) + " / " + state.layers.length + " \u00b7 " + L.name;
+  $("#layerText").title = $("#layerText").textContent;
   $("#layerSwatch").style.background = colorHex(L.color);
   const pn = $("#presetName");
   if (pn) pn.textContent = (L.preset && presetByID(L.preset)) ? presetByID(L.preset).name : (L.preset === null || L.preset === undefined ? "CUSTOM" : "CUSTOM");
