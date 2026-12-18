@@ -35,6 +35,10 @@ An optional mouse-driven browser regression creates a C-major scale and drum bea
 
 Right-click a supported control to create an automation clip at its current value; right-clicking empty Playlist space does not create one. Supported controls are mixer volume and pan, synth filter cutoff, and the live-automatable Wet/Dry, delay time, predelay and damping controls on supported mixer insert effects. Effect automation is tied to its insert and effect slot, including when that slot is moved. Right-clicking an unsupported plug-in control reports that it cannot be automated yet; it does not create a misleading clip. The automation picker can place copies of clips already created. Existing clips and project files remain supported. The optional browser regression test runs with `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/automation-rmb.test.js` while the app is served.
 
+## Floating windows
+
+Every studio window has minimize, maximize and close buttons in its title bar. Minimize collapses the window to a draggable title bar; maximize fills the workspace below the toolbar. Press the same button again to restore the previous window geometry. Opening a minimized view from the toolbar also restores it. Window positions and modes are saved locally, and **Options → Reset Window Layout** restores the defaults. The optional interaction test is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-controls.test.js`.
+
 ## Window resize regression test
 
 The application remains dependency-free. The DAW regression tests default to the root page (set `VANTA_URL` to use a different server); the debug-lab test also exercises the standalone `debug.html` entry (set `VANTA_DEBUG_URL` if needed). An optional browser test exercises all eight floating windows with real mouse drags, minimum sizes, scrolling, drum controls and layout persistence. Serve the app, install `puppeteer-core` separately, and run `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-resize.test.js` (set `VANTA_URL` if the server is not on port 8000).

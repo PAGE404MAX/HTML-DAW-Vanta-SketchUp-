@@ -1719,3 +1719,17 @@ body #vantaOverflowPanel #layerText{overflow:hidden;text-overflow:ellipsis;white
 body #vantaOverflowPanel #flBars{height:25px;gap:4px}
 body #vantaOverflowPanel #bars{height:23px;width:45px}
 body #vantaOverflowPanel button:focus-visible,body #vantaOverflowPanel select:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}
+
+/* Shared window actions: collapse keeps only the draggable title bar. */
+.vwin-min,.vwin-max{
+  width:16px;height:16px;flex:0 0 16px;padding:0;display:grid;place-items:center;
+  border:1px solid var(--line2);border-radius:3px;background:var(--field);color:var(--hi);
+  font:700 11px/1 ui-monospace,monospace;cursor:pointer;
+}
+.vwin-min:hover,.vwin-max:hover{border-color:var(--line3);background:var(--sel);color:var(--btnHoverTxt)}
+.vwin-bar button:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}
+#stage .vwin.vminimized{padding:0!important}
+#stage .vwin.vminimized>:not(.vwin-bar),#stage .vwin.vmaximized>.vwin-rs{display:none!important}
+#stage .vwin.vmaximized>.vwin-bar{cursor:default}
+/* Leave the top-right corner free for its resize handle, not over Close. */
+#stage .vwin-bar{padding-right:14px}

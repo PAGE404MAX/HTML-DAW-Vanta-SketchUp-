@@ -39,7 +39,8 @@
       for (var i = 0; i < order.length; i++) {
         var d = defs[order[i]], s = d.state;
         out[d.id] = { x: Math.round(s.x), y: Math.round(s.y),
-                      w: Math.round(s.w), h: Math.round(s.h), open: !!s.open };
+                      w: Math.round(s.w), h: Math.round(s.h), open: !!s.open,
+                      mode: d.mode, minimizedFrom: d.minimizedFrom };
       }
       try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
     }, 220);
@@ -59,6 +60,8 @@
     /* keep the title bar reachable at all times */
     s.x = Math.max(-s.w + 96, Math.min(s.x, ss.w - 96));
     s.y = Math.max(0, Math.min(s.y, Math.max(0, ss.h - 28)));
+    // On a collapsed bar, keep the right-hand restore and close buttons visible.
+    if (d.mode === "minimized" && s.x + s.w > ss.w) s.x = Math.max(-s.w + 96, ss.w - s.w);
     /* placement paths (open / register / reset / resize / viewport refit):
        minW can outgrow the stored fraction or saved rect — never let a
        window hang off the right/bottom edge (mixer at default sizes).
@@ -69,16 +72,57 @@
     }
   }
   function applyGeom(d) {
-    var s = d.state, el = d.el;
-    el.style.left = Math.round(s.x) + "px";
-    el.style.top = Math.round(s.y) + "px";
-    el.style.width = Math.round(s.w) + "px";
-    el.style.height = Math.round(s.h) + "px";
+    var el = d.el, r = visualRect(d);
+    el.style.left = Math.round(r.x) + "px";
+    el.style.top = Math.round(r.y) + "px";
+    el.style.width = Math.round(r.w) + "px";
+    el.style.height = Math.round(r.h) + "px";
+  }
+
+  // The stored rectangle is always the normal (restorable) rectangle.
+  // Maximized and collapsed geometry is derived, not written over it.
+  function visualRect(d) {
+    var s = d.state, ss = stageSize();
+    if (d.mode === "maximized") return { x: 0, y: 0, w: ss.w, h: ss.h };
+    return { x: s.x, y: s.y, w: s.w, h: d.mode === "minimized" ? 26 : s.h };
+  }
+  function syncMode(d) {
+    var min = d.bar.querySelector(".vwin-min"), max = d.bar.querySelector(".vwin-max");
+    var collapsed = d.mode === "minimized", maximized = d.mode === "maximized";
+    d.el.classList.toggle("vminimized", collapsed);
+    d.el.classList.toggle("vmaximized", maximized);
+    min.title = (collapsed ? "Restore " : "Minimize ") + d.title;
+    min.setAttribute("aria-label", min.title);
+    min.setAttribute("aria-expanded", String(!collapsed));
+    max.title = (maximized ? "Restore " : "Maximize ") + d.title;
+    max.setAttribute("aria-label", max.title);
+    max.setAttribute("aria-pressed", String(maximized));
+    max.innerHTML = maximized ? "&#9635;" : "&#9633;";
+    applyGeom(d);
+  }
+  function minimize(d) {
+    if (d.mode === "minimized") {
+      d.mode = d.minimizedFrom === "maximized" ? "maximized" : "normal";
+    } else {
+      d.minimizedFrom = d.mode;
+      d.mode = "minimized";
+      clampState(d);
+    }
+    if (d.mode === "normal") clampState(d, 1);
+    syncMode(d); focus(d); save();
+    if (d.mode !== "minimized") requestAnimationFrame(function () { refit(d); });
+  }
+  function maximize(d) {
+    d.mode = d.mode === "maximized" ? "normal" : "maximized";
+    if (d.mode === "normal") clampState(d, 1);
+    d.minimizedFrom = "normal";
+    syncMode(d); focus(d); save();
+    requestAnimationFrame(function () { refit(d); });
   }
 
   /* ------------------------------------------------------------- refits */
   function refit(d) {
-    if (!d || !d.state.open) return;
+    if (!d || !d.state.open || d.mode === "minimized") return;
     try { if (d.refit) d.refit(); } catch (e) {}
   }
   function refitAllOpen() {
@@ -145,6 +189,7 @@
       /* refit after layout has real sizes */
       requestAnimationFrame(function () { refit(d); });
     } else focus(d);
+    if (d.mode === "minimized") minimize(d);
     syncToggles(); save();
   }
   function close(id) {
@@ -191,17 +236,18 @@
     for (var i = 0; i < order.length; i++) {
       var o = defs[order[i]];
       if (o === d || !o.state.open) continue;
-      spansX.push({ l: o.state.x, r: o.state.x + o.state.w });
-      spansY.push({ l: o.state.y, r: o.state.y + o.state.h });
+      var r = visualRect(o);
+      spansX.push({ l: r.x, r: r.x + r.w });
+      spansY.push({ l: r.y, r: r.y + r.h });
     }
     var sx = snapAxis(x, s.w, spansX, 0, ss.w);
-    var sy = snapAxis(y, s.h, spansY, 0, ss.h);
+    var sy = snapAxis(y, visualRect(d).h, spansY, 0, ss.h);
     return { x: sx.v, y: sy.v, gx: sx.guide, gy: sy.guide };
   }
 
   /* -------------------------------------------------------------- drag */
   function startDrag(d, e) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || d.mode === "maximized") return;
     var t = e.target;
     if (t.closest && t.closest("button,select,input,a,textarea,.vwin-x")) return;
     focus(d);
@@ -241,7 +287,7 @@
 
   /* ----------------------------------------------------------- resize */
   function startResize(d, e, dir) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || d.mode !== "normal") return;
     e.preventDefault(); e.stopPropagation();
     focus(d);
     var s = d.state, sx = e.clientX, sy = e.clientY;
@@ -297,7 +343,8 @@
       view: def.view || null, frac: def.frac || [0.1, 0.1, 0.6, 0.6],
       openDefault: !!def.openDefault,
       onOpen: def.onOpen || null, onClose: def.onClose || null,
-      refit: def.refit || null, state: null, bar: null
+      refit: def.refit || null, state: null, bar: null,
+      mode: "normal", minimizedFrom: "normal"
     };
 
     /* move into the workspace if it lives somewhere else (synth dialog…) */
@@ -318,17 +365,33 @@
       } else el.appendChild(content);
     }
 
-    /* title bar + close button */
+    /* Title-bar actions use the same live window; no cloned content. */
     var bar = document.createElement("div");
     bar.className = "vwin-bar";
-    bar.innerHTML = '<span class="vwin-title"></span><button class="vwin-x" title="Close" aria-label="Close">&#10005;</button>';
+    bar.innerHTML = '<span class="vwin-title"></span>' +
+      '<button type="button" class="vwin-min" aria-label="Minimize">&#8722;</button>' +
+      '<button type="button" class="vwin-max" aria-label="Maximize">&#9633;</button>' +
+      '<button type="button" class="vwin-x" title="Close" aria-label="Close">&#10005;</button>';
     bar.querySelector(".vwin-title").textContent = d.title;
+    bar.querySelector(".vwin-x").title = "Close " + d.title;
+    bar.querySelector(".vwin-x").setAttribute("aria-label", "Close " + d.title);
     el.insertBefore(bar, el.firstChild);
     d.bar = bar;
+    bar.querySelector(".vwin-min").addEventListener("click", function (e) {
+      e.stopPropagation(); minimize(d);
+    });
+    bar.querySelector(".vwin-max").addEventListener("click", function (e) {
+      e.stopPropagation(); maximize(d);
+    });
     bar.querySelector(".vwin-x").addEventListener("click", function (e) {
       e.stopPropagation(); close(d.id);
     });
     bar.addEventListener("pointerdown", function (e) { startDrag(d, e); });
+    // Let native keyboard activation and tabbing work for these buttons;
+    // the DAW otherwise reserves Space and Tab for transport/shortcuts.
+    bar.addEventListener("keydown", function (e) {
+      if (e.target.tagName === "BUTTON" && (e.key === "Tab" || e.key === " ")) e.stopPropagation();
+    });
 
     /* resize handles */
     for (var i = 0; i < RS_DIRS.length; i++) {
@@ -346,7 +409,9 @@
     d.state = sv && isFinite(sv.w)
       ? { x: +sv.x || 0, y: +sv.y || 0, w: +sv.w, h: +sv.h, open: !!sv.open }
       : (function () { var r = fracRect(d.frac); r.open = d.openDefault; return r; })();
-    clampState(d, 1); applyGeom(d);
+    d.mode = sv && (sv.mode === "maximized" || sv.mode === "minimized") ? sv.mode : "normal";
+    d.minimizedFrom = sv && sv.minimizedFrom === "maximized" ? "maximized" : "normal";
+    clampState(d, d.mode !== "minimized"); syncMode(d);
     el.classList.add("vwin");
     if (d.state.open) el.classList.add("vopen");
 
@@ -379,7 +444,8 @@
       var d = defs[order[i]];
       var r = fracRect(d.frac);
       d.state = { x: r.x, y: r.y, w: r.w, h: r.h, open: d.openDefault };
-      clampState(d, 1); applyGeom(d);
+      d.mode = "normal"; d.minimizedFrom = "normal";
+      clampState(d, 1); syncMode(d);
       var shouldOpen = d.state.open;
       d.el.classList.toggle("vopen", shouldOpen);
       if (shouldOpen) { focus(d); try { if (d.onOpen) d.onOpen(); } catch (e) {} }
@@ -394,10 +460,21 @@
   window.addEventListener("resize", function () {
     for (var i = 0; i < order.length; i++) {
       var d = defs[order[i]];
-      clampState(d, 1); applyGeom(d);
+      if (d.mode !== "maximized") clampState(d, d.mode !== "minimized");
+      applyGeom(d);
     }
     refitAllOpen();
   });
+  // Stage dimensions can change independently of the browser viewport.
+  if (typeof ResizeObserver === "function") {
+    var stageObserver = new ResizeObserver(function () {
+      order.forEach(function (id) {
+        var d = defs[id];
+        if (d.mode === "maximized") { applyGeom(d); scheduleRefit(d); }
+      });
+    });
+    stageObserver.observe(stage);
+  }
 
   /* ------------------------------------------------------------ api */
   window.__vwin = {
