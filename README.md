@@ -15,7 +15,7 @@ Or use any static server. The app uses strictly relative paths (`./css/...`, `./
 
 ## Toolbar
 
-The FL-inspired toolbar groups menus and hints at the left, transport and time above pattern and window shortcuts, and Vanta's layer, synth, drum, keyboard and FX controls in a compact secondary row. Existing actions and keyboard shortcuts are unchanged; smaller desktop widths can scroll the racks horizontally. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/toolbar-layout.test.js`.
+The FL-inspired toolbar groups menus and hints at the left, transport and time above pattern and window shortcuts, with Vanta's layer, synth, drum, keyboard and FX controls fitted into the same two rows. When space is tight, the VANTA button opens the remaining controls; at very narrow desktop widths the main racks can also scroll horizontally. Existing actions and keyboard shortcuts are unchanged. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/toolbar-layout.test.js`.
 
 ## UI test lab
 

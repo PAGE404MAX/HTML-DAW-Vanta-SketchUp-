@@ -499,19 +499,91 @@
     });
     move("btnUndo", bottom); move("btnRedo", bottom);
 
-    // A slim secondary rack keeps Vanta controls discoverable without crowding
-    // the transport. These are the same live elements used before the remake.
-    var secondary = document.createDocumentFragment();
-    move("layerBox", secondary); move("btnSynth", secondary); move("btnDrum", secondary);
-    move("btnKeys", secondary); move("btnFx", secondary); move("btnNew", secondary);
-    var bars = box("flBars", "Working pattern length"); bars.appendChild(caption("BARS")); move("bars", bars); secondary.appendChild(bars);
-    move("visMode", secondary); move("toolsDock", secondary);
-    // Remove only the orphaned layout labels/separators; leave any future
-    // controls added by extensions in place instead of deleting them.
+    // Keep the original Vanta controls in the two existing racks. Controls
+    // which do not fit move into one accessible overflow panel, never clones.
+    var bars = box("flBars", "Working pattern length"); bars.appendChild(caption("BARS")); move("bars", bars);
+    var topExtras = [g("layerBox"), g("btnSynth"), g("btnDrum")].filter(Boolean);
+    var bottomExtras = [g("btnKeys"), g("btnFx"), g("btnNew"), bars, g("visMode")].filter(Boolean);
+    var toggle = document.createElement("button");
+    toggle.id = "vantaOverflowButton"; toggle.type = "button"; toggle.textContent = "VANTA ▾";
+    toggle.title = "More Vanta toolbar controls";
+    toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", "vantaOverflowPanel");
+    toggle.hidden = true; deck.appendChild(toggle);
+    var panel = box("vantaOverflowPanel", "More Vanta controls");
+    panel.setAttribute("role", "group"); panel.hidden = true;
+    var heading = document.createElement("div"); heading.className = "vantaOverflowTitle";
+    heading.textContent = "VANTA CONTROLS"; panel.appendChild(heading);
+    var contents = box("vantaOverflowContents"); panel.appendChild(contents); document.body.appendChild(panel);
+
+    function closeOverflow(restoreFocus) {
+      var wasOpen = !panel.hidden;
+      panel.hidden = true; toggle.setAttribute("aria-expanded", "false");
+      if (wasOpen && restoreFocus && !toggle.hidden) toggle.focus();
+    }
+    function positionOverflow() {
+      var r = toggle.getBoundingClientRect();
+      panel.style.top = (r.bottom + 5) + "px";
+      panel.style.right = Math.max(6, window.innerWidth - r.right) + "px";
+    }
+    toggle.addEventListener("click", function (event) {
+      event.stopPropagation();
+      if (!panel.hidden) { closeOverflow(false); return; }
+      positionOverflow(); panel.hidden = false; toggle.setAttribute("aria-expanded", "true");
+      var first = contents.querySelector("button, select, input");
+      if (first) first.focus();
+    });
+    panel.addEventListener("click", function (event) {
+      // Leave the panel open while navigating layers or changing bar length.
+      if (event.target.closest("button") && !event.target.closest("#layerBox")) closeOverflow(false);
+    });
+    document.addEventListener("click", function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && event.target !== toggle) closeOverflow(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); event.stopPropagation(); closeOverflow(true); }
+    }, true);
+
+    function fillRack(row, controls) {
+      controls.forEach(function (el) {
+        row.appendChild(el);
+        if (row.scrollWidth > row.clientWidth + 1) contents.appendChild(el);
+      });
+    }
+    function layoutExtras() {
+      var active = document.activeElement;
+      var focusedExtra = topExtras.concat(bottomExtras).some(function (el) { return el === active || el.contains(active); });
+      var focusedToggle = active === toggle;
+      closeOverflow(false);
+      top.classList.remove("has-vanta-overflow"); toggle.hidden = true;
+      // Reset all candidates before each pass so space is used again after grow.
+      topExtras.concat(bottomExtras).forEach(function (el) { contents.appendChild(el); });
+      fillRack(top, topExtras); fillRack(bottom, bottomExtras);
+      if (contents.children.length) {
+        // Reserve space for the pinned overflow button, then measure again.
+        top.classList.add("has-vanta-overflow"); toggle.hidden = false;
+        topExtras.concat(bottomExtras).forEach(function (el) { contents.appendChild(el); });
+        fillRack(top, topExtras); fillRack(bottom, bottomExtras);
+      }
+      if (focusedExtra) {
+        if (!contents.contains(active)) active.focus();
+        else if (!toggle.hidden) toggle.focus();
+      } else if (focusedToggle && toggle.hidden) {
+        var play = g("btnPlay"); if (play) play.focus();
+      }
+      core.dataset.extrasReady = "1";
+    }
+    var layoutFrame = 0;
+    function scheduleExtras() {
+      if (layoutFrame) cancelAnimationFrame(layoutFrame);
+      layoutFrame = requestAnimationFrame(function () { layoutFrame = 0; layoutExtras(); });
+    }
+    layoutExtras();
+    window.addEventListener("resize", scheduleExtras);
+    // Keep the legacy TOOLS menu node for the existing menu-bar command.
+    // Only obsolete labels and separators are removed from the hidden core.
     Array.from(core.children).forEach(function (el) {
       if (el.classList.contains("sep") || el.classList.contains("lbl")) el.remove();
     });
-    core.insertBefore(caption("VANTA"), core.firstChild); core.appendChild(secondary);
   }
 
   function buildCoreParts() {

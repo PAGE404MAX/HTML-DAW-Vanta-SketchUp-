@@ -1676,3 +1676,46 @@ body #toolbar #trModeSeg{height:36px}
 body #toolbar #trModeSeg button{height:17px;min-height:17px}
 body #toolbar #flTransport button:not(#trModeSeg button){height:34px}
 @media(max-width:1100px){body #toolbar #flToolbarDeck{grid-template-columns:310px minmax(0,1fr)}}
+
+/* Fit the former Vanta row into the FL racks; overflow stays interactive. */
+body #toolbar #coreBar[data-mods="1"]{display:none!important}
+body #toolbar #flToolbarDeck{position:relative}
+body #toolbar #flTransportRow.has-vanta-overflow{width:calc(100% - 76px)}
+body #toolbar #flTransportRow>#layerBox,
+body #toolbar #flTransportRow>#btnSynth,
+body #toolbar #flTransportRow>#btnDrum,
+body #toolbar #flShortcutRow>#btnKeys,
+body #toolbar #flShortcutRow>#btnFx,
+body #toolbar #flShortcutRow>#btnNew,
+body #toolbar #flShortcutRow>#flBars,
+body #toolbar #flShortcutRow>#visMode{flex:0 0 auto}
+body #toolbar #layerBox{height:25px;flex:0 0 auto}
+body #toolbar #layerBox button{height:23px;padding:0 6px}
+body #toolbar #layerLabel{width:155px;min-width:155px;max-width:155px;justify-content:flex-start}
+body #toolbar #layerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body #toolbar #flBars{height:25px;gap:4px}
+body #toolbar #flBars #bars{height:23px;width:45px}
+body #toolbar #vantaOverflowButton{
+  position:absolute;z-index:3;right:6px;top:6px;height:28px;padding:0 8px;
+  font-size:9px;letter-spacing:.06em;
+}
+body #toolbar #vantaOverflowButton[hidden],body #vantaOverflowPanel[hidden]{display:none!important}
+body #vantaOverflowPanel{
+  position:fixed;z-index:1700;width:min(355px,calc(100vw - 12px));
+  padding:7px;border:1px solid var(--line3);background:var(--panel);
+  box-shadow:0 10px 25px var(--shadow);color:var(--hi);
+}
+#vantaOverflowPanel .vantaOverflowTitle{color:var(--dim);font-size:9px;letter-spacing:.12em;padding:3px 1px 7px;border-bottom:1px solid var(--line2)}
+#vantaOverflowContents{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:8px}
+body #vantaOverflowContents>button{height:25px;padding:0 8px;font-size:9px}
+body #vantaOverflowContents #layerBox{max-width:100%}
+@media(max-width:1100px){body #toolbar #miniVis{width:65px}}
+
+/* The overflow is attached to the document so floating windows cannot cover it. */
+body #vantaOverflowPanel #layerBox{height:25px;flex:0 0 auto}
+body #vantaOverflowPanel #layerBox button{height:23px;padding:0 6px}
+body #vantaOverflowPanel #layerLabel{width:155px;min-width:155px;max-width:155px;justify-content:flex-start}
+body #vantaOverflowPanel #layerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body #vantaOverflowPanel #flBars{height:25px;gap:4px}
+body #vantaOverflowPanel #bars{height:23px;width:45px}
+body #vantaOverflowPanel button:focus-visible,body #vantaOverflowPanel select:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}
