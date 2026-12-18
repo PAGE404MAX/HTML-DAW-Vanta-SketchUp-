@@ -861,6 +861,7 @@ function renderStepGrid() {
     }
   }
   grid.innerHTML = html;
+  syncStepGrid._cur = null; // the DOM was replaced, even if the pattern is unchanged
   const S = state.drumSong;
   $("#stepRead").textContent = S.mode === "song"
     ? "SONG \u00b7 THE PATTERN UNDER THE PLAYHEAD"
@@ -898,9 +899,10 @@ function syncStepGrid() {
   const grid = $("#stepGrid");
   if (!grid || !state.drumOpen) return;
   const L = drumLayer();
-  // in SONG mode, mirror the pattern under the playhead without touching data
-  if (state.drumSong.mode === "song" && state.playing) {
-    const ph = currentPlayhead();
+  // In SONG mode show only the pattern at the current playhead, even when
+  // stopped. Never fold every arrangement note onto the same 32 cells.
+  if (state.drumSong.mode === "song") {
+    const ph = state.playing ? currentPlayhead() : state.playhead;
     let acc = 0, patID = null, winStart = 0;
     state.drumSong.arrangement.forEach(function(sl) {
       const len = PATTERN_LEN * (sl.repeats || 1);
@@ -908,9 +910,11 @@ function syncStepGrid() {
       acc += len;
     });
     const p = patID && findPattern(patID);
-    const liveStep = p ? Math.floor((ph - winStart) / STEP_RES) % STEP_COUNT : -1;
-    if (p !== syncStepGrid._cur) { syncStepGrid._cur = p; if (p) paintPatternOnGrid(p, liveStep); }
-    else {
+    const liveStep = state.playing && p ? Math.floor((ph - winStart) / STEP_RES) % STEP_COUNT : -1;
+    if (!state.playing || p !== syncStepGrid._cur) {
+      syncStepGrid._cur = p;
+      paintPatternOnGrid(p || { blocks: {} }, liveStep);
+    } else {
       $$("#stepGrid .step").forEach(function(el) {
         el.classList.toggle("play", +el.dataset.step === liveStep);
       });
@@ -919,21 +923,7 @@ function syncStepGrid() {
   }
   syncStepGrid._cur = null;
   let live = -1;
-  if (state.playing) {
-    const ph = currentPlayhead();
-    if (state.drumSong.mode === "song") {
-      // map the playhead onto the pattern currently under it
-      let acc = 0, win = null;
-      state.drumSong.arrangement.forEach(function(sl) {
-        const len = PATTERN_LEN * (sl.repeats || 1);
-        if (ph >= acc && ph < acc + len) win = { start: acc, pat: sl.pattern };
-        acc += len;
-      });
-      if (win) live = Math.floor((ph - win.start) / STEP_RES) % STEP_COUNT;
-    } else {
-      live = Math.floor((ph - drumPatRange().start) / STEP_RES) % STEP_COUNT;
-    }
-  }
+  if (state.playing) live = Math.floor((currentPlayhead() - drumPatRange().start) / STEP_RES) % STEP_COUNT;
   const on = {};
   if (L) L.notes.forEach(function(n) {
     const p = PITCH_MAX - n.pitch;
@@ -2185,11 +2175,14 @@ function loadProject(e) {
       const ds = d.drumSong;
       state.drumSong.mode = ds && ds.mode === "song" ? "song" : "pattern";
       state.drumSong.patterns = (ds && Array.isArray(ds.patterns) && ds.patterns.length)
-        ? ds.patterns.map(function(p) { return makePattern(p.name || "PATTERN", cloneBlocks(p.blocks)); })
-        : [];
+        ? ds.patterns.map(function(p) {
+          const restored = makePattern(p.name || "PATTERN", cloneBlocks(p.blocks));
+          if (p.id) restored.id = String(p.id);
+          return restored;
+        }) : [];
       state.drumSong.arrangement = (ds && Array.isArray(ds.arrangement) ? ds.arrangement : []).filter(function(sl) { return sl && sl.pattern; })
         .map(function(sl) { return { pattern: sl.pattern, repeats: clamp(Math.round(+sl.repeats || 1), 1, 16) }; });
-      state.drumSong.current = 0;
+      state.drumSong.current = clamp(ds && Number.isFinite(+ds.current) ? +ds.current : 0, 0, Math.max(0, state.drumSong.patterns.length - 1));
       if (!state.drumSong.patterns.length && drumLayer()) {
         const L2 = drumLayer();
         const blocks = {};
@@ -2200,6 +2193,9 @@ function loadProject(e) {
         });
         state.drumSong.patterns.push(makePattern("PATTERN A", blocks));
       }
+      // The drum arrangement is now loaded, so its full length is available.
+      state.loopStart = Math.max(0, +d.loopStart || 0);
+      state.loopEnd = Math.max(0.25, +d.loopEnd || totalBeats());
       state.active = clamp(+d.active || 0, 0, state.layers.length - 1);
       state.playhead = 0;
       sel.clear();
@@ -2217,6 +2213,11 @@ function loadProject(e) {
       if (window.__restorePlaylist && d.playlist) window.__restorePlaylist(d.playlist);
       if (window.__restoreMixer && d.mixer) window.__restoreMixer(d.mixer);
       if (window.__restoreAdvanced) window.__restoreAdvanced(d);
+      state.loopStart = clamp(state.loopStart, 0, Math.max(0, totalBeats() - 0.25));
+      state.loopEnd = clamp(state.loopEnd, state.loopStart + 0.25, totalBeats());
+      if (state.drumOpen) renderDrumPanel();
+      syncDrumModeButton();
+      updateTransportUI();
       toast("PROJECT LOADED");
     } catch (err) {
       toast("INVALID PROJECT FILE");
