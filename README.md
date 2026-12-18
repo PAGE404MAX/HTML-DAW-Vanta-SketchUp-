@@ -8,14 +8,14 @@ Serve the folder over HTTP (ES modules / fetch need HTTP, `file://` works for th
 
 ```bash
 python3 -m http.server 8000
-# open http://localhost:8000/
+# open http://localhost:8000/ (Vanta Debug Fix)
 ```
 
 Or use any static server. The app uses strictly relative paths (`./css/...`, `./js/...`) so it works at `/` and under a subpath like `/repo/`.
 
 ## UI test lab
 
-Open **DEBUG → Open Vanta Debug Fix**. Scroll the picker with the mouse wheel and select an interface or a mixer effect; its interactive copy opens without the surrounding DAW. **BACK** returns to the picker, and BACK again returns to the DAW. The picker discovers registered windows and current mixer effect choices, so it reflects later redesigns rather than relying on static mockups. The original project is not loaded into the copy or changed by it. Copy-side local/session storage is in memory, and its sample-browser IndexedDB persistence is disabled; closing or resetting the copy discards its changes. Explicit file imports/exports still use the browser's normal file dialogs.
+The default page opens **Vanta Debug Fix** directly. Scroll the picker with the mouse wheel and select an interface or a mixer effect; its interactive copy opens without the surrounding DAW. **BACK** returns to the picker; it is disabled when the picker is already open. The picker discovers registered windows and current mixer effect choices, so it reflects later redesigns rather than relying on static mockups. The original project is not loaded into the copy or changed by it. Copy-side local/session storage is in memory, and its sample-browser IndexedDB persistence is disabled; closing or resetting the copy discards its changes. Explicit file imports/exports still use the browser's normal file dialogs.
 
 In an interface, press **PLAY LOOP** to audition the built-in two-bar test song: it routes layer 1 to mixer **Insert 1**, then through the **master** 7-band EQ. Choose a mixer effect in the picker, or load it in Insert 1's slots, to hear it; press **STOP** when finished. BACK to the picker also stops the loop. PLAY LOOP reselects layer 1 and restores its Insert 1 routing, but keeps the copy's effect settings. The master EQ is global, not a separate EQ per insert. Audio-triggered sidechain testing needs a separate routed source; the built-in loop only feeds Insert 1. If the main project was already playing, it continues independently; stop it first to avoid hearing both. Opening another preset or using the sampler can change the test instrument, so reset the copy if it becomes silent.
 
@@ -27,17 +27,18 @@ Right-click a supported control to create an automation clip at its current valu
 
 ## Window resize regression test
 
-The application remains dependency-free. An optional browser test exercises all eight floating windows with real mouse drags, minimum sizes, scrolling, drum controls and layout persistence. Serve the app, install `puppeteer-core` separately, and run `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-resize.test.js` (set `VANTA_URL` if the server is not on port 8000).
+The application remains dependency-free. The DAW regression tests default to the underlying `studio.html` document (if `VANTA_URL` is set, point it there); the debug-lab test uses the root debug page. An optional browser test exercises all eight floating windows with real mouse drags, minimum sizes, scrolling, drum controls and layout persistence. Serve the app, install `puppeteer-core` separately, and run `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-resize.test.js` (set `VANTA_URL` if the server is not on port 8000).
 
 ## Deploy to GitHub Pages
 
-1. Push `index.html`, `css/`, `js/` to the repo.
+1. Push `index.html`, `studio.html`, `css/`, `js/` to the repo.
 2. In GitHub: **Settings → Pages → Source: GitHub Actions**.
 3. The workflow in `.github/workflows/deploy.yml` uploads the repo root as a static artifact — no build.
 
 ## Structure
 
-- `index.html` — app shell (toolbar, piano roll, modals). Loads CSS + ordered classic scripts.
+- `index.html` — standalone Vanta Debug Fix entry page.
+- `studio.html` — underlying app shell used by the isolated test copy; it retains the existing DAW engine and project handling.
 - `css/app.css` — all styles + theme tokens (Vanta, mono, paper, chrome, lime + upgrades).
 - `js/00-debug-isolation.js` — ephemeral browser storage for debug copies only.
 - `js/00-core-engine.js` — utils, state, synth engine, sequencer, presets, MIDI.

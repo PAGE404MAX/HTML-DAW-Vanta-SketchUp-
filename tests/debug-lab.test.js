@@ -11,7 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     page.on('response', r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
     await page.setViewport({width:1366,height:768});
     await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});
-    await page.waitForFunction(()=>window.__vwinBooted);
+    await page.waitForFunction(()=>document.querySelectorAll('#debugOptions .debugOption').length>=24,{timeout:15000});
     async function mouse(el, owner=page) {
       assert(el,'missing element');await el.scrollIntoView();const r=await el.boundingBox();assert(r,'element hidden');
       const x=r.x+r.width/2,y=r.y+r.height/2;
@@ -21,10 +21,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     }
     async function open(id) {await mouse(await page.$(`#debugOptions [data-debug-id="${id}"]:not([data-effect])`));await wait(140)}
     async function back() {await mouse(await page.$('#debugBack'));assert(await page.$eval('#debugPicker',e=>!e.hidden))}
-    const mainProject=await page.evaluate(()=>{localStorage.setItem('debug-test-sentinel','main');return JSON.stringify(projectData())});
-    const menu=await page.evaluateHandle(()=>Array.from(document.querySelectorAll('#menuBar button')).find(b=>b.textContent==='DEBUG'));
-    await mouse(menu);await mouse(await page.$('#menuPanel .mi'));
-    await page.waitForFunction(()=>document.querySelectorAll('#debugOptions .debugOption').length>=24,{timeout:15000});
+    await page.evaluate(()=>{localStorage.setItem('debug-test-sentinel','main');localStorage.setItem('vanta-daw-autosave-v1','existing project')});
+    assert.equal(await page.$('#toolbar'),null,'root must not display the DAW');
+    assert.equal(await page.$eval('#debugBack',e=>e.disabled),true);
     let child=page.frames().find(f=>f.url().includes('debug-copy=1'));assert(child);
     assert.equal(await page.$eval('#debugHeader strong',e=>e.textContent),'VANTA DEBUG FIX');
     assert(await page.$eval('#debugBack',e=>e.getBoundingClientRect().right>innerWidth-30),'back should be at top right');
@@ -90,15 +89,30 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await open('synth');await child.evaluate(()=>{const el=document.createElement('section');el.id='debug-test-plugin';el.innerHTML='<button id="debug-test-action">TRY</button>';document.querySelector('#stage').appendChild(el);el.querySelector('button').onclick=()=>{window.__debugTestClicked=true};__vwin.register({id:'debug-test-plugin',el,title:'TEST PLUGIN',frac:[.15,.15,.4,.4],minW:300,minH:160});const o=document.createElement('option');o.value=o.textContent='FUTURE EFFECT';document.querySelector('#insertSlots select').appendChild(o)});
     await back();assert(await page.$('#debugOptions [data-effect="FUTURE EFFECT"]'));await open('debug-test-plugin');await mouse(await child.$('#debug-test-action'),child);assert(await child.evaluate(()=>window.__debugTestClicked));
     await child.evaluate(()=>{localStorage.setItem('debug-test-sentinel','changed');saveCurrentPresetAs('test only')});
-    assert.equal(await page.evaluate(()=>localStorage.getItem('debug-test-sentinel')),'main');assert.equal(await page.evaluate(()=>JSON.stringify(projectData())),mainProject);
-    // Reset discards test settings. Back from the picker exits to the original project.
+    assert.equal(await page.evaluate(()=>localStorage.getItem('debug-test-sentinel')),'main');assert.equal(await page.evaluate(()=>localStorage.getItem('vanta-daw-autosave-v1')),'existing project');
+    // Reset discards test settings. Back at the picker cannot reveal the DAW.
     await mouse(await page.$('#debugActions button:nth-child(3)'));
     await page.waitForFunction(()=>document.querySelectorAll('#debugOptions .debugOption').length>=24,{timeout:15000});
     child=page.frames().find(f=>f.url().includes('debug-copy=1'));assert(child);
     assert.equal(await child.evaluate(()=>localStorage.getItem('debug-test-sentinel')),null);assert.equal(await child.evaluate(()=>getCustomPresets().length),0);
     assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),'');
-    await mouse(await page.$('#debugBack'));assert.equal(await page.$('#debugLab'),null);
-    assert.equal(await page.evaluate(()=>JSON.stringify(projectData())),mainProject);
-    assert.deepEqual(errors,[]);console.log('Vanta Debug Fix scroll wheel, isolated interfaces and effects, audio, EQ, back, reset and project isolation: passed');
+    assert.equal(await page.$eval('#debugBack',e=>e.disabled),true);
+    await page.keyboard.press('Escape');assert(await page.$('#debugLab'));
+    assert.equal(await page.$('#toolbar'),null);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('vanta-daw-autosave-v1')),'existing project');
+    // The underlying DAW shell still operates and retains its own existing menu behavior.
+    await page.evaluate(()=>localStorage.removeItem('vanta-daw-autosave-v1'));
+    const studio=await browser.newPage();studio.on('pageerror',e=>errors.push(e.message));
+    await studio.setViewport({width:1366,height:768});
+    await studio.goto(new URL('studio.html',page.url()).href,{waitUntil:'networkidle2'});
+    await studio.waitForFunction(()=>window.__vwinBooted);
+    const project=await studio.evaluate(()=>JSON.stringify(projectData()));
+    await studio.evaluate(()=>__openDebugLab());
+    await studio.waitForFunction(()=>document.querySelectorAll('#debugOptions .debugOption').length>=24,{timeout:15000});
+    assert.equal(await studio.$eval('#debugBack',e=>e.disabled),false);
+    await studio.click('#debugBack');assert.equal(await studio.$('#debugLab'),null);
+    assert.equal(await studio.evaluate(()=>JSON.stringify(projectData())),project);
+    await studio.close();
+    assert.deepEqual(errors,[]);console.log('Standalone debug entry, isolated interfaces and effects, audio, EQ, back, reset and project isolation: passed');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

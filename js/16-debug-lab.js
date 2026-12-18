@@ -139,6 +139,7 @@
     return;
   }
 
+  const standalone = !!window.__debugStandalone;
   let lab = null, frame = null, priorFocus = null, selected = null;
   function addButton(parent, label, action, title) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
@@ -153,8 +154,11 @@
     lab.querySelector('#debugActions').hidden = true;
     lab.querySelector('#debugPicker').hidden = false;
     lab.querySelector('#debugCurrent').textContent = 'CHOOSE AN INTERFACE';
-    lab.querySelector('#debugBack').setAttribute('aria-label', 'Back to the DAW');
+    const back = lab.querySelector('#debugBack');
+    back.disabled = standalone;
+    back.setAttribute('aria-label', standalone ? 'Already at the UI picker' : 'Back to the DAW');
     refreshPicker();
+    if (standalone) lab.querySelector('#debugOptions').focus();
   }
   function openChoice(id, title, effect) {
     if (!frame || !frame.contentWindow.__debugCopy) return;
@@ -163,7 +167,9 @@
     lab.querySelector('#debugFrameHost').hidden = false;
     lab.querySelector('#debugActions').hidden = false;
     lab.querySelector('#debugCurrent').textContent = title;
-    lab.querySelector('#debugBack').setAttribute('aria-label', 'Back to the UI picker');
+    const back = lab.querySelector('#debugBack');
+    back.disabled = false; back.setAttribute('aria-label', 'Back to the UI picker');
+    back.focus();
     requestAnimationFrame(function () {
       if (lab && selected && frame && frame.contentWindow.__debugCopy)
         frame.contentWindow.__debugCopy.show(id, effect);
@@ -176,7 +182,7 @@
     lab.querySelector('#debugStatus').textContent = 'Loading isolated copy…';
     frame = document.createElement('iframe');
     frame.title = 'Isolated Vanta UI test copy';
-    frame.src = './index.html?debug-copy=1'; frame.allow = 'autoplay';
+    frame.src = './studio.html?debug-copy=1'; frame.allow = 'autoplay';
     const instance = frame;
     frame.addEventListener('load', function () {
       if (!lab || frame !== instance) return;
@@ -186,7 +192,7 @@
       }
       function showReady() {
         if (!lab || frame !== instance || !child.__debugCopy) return;
-        lab.querySelector('#debugStatus').textContent = (state.playing ? 'Main transport is also playing. ' : '') + 'Isolated copy · changes are discarded on exit.';
+        lab.querySelector('#debugStatus').textContent = (!standalone && typeof state !== 'undefined' && state.playing ? 'Main transport is also playing. ' : '') + 'Isolated copy · changes are discarded on exit.';
         child.__debugCopy.onEffectChange = function (value) {
           if (lab && selected && selected.effect) lab.querySelector('#debugCurrent').textContent = value;
         };
@@ -196,7 +202,7 @@
       else child.addEventListener('debug-copy-ready', showReady, {once:true});
       setTimeout(function () {
         if (lab && frame === instance && !child.__debugCopy)
-          lab.querySelector('#debugStatus').textContent = 'Test copy did not finish loading. Back out and retry.';
+          lab.querySelector('#debugStatus').textContent = 'Test copy did not finish loading. Reload the page and retry.';
       }, 15000);
     });
     host.appendChild(frame);
@@ -233,17 +239,26 @@
     if (lab) return;
     priorFocus = document.activeElement;
     lab = document.createElement('dialog'); lab.id = 'debugLab';
-    lab.addEventListener('cancel', function (e) { e.preventDefault(); if (selected) showPicker(); else close(); });
+    lab.addEventListener('cancel', function (e) { e.preventDefault(); if (selected) showPicker(); else if (!standalone) close(); });
     lab.setAttribute('aria-label', 'Vanta Debug Fix');
     lab.innerHTML = '<header id="debugHeader"><div><strong>VANTA DEBUG FIX</strong><span id="debugCurrent">CHOOSE AN INTERFACE</span></div><div id="debugActions" hidden></div><button id="debugBack" type="button">← BACK</button></header>' +
-      '<main id="debugPicker"><div class="debugPickerIntro"><span>UI TESTING</span><h2>Pick an interface</h2><p>Scroll to browse. Select a UI to test it in isolation.</p></div><div id="debugOptions" aria-label="Available interfaces"></div><p id="debugStatus" role="status">Loading isolated copy…</p></main><div id="debugFrameHost" hidden></div>';
+      '<main id="debugPicker"><div class="debugPickerIntro"><span>UI TESTING</span><h2>Pick an interface</h2><p>Scroll to browse. Select a UI to test it in isolation.</p></div><div id="debugOptions" tabindex="0" aria-label="Available interfaces"></div><p id="debugStatus" role="status">Loading isolated copy…</p></main><div id="debugFrameHost" hidden></div>';
     document.body.appendChild(lab); lab.showModal();
-    lab.querySelector('#debugBack').addEventListener('click', function () { if (selected) showPicker(); else close(); });
+    lab.querySelector('#debugBack').addEventListener('click', function () { if (selected) showPicker(); else if (!standalone) close(); });
     lab.querySelector('#debugPicker').addEventListener('mouseenter', refreshPicker, {once:true});
     const actions = lab.querySelector('#debugActions');
     addButton(actions, '▶ PLAY LOOP', function () { if (frame && frame.contentWindow.__debugCopy) frame.contentWindow.__debugCopy.play(); }, 'Play the test song through mixer insert 1');
     addButton(actions, '■ STOP', function () { if (frame && frame.contentWindow.__debugCopy) frame.contentWindow.__debugCopy.stop(); });
     addButton(actions, 'RESET COPY', function () { selected = null; showPicker(); loadCopy(); }, 'Discard test changes and start again');
-    lab.querySelector('#debugBack').focus(); loadCopy();
+    if (standalone) {
+      lab.querySelector('#debugBack').disabled = true;
+      lab.querySelector('#debugBack').setAttribute('aria-label', 'Already at the UI picker');
+      lab.querySelector('#debugOptions').focus();
+    } else lab.querySelector('#debugBack').focus();
+    loadCopy();
   };
+  if (standalone) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.__openDebugLab, {once:true});
+    else window.__openDebugLab();
+  }
 })();
