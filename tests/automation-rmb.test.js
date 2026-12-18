@@ -10,7 +10,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if(m.type() === 'error') errors.push(m.text()); });
     await page.setViewport({width:1600,height:1000});
-    await page.goto(process.env.VANTA_URL || 'http://127.0.0.1:8000/', {waitUntil:'networkidle2'});
+    await page.goto(process.env.VANTA_URL || 'http://127.0.0.1:8000/studio.html', {waitUntil:'networkidle2'});
     await page.waitForFunction(() => window.__vwinBooted);
     async function click(sel, button='left') {
       const el=await page.$(sel); assert(el, sel); await el.scrollIntoView(); const r=await el.boundingBox(); assert(r,sel+' hidden');
