@@ -13,6 +13,14 @@ python3 -m http.server 8000
 
 Or use any static server. The app uses strictly relative paths (`./css/...`, `./js/...`) so it works at `/` and under a subpath like `/repo/`.
 
+## UI test lab
+
+Open **DEBUG → Open isolated UI test lab** to interact with a separate copy of the current app, including the synth, sampler, mixer, effect slots and EQ. The copy uses the same current UI and discovers registered windows, so it reflects later redesigns rather than relying on static mockups. The original project is not loaded into the copy or changed by it. Copy-side local/session storage is in memory, and its sample-browser IndexedDB persistence is disabled; closing or resetting the copy discards its changes. Explicit file imports/exports still use the browser's normal file dialogs.
+
+Press **PLAY LOOP** to audition the built-in two-bar test song: it routes layer 1 to mixer **Insert 1**, then through the **master** 7-band EQ. Load effects in Insert 1's slots to hear them; press **STOP** when finished. PLAY LOOP reselects layer 1 and restores its Insert 1 routing, but keeps the copy's effect settings. The master EQ is global, not a separate EQ per insert. Audio-triggered sidechain testing needs a separate routed source; the built-in loop only feeds Insert 1. If the main project was already playing, it continues independently; stop it first to avoid hearing both. Opening another preset or using the sampler can change the test instrument, so reset the copy if it becomes silent.
+
+The app stays dependency-free. With the app served, the optional integration test runs as `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/debug-lab.test.js`.
+
 ## Automation clips
 
 Right-click a supported control to create an automation clip at its current value; right-clicking empty Playlist space does not create one. Supported controls are mixer volume and pan, synth filter cutoff, and the live-automatable Wet/Dry, delay time, predelay and damping controls on supported mixer insert effects. Effect automation is tied to its insert and effect slot, including when that slot is moved. Right-clicking an unsupported plug-in control reports that it cannot be automated yet; it does not create a misleading clip. The automation picker can place copies of clips already created. Existing clips and project files remain supported. The optional browser regression test runs with `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/automation-rmb.test.js` while the app is served.
@@ -31,6 +39,7 @@ The application remains dependency-free. An optional browser test exercises all 
 
 - `index.html` — app shell (toolbar, piano roll, modals). Loads CSS + ordered classic scripts.
 - `css/app.css` — all styles + theme tokens (Vanta, mono, paper, chrome, lime + upgrades).
+- `js/00-debug-isolation.js` — ephemeral browser storage for debug copies only.
 - `js/00-core-engine.js` — utils, state, synth engine, sequencer, presets, MIDI.
 - `js/01-roll-renderer.js` — piano-roll canvas + FL-style notes (`drawNote`).
 - `js/02-interaction.js` — mouse / keyboard editing, drag, marquee, zoom.
@@ -42,6 +51,7 @@ The application remains dependency-free. An optional browser test exercises all 
 - `js/09-fl-features.js` — FL muscle-memory batch: swing, metronome, rack velocity/menu, playlist tools, F8 browser shell (left dock, tabs, search), stamp/snap, arp tools.
 - `js/10-side-browser.js` — left browser engine: folder import, IndexedDB persistence, inline waveform previews, drag-to-pad.
 - `js/11-lag-finder.js` — lag monitor (frame drops, long tasks, event-loop stalls) + the themed bottom-left sticker.
+- `js/16-debug-lab.js` — isolated interactive test copy and mixer audition loop.
 
 Load order matters — scripts share globals. Do not reorder.
 
