@@ -93,7 +93,7 @@
       ["Shortcuts / Help", function () { click("btnHelp"); }]
     ],
     DEBUG: [
-      ["Open isolated UI test lab", function () { if (window.__openDebugLab) window.__openDebugLab(); }]
+      ["Open Vanta Debug Fix", function () { if (window.__openDebugLab) window.__openDebugLab(); }]
     ]
   };
 

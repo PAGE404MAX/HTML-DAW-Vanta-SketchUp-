@@ -9,77 +9,96 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     page.on('pageerror', e=>errors.push(e.message));
     page.on('console', m=>{if(m.type()==='error')errors.push(m.text())});
     page.on('response', r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
-    await page.setViewport({width:1440,height:900});
+    await page.setViewport({width:1366,height:768});
     await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});
     await page.waitForFunction(()=>window.__vwinBooted);
-    async function mouse(el) {
+    async function mouse(el, owner=page) {
       assert(el,'missing element');await el.scrollIntoView();const r=await el.boundingBox();assert(r,'element hidden');
-      await page.mouse.click(r.x+r.width/2,r.y+r.height/2);await wait(90);
+      const x=r.x+r.width/2,y=r.y+r.height/2;
+      let off={x:0,y:0}; if(owner!==page)off=await (await page.$('#debugFrameHost iframe')).boundingBox();
+      const hit=await owner.evaluate((node,pos)=>{const e=document.elementFromPoint(pos.x,pos.y);return node===e||node.contains(e)},el,{x:x-off.x,y:y-off.y});
+      assert(hit,'element is covered or clipped');await page.mouse.click(x,y);await wait(90);
     }
+    async function open(id) {await mouse(await page.$(`#debugOptions [data-debug-id="${id}"]:not([data-effect])`));await wait(140)}
+    async function back() {await mouse(await page.$('#debugBack'));assert(await page.$eval('#debugPicker',e=>!e.hidden))}
     const mainProject=await page.evaluate(()=>{localStorage.setItem('debug-test-sentinel','main');return JSON.stringify(projectData())});
     const menu=await page.evaluateHandle(()=>Array.from(document.querySelectorAll('#menuBar button')).find(b=>b.textContent==='DEBUG'));
     await mouse(menu);await mouse(await page.$('#menuPanel .mi'));
-    await page.waitForFunction(()=>document.querySelector('#debugStatus')?.textContent.startsWith('ISOLATED'),{timeout:15000});
+    await page.waitForFunction(()=>document.querySelectorAll('#debugOptions .debugOption').length>=24,{timeout:15000});
     let child=page.frames().find(f=>f.url().includes('debug-copy=1'));assert(child);
-    assert.equal(await child.evaluate(()=>__isDebugCopy),true);
+    assert.equal(await page.$eval('#debugHeader strong',e=>e.textContent),'VANTA DEBUG FIX');
+    assert(await page.$eval('#debugBack',e=>e.getBoundingClientRect().right>innerWidth-30),'back should be at top right');
     assert.equal(await child.evaluate(()=>localStorage.getItem('debug-test-sentinel')),null);
     assert.equal(await child.evaluate(()=>typeof indexedDB),'undefined');
-    assert.deepEqual(await page.$$eval('#debugWindows button',bs=>bs.map(b=>b.textContent)),await child.evaluate(()=>__vwin.ids().map(id=>__vwin.def(id).title)));
-    assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),'');
-    assert.equal(await child.evaluate(()=>document.querySelector('#insertTitle').textContent),'INSERT 1 · INSERT RACK');
-    assert.equal(await child.$eval('#ambientPanel',e=>getComputedStyle(e).display),'none');
-    await mouse(await child.$('#openAmbient'));assert.notEqual(await child.$eval('#ambientPanel',e=>getComputedStyle(e).display),'none');
-    await mouse(await child.$('#openAmbient'));assert.equal(await child.$eval('#ambientPanel',e=>getComputedStyle(e).display),'none');
-    // User gesture starts a real Web Audio melody on insert 1; it remains looping.
+    const expected=await child.evaluate(()=>__debugCopy.effects().flatMap(g=>g.effects));
+    assert.deepEqual(await page.$$eval('#debugOptions [data-effect]',es=>es.map(e=>e.dataset.effect)),expected);
+    const list=await page.$('#debugOptions'), listRect=await list.boundingBox();
+    assert(await page.$eval('#debugOptions',e=>e.scrollHeight>e.clientHeight));
+    await page.mouse.move(listRect.x+listRect.width/2,listRect.y+listRect.height/2);
+    await page.mouse.wheel({deltaY:700});await wait(200);
+    assert(await page.$eval('#debugOptions',e=>e.scrollTop)>0,'mouse wheel must scroll choices');
+    const pos=await page.$eval('#debugOptions',e=>e.scrollTop);
+    await mouse(await page.$('#debugOptions [data-effect="VANTA REVERB 2"]'));await wait(180);
+    assert(await page.$eval('#debugPicker',e=>e.hidden));
+    assert.equal(await child.$eval('#toolbar',e=>getComputedStyle(e).display),'none');
+    assert.deepEqual(await child.evaluate(()=>__vwin.ids().filter(id=>__vwin.isOpen(id))),['trackeq']);
+    assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),'VANTA REVERB 2');
+    const wet=await child.$('#insertSlots .advFxPanel input[data-effect-param="mix"]');
+    const wr=await wet.boundingBox();await page.mouse.click(wr.x+wr.width*.72,wr.y+wr.height/2);await wait(100);
+    assert((await child.evaluate(()=>__mixTracks[1].slots[0].params.mix))>.5);
+    await mouse(await child.$('#insertSlots .insertSlot:first-child button:first-of-type'),child);
+    assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].on),false);
+    await mouse(await child.$('#insertSlots .insertSlot:first-child button:first-of-type'),child);
+    await child.select('#insertSlots .insertSlot:first-child select','CHORUS');
+    assert.equal(await page.$eval('#debugCurrent',e=>e.textContent),'CHORUS');
+    assert((await child.$eval('.advFxPanel',e=>e.textContent)).includes('No additional controls'));
+    await child.select('#insertSlots .insertSlot:first-child select','VANTA REVERB 2');
     await mouse(await page.$('#debugActions button:first-child'));await wait(850);
     const audio=await child.evaluate(()=>{const data=new Float32Array(masterAnalyser.fftSize);masterAnalyser.getFloatTimeDomainData(data);return {rms:Math.sqrt(data.reduce((s,x)=>s+x*x,0)/data.length),ctx:actx.state,playing:state.playing,buses:__mixerBusList.map(b=>b.insert),insert:state.layers[0].patch.mixerInsert,eq:__masterEQ.nodes.get(actx).length}});
     assert.equal(audio.ctx,'running');assert(audio.playing);assert(audio.rms>0.001);assert(audio.buses.includes(1));assert.equal(audio.insert,1);assert.equal(audio.eq,7);
-    // Open the actual select with CDP mouse, use native keyboard navigation.
-    const sel='#insertSlots .insertSlot:first-child select';await mouse(await child.$(sel));
-    await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await wait(100);
-    assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),'DISTORTION');
-    assert(await child.$('#insertSlots .advFxPanel input[data-effect-param="amount"]'));
-    // Compare real effect processing with the same deterministic source through insert 1.
-    async function offline() {return child.evaluate(async()=>{
-      const ctx=new OfflineAudioContext(1,12000,48000),osc=ctx.createOscillator(),g=ctx.createGain();
-      osc.type='sawtooth';osc.frequency.value=440;g.gain.value=.3;osc.connect(g);g.connect(__mixerOutput(ctx,1,ctx.destination));osc.start();osc.stop(.22);
-      const data=(await ctx.startRendering()).getChannelData(0);const rms=Math.sqrt(data.reduce((s,x)=>s+x*x,0)/data.length);__disposeOfflineMixer(ctx);return rms;
-    })}
-    const distorted=await offline();
-    await child.select(sel,'');const dry=await offline();assert(Math.abs(distorted-dry)>.002,`effect has no audible output difference: ${distorted} / ${dry}`);
-    // All current effect choices are available in the copy, not static stand-ins.
-    const effects=await child.$$eval(sel+' optgroup option',a=>a.map(x=>x.value));assert(effects.length>=14);
-    for(const fx of effects){await child.select(sel,fx);assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),fx)}
-    await child.select(sel,'');
-    // Drag the real EQ graph with a CDP mouse and check the live filter node.
+    await back();assert.equal(await child.evaluate(()=>state.playing),false);assert(Math.abs((await page.$eval('#debugOptions',e=>e.scrollTop))-pos)<5,'back keeps picker position');
+    // Every mixer effect is directly selectable from the wheel picker.
+    for (const fx of expected) {
+      const handle=await page.evaluateHandle(name=>Array.from(document.querySelectorAll('#debugOptions [data-effect]')).find(e=>e.dataset.effect===name),fx);
+      await mouse(handle);await wait(80);assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),fx);
+      assert.equal(await page.$eval('#debugCurrent',e=>e.textContent),fx);
+      if (fx==='CHORUS') assert((await child.$eval('.advFxPanel',e=>e.textContent)).includes('No additional controls'));
+      await back();
+    }
+    // Effect processing remains real, not a visual mock-up.
+    await mouse(await page.$('#debugOptions [data-effect="DISTORTION"]'));await wait(100);
+    async function offline(){return child.evaluate(async()=>{const c=new OfflineAudioContext(1,12000,48000),o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=440;g.gain.value=.3;o.connect(g);g.connect(__mixerOutput(c,1,c.destination));o.start();o.stop(.22);const a=(await c.startRendering()).getChannelData(0),r=Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);__disposeOfflineMixer(c);return r})}
+    const distorted=await offline();await child.select('#insertSlots .insertSlot:first-child select','');const dry=await offline();
+    assert(Math.abs(distorted-dry)>.002);assert.equal(await page.$eval('#debugCurrent',e=>e.textContent),'EMPTY');await back();
+    await open('mixer');await mouse(await page.$('#debugActions button:first-child'));await wait(400);
     const cv=await child.$('#eqCanvas');await cv.scrollIntoView();const r=await cv.boundingBox();
     const x=r.x+r.width*Math.log(900/20)/Math.log(1000),y=r.y+r.height*.5;
-    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-45,{steps:6});await page.mouse.up();await wait(150);
-    const eq=await child.evaluate(()=>({gain:__masterEQ.bands[3].g,live:__masterEQ.nodes.get(actx)[3].gain.value}));
-    assert(eq.gain>5 && Math.abs(eq.gain-eq.live)<.05);
-    await wait(4100);assert(await child.evaluate(()=>state.playing),'melody stopped instead of looping');
-    // A shortcut opens the actual copy of the synth and its controls work.
-    const synth=await page.evaluateHandle(()=>Array.from(document.querySelectorAll('#debugWindows button')).find(b=>b.textContent==='VANTA SYNTH'));
-    await mouse(synth);assert(await child.evaluate(()=>__vwin.isOpen('synth')));
-    await mouse(await child.$('#synthAdvanced'));assert(await child.$eval('#synthAdvanced',e=>e.getAttribute('aria-pressed')==='true'));
-    // A newly registered UI is discovered without hard-coding its name.
-    await child.evaluate(()=>{const el=document.createElement('section');el.id='debug-test-plugin';el.innerHTML='<button id="debug-test-action">TRY</button>';document.querySelector('#stage').appendChild(el);el.querySelector('button').onclick=()=>{window.__debugTestClicked=true};__vwin.register({id:'debug-test-plugin',el,title:'TEST PLUGIN',frac:[.15,.15,.4,.4],minW:300,minH:160})});
-    await page.hover('#debugNav');
-    const plugin=await page.evaluateHandle(()=>Array.from(document.querySelectorAll('#debugWindows button')).find(b=>b.textContent==='TEST PLUGIN'));
-    await mouse(plugin);assert(await child.evaluate(()=>__vwin.isOpen('debug-test-plugin')));
-    await mouse(await child.$('#debug-test-action'));assert(await child.evaluate(()=>window.__debugTestClicked));
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-40,{steps:6});await page.mouse.up();await wait(120);
+    const eq=await child.evaluate(()=>({gain:__masterEQ.bands[3].g,live:__masterEQ.nodes.get(actx)[3].gain.value}));assert(eq.gain>5&&Math.abs(eq.gain-eq.live)<.05);
+    await back();
+    // Each registered interface appears on its own; mixer is paired with its rack.
+    for (const id of ['playlist','channel','trackeq','piano','synth','drum','fx']) {
+      await open(id);const opened=await child.evaluate(()=>__vwin.ids().filter(i=>__vwin.isOpen(i)));
+      assert.deepEqual(opened,id==='trackeq'?['mixer','trackeq']:[id]);
+      if(id==='synth'){await mouse(await child.$('#synthAdvanced'),child);assert(await child.$eval('#synthAdvanced',e=>e.getAttribute('aria-pressed')==='true'))}
+      if(id==='drum'){await mouse(await child.$('#padGrid .pad[data-pad="1"]'),child);assert(!(await child.$eval('#inspMeta',e=>e.textContent)).includes('[OBJECT OBJECT]'))}
+      await back();
+    }
+    await open('sampler-instrument');assert(await child.$eval('#samplerPanel',e=>getComputedStyle(e).display!=='none'));await back();
+    await open('ambient');assert(await child.$eval('#ambientPanel',e=>getComputedStyle(e).display!=='none'));await back();
+    // Future registered windows are discovered on returning to the picker.
+    await open('synth');await child.evaluate(()=>{const el=document.createElement('section');el.id='debug-test-plugin';el.innerHTML='<button id="debug-test-action">TRY</button>';document.querySelector('#stage').appendChild(el);el.querySelector('button').onclick=()=>{window.__debugTestClicked=true};__vwin.register({id:'debug-test-plugin',el,title:'TEST PLUGIN',frac:[.15,.15,.4,.4],minW:300,minH:160});const o=document.createElement('option');o.value=o.textContent='FUTURE EFFECT';document.querySelector('#insertSlots select').appendChild(o)});
+    await back();assert(await page.$('#debugOptions [data-effect="FUTURE EFFECT"]'));await open('debug-test-plugin');await mouse(await child.$('#debug-test-action'),child);assert(await child.evaluate(()=>window.__debugTestClicked));
     await child.evaluate(()=>{localStorage.setItem('debug-test-sentinel','changed');saveCurrentPresetAs('test only')});
-    assert.equal(await page.evaluate(()=>localStorage.getItem('debug-test-sentinel')),'main');
-    assert.equal(await page.evaluate(()=>JSON.stringify(projectData())),mainProject);
-    // Reset discards UI/audio changes and storage; closing removes the copy.
+    assert.equal(await page.evaluate(()=>localStorage.getItem('debug-test-sentinel')),'main');assert.equal(await page.evaluate(()=>JSON.stringify(projectData())),mainProject);
+    // Reset discards test settings. Back from the picker exits to the original project.
     await mouse(await page.$('#debugActions button:nth-child(3)'));
-    await page.waitForFunction(()=>document.querySelector('#debugStatus')?.textContent.startsWith('ISOLATED'),{timeout:15000});
+    await page.waitForFunction(()=>document.querySelectorAll('#debugOptions .debugOption').length>=24,{timeout:15000});
     child=page.frames().find(f=>f.url().includes('debug-copy=1'));assert(child);
-    assert.equal(await child.evaluate(()=>localStorage.getItem('debug-test-sentinel')),null);
-    assert.equal(await child.evaluate(()=>getCustomPresets().length),0);
+    assert.equal(await child.evaluate(()=>localStorage.getItem('debug-test-sentinel')),null);assert.equal(await child.evaluate(()=>getCustomPresets().length),0);
     assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),'');
-    await mouse(await page.$('#debugActions button:last-child'));assert.equal(await page.$('#debugLab'),null);
+    await mouse(await page.$('#debugBack'));assert.equal(await page.$('#debugLab'),null);
     assert.equal(await page.evaluate(()=>JSON.stringify(projectData())),mainProject);
-    assert.deepEqual(errors,[]);console.log('Debug menu, isolated copies, looping audio, effects, EQ, synth, reset and project/storage isolation: passed');
+    assert.deepEqual(errors,[]);console.log('Vanta Debug Fix scroll wheel, isolated interfaces and effects, audio, EQ, back, reset and project isolation: passed');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
