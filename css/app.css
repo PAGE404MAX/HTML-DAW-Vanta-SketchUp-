@@ -1733,3 +1733,17 @@ body #vantaOverflowPanel button:focus-visible,body #vantaOverflowPanel select:fo
 #stage .vwin.vmaximized>.vwin-bar{cursor:default}
 /* Leave the top-right corner free for its resize handle, not over Close. */
 #stage .vwin-bar{padding-right:14px}
+
+/* Add instruments without horizontally scrolling the Channel Rack grid. */
+#channelRackView #channelRows{flex:1 1 auto;min-height:0}
+#rackAddBar{flex:0 0 26px;display:flex;align-items:center;gap:7px;padding:2px 0;color:var(--dim);font:700 8px/1 ui-monospace,monospace;letter-spacing:.1em}
+#rackAddBar #rackAdd{width:24px;height:21px;padding:0;font:700 15px/1 ui-monospace,monospace;color:var(--hi);border:1px solid var(--line3);background:var(--field)}
+#rackAddBar #rackAdd:hover{background:var(--sel);color:var(--btnHoverTxt)}
+#rackAddMenu[hidden]{display:none!important}
+#rackAddMenu{position:fixed;z-index:1700;min-width:190px;padding:5px;background:var(--panel);border:1px solid var(--line3);box-shadow:0 10px 25px var(--shadow);color:var(--hi)}
+#rackAddMenu .rackAddTitle{padding:5px 6px;color:var(--dim);font:700 8px/1 ui-monospace,monospace;letter-spacing:.12em}
+#rackAddMenu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:auto;min-height:37px;padding:6px;text-align:left;border:1px solid transparent;background:transparent;color:var(--hi);font:inherit;cursor:pointer}
+#rackAddMenu button b{font-size:9px;letter-spacing:.08em}
+#rackAddMenu button span{margin-top:3px;color:var(--dim);font-size:8px}
+#rackAddMenu button:hover,#rackAddMenu button:focus-visible{background:var(--sel);border-color:var(--line3);color:var(--btnHoverTxt)}
+#rackAdd:focus-visible,#rackAddMenu button:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}

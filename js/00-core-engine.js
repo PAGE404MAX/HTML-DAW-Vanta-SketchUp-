@@ -2868,6 +2868,7 @@ function restore(s) {
   $("#bars").value = String(state.bars);
   syncDrumModeButton();
   syncLayerUI(); syncPatchUI(); updateTransportUI(); requestDraw(); requestLaneDraw();
+  if (window.__renderChannelRack) window.__renderChannelRack();
   if (state.playing) { const at = currentPlayhead(); stopPlay(); startPlay(at); }
 }
 function undo() {
