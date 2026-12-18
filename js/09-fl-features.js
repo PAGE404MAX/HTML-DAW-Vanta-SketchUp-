@@ -1179,7 +1179,8 @@ flWhen("#coreBar", function(bar) {
   }
   var u = mk("btnUndo", "UNDO", "Undo (Ctrl+Z)", function() { undo(); });
   var r = mk("btnRedo", "REDO", "Redo (Ctrl+Y)", function() { redo(); });
-  if (vt) {
+  // The menu-bar upgrade may already have moved the view toggles elsewhere.
+  if (vt && vt.parentNode === bar) {
     bar.insertBefore(u, vt);
     bar.insertBefore(r, vt);
   } else {
@@ -1605,10 +1606,11 @@ function flPaintInsp() {
   if (!d) return;
   var meta = document.getElementById("inspMeta");
   if (meta) {
-    var ms = Math.round((d.duration || 0) * 1000);
+    var duration = d.buffer && d.buffer.duration || (!d.fileName && d.synth && d.synth.data && d.synth.sr ? d.synth.data.length / d.synth.sr : 0);
+    var ms = Math.round(duration * 1000);
     meta.textContent = d.fileName
       ? d.fileName + " · " + ms + " MS"
-      : "SYNTH " + String(d.synth || "kick").toUpperCase() + " · " + ms + " MS";
+      : "SYNTH " + String(d.name || "PAD").toUpperCase() + " · " + ms + " MS";
   }
   var grp = document.getElementById("inspGroup");
   if (grp) grp.textContent = d.group || "—";
