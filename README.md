@@ -13,6 +13,10 @@ python3 -m http.server 8000
 
 Or use any static server. The app uses strictly relative paths (`./css/...`, `./js/...`) so it works at `/` and under a subpath like `/repo/`.
 
+## Toolbar
+
+The FL-inspired toolbar groups menus and hints at the left, transport and time above pattern and window shortcuts, and Vanta's layer, synth, drum, keyboard and FX controls in a compact secondary row. Existing actions and keyboard shortcuts are unchanged; smaller desktop widths can scroll the racks horizontally. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/toolbar-layout.test.js`.
+
 ## UI test lab
 
 In the DAW, choose **Options → Open Vanta Debug Fix**. Scroll the picker with the mouse wheel and select an interface or a mixer effect; its interactive copy opens without the surrounding DAW. **BACK** returns to the picker, then to the DAW. The picker discovers registered windows and current mixer effect choices, so it reflects later redesigns rather than relying on static mockups. The original project is not loaded into the copy or changed by it. Copy-side local/session storage is in memory, and its sample-browser IndexedDB persistence is disabled; closing or resetting the copy discards its changes. Explicit file imports/exports still use the browser's normal file dialogs.

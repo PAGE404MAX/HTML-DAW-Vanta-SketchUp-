@@ -1591,3 +1591,88 @@ body.debug-ambient #mixerView>.viewHead,body.debug-ambient #mixerView>.mixLayout
 .debugFxEmpty{font-size:10px;color:var(--dim);padding:7px}
 /* Ambient panel starts closed; its toggle uses the existing hidden class. */
 #ambientPanel.hidden{display:none}
+
+/* Modern FL-inspired toolbar layout. Existing controls stay live; only their
+   arrangement changes. Theme tokens and compact 1px borders remain Vanta's. */
+body #toolbar #flToolbarDeck{
+  display:grid;grid-template-columns:310px minmax(0,1fr);min-height:72px;
+  background:var(--tbTop);border-bottom:1px solid var(--line2);
+}
+body #toolbar #tbMenus{
+  height:auto;min-width:0;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:stretch;gap:0;padding:0;border:0;border-right:1px solid var(--line2);
+  background:var(--panel2);overflow:hidden;
+}
+body #toolbar #menuBar{display:flex;gap:0;align-items:center;min-height:34px;padding:2px 4px;border-bottom:1px solid var(--line2)}
+body #toolbar #menuBar>button{
+  min-width:0;height:25px;padding:0 4px;border:1px solid transparent;border-radius:0;
+  font-size:8px;letter-spacing:.02em;color:var(--hi);background:transparent;box-shadow:none;transform:none;
+}
+body #toolbar #menuBar>button:hover,body #toolbar #menuBar>button.on{
+  color:var(--accentTxt2);background:var(--accentSoft);border-color:var(--line2);box-shadow:none;
+}
+#flHintRow{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:17px 15px;align-items:center;min-width:0;padding:1px 6px;gap:0 8px}
+body #toolbar #brandTitle{height:auto;grid-column:1;grid-row:1/3;padding:0 8px 0 0;border:0;border-right:1px solid var(--line2);border-radius:0;background:none;color:var(--accentTxt2);font-size:8px;letter-spacing:.10em}
+body #toolbar #trModeStat,body #toolbar #hintBar{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;
+  font-size:8px;letter-spacing:.04em;color:var(--dim);line-height:1.2;
+}
+body #toolbar #trModeStat b{color:var(--hi)}
+#flToolbarRacks{min-width:0;display:grid;grid-template-rows:36px 35px}
+#flTransportRow,#flShortcutRow{display:flex;align-items:center;gap:5px;min-width:0;padding:3px 7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#flTransportRow{border-bottom:1px solid var(--line2)}
+#flTransportRow::-webkit-scrollbar,#flShortcutRow::-webkit-scrollbar,body #toolbar #coreBar::-webkit-scrollbar{height:4px}
+#flTransport,#flTempo,#flTime,#flOutput,#flBars{display:flex;align-items:center;flex:0 0 auto;gap:4px}
+#flTransport{gap:2px;padding-right:5px;border-right:1px solid var(--line2)}
+body #toolbar #trModeSeg{display:flex;flex-direction:column;gap:0;height:30px;padding:0;border:1px solid var(--line2);border-radius:2px;background:var(--field)}
+body #toolbar #trModeSeg button{height:14px;min-height:14px;padding:0 5px;border:0;border-radius:0;box-shadow:none;font-size:7px;letter-spacing:.04em}
+body #toolbar #flTransport button:not(#trModeSeg button){height:30px;min-width:28px;padding:0 7px}
+body #toolbar #btnPlay{min-width:54px}
+body #toolbar #btnRec{min-width:27px;width:27px;color:var(--red);font-size:12px}
+.flRackLabel{font:700 8px/1 ui-monospace,monospace;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+body #toolbar #flTempo{padding:0 5px;border-right:1px solid var(--line2)}
+body #toolbar #bpm{width:59px;height:28px;font-size:12px}
+body #toolbar #timePanel{display:flex;align-items:center;gap:5px}
+body #toolbar #timeReadout{font-size:17px;letter-spacing:.04em;min-width:111px;line-height:23px;padding:2px 6px;color:var(--hi)}
+body #toolbar #scrubBar{width:clamp(60px,8vw,120px);height:14px}
+body #toolbar #flOutput{min-width:45px;flex:1 1 100px;justify-content:flex-end;overflow:hidden}
+body #toolbar #miniVis{width:min(100%,118px);height:25px;min-width:40px}
+body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{height:25px;padding:0 7px;font-size:8px;letter-spacing:.04em}
+body #toolbar #viewToggles{display:flex;gap:2px;height:auto;padding:0;border:0;border-radius:0;background:none}
+body #toolbar #viewToggles button.active{border-color:var(--red);color:var(--accentTxt2);background-color:var(--accentSoft)}
+body #toolbar #patternPanel{height:25px;padding:0 6px;gap:5px;border-radius:2px}
+body #toolbar #patternPanel .parrow{font-size:10px;min-width:10px;text-align:center}
+body #toolbar #coreBar{
+  min-height:29px;height:29px;display:flex;align-items:center;gap:5px;padding:2px 7px;
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;background:var(--tbBot);
+}
+body #toolbar #coreBar>button{height:22px;font-size:8px;padding:0 7px}
+body #toolbar #coreBar #layerBox{height:22px;flex:0 0 auto}
+body #toolbar #coreBar #layerBox button{height:20px}
+body #toolbar #coreBar #bars{height:22px;width:45px}
+body #toolbar #coreBar #toolsDock{display:none}
+body #toolbar button:focus-visible,body #toolbar input:focus-visible,body #toolbar select:focus-visible{
+  outline:2px solid var(--accentTxt2);outline-offset:1px;
+}
+@media(max-width:1100px){
+  body #toolbar #flToolbarDeck{grid-template-columns:300px minmax(0,1fr)}
+  body #toolbar #flTransportRow,body #toolbar #flShortcutRow{gap:3px;padding-left:4px;padding-right:4px}
+  body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{padding:0 4px;font-size:7.5px}
+  body #toolbar #scrubBar{width:60px}
+}
+/* Keep the dock legible while leaving genuine free space for the workspace. */
+body #toolbar #menuBar>button{font-size:9px}
+body #toolbar #trModeStat,body #toolbar #hintBar{font-size:8.5px}
+body #toolbar #trModeSeg button{font-size:8px}
+body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{font-size:9px}
+body #toolbar #flOutput{flex:0 0 auto;justify-content:flex-start}
+@media(max-width:1100px){body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{font-size:8.5px}}
+/* Give the two stacked mode buttons a little more room without losing the
+   compact two-rack arrangement. */
+body #toolbar #flToolbarDeck{min-height:78px}
+body #toolbar #menuBar{min-height:40px}
+#flToolbarRacks{grid-template-rows:42px 35px}
+body #toolbar #trModeSeg{height:36px}
+body #toolbar #trModeSeg button{height:17px;min-height:17px}
+body #toolbar #flTransport button:not(#trModeSeg button){height:34px}
+@media(max-width:1100px){body #toolbar #flToolbarDeck{grid-template-columns:310px minmax(0,1fr)}}

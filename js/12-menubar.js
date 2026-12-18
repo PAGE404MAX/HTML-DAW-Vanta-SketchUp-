@@ -450,49 +450,68 @@
     setInterval(updatePatternPanel, 600);
   }
 
-  /* ---------------- FL toolbar modules (rounded boxes) ----------------- */
-  function wrapRange(fromEl, toEl, cls) {
-    if (!fromEl || !toEl) return null;
-    var parent = fromEl.parentNode;
-    if (!parent || parent !== toEl.parentNode) return null;
-    var m = document.createElement("div");
-    m.className = "tbMod " + (cls || "");
-    parent.insertBefore(m, fromEl);
-    var el = fromEl, stop = toEl.nextSibling;
-    while (el && el !== stop) {
-      var next = el.nextSibling;
-      m.appendChild(el);
-      el = next;
-    }
-    return m;
-  }
+  /* ---------------- FL-inspired toolbar racks ----------------------------
+     Move the existing controls rather than cloning them: their handlers,
+     keyboard shortcuts, state and menus remain the original DAW controls. */
+  var toolbarLayoutTries = 0;
   function buildToolbarModules() {
     var core = document.getElementById("coreBar");
-    if (!core || core.dataset.mods) return;
-    core.dataset.mods = "1";
-    /* FL right-hand cluster: view toggles + BROWSER live beside the hint bar */
     var tbm = document.getElementById("tbMenus");
-    var vt = document.getElementById("viewToggles");
-    if (vt && tbm && vt.parentNode !== tbm) tbm.appendChild(vt);
-    var bb = document.getElementById("btnBrowser");
-    if (bb && tbm && bb.parentNode !== tbm) tbm.appendChild(bb);
     var g = function (id) { return document.getElementById(id); };
-    /* main row */
-    wrapRange(g("brandTitle"), g("brandTitle"), "brand");
-    wrapRange(g("trModeSeg"), g("btnMetro"), "transport");
-    var bpm = g("bpm");
-    if (bpm) wrapRange(bpm.previousElementSibling || bpm, g("bars"), "tempo");
-    var tp = g("timePanel");
-    if (tp) wrapRange(tp, g("patternPanel") || tp, "time");
-    if (g("layerBox") && g("btnNew")) wrapRange(g("layerBox"), g("btnNew"), "channels");
-    if (g("miniVis") && g("visMode")) wrapRange(g("miniVis"), g("visMode"), "vis");
-    /* second row: edit / file / theme / tools */
-    if (g("btnCopy") && g("btnPaste")) wrapRange(g("btnCopy"), g("btnPaste"), "edit");
-    if (g("btnSave") && g("btnSongData")) wrapRange(g("btnSave"), g("btnSongData"), "file");
-    if (g("themeDd") && g("btnHelp")) wrapRange(g("themeDd"), g("btnHelp"), "theme");
-    if (g("btnKeys") && g("btnFx")) wrapRange(g("btnKeys"), g("btnFx"), "tools2");
-    /* stray separators between modules just add noise */
-    document.querySelectorAll("#toolbar .tb-row > .sep").forEach(function (s) { s.remove(); });
+    if (!core || !tbm || core.dataset.mods) return;
+    // 09 creates these asynchronously; wait until they can all be placed once.
+    if ((!g("btnUndo") || !g("btnRedo") || !g("btnBrowser")) && ++toolbarLayoutTries < 100) {
+      setTimeout(buildToolbarModules, 30); return;
+    }
+    core.dataset.mods = "1";
+    var toolbar = g("toolbar");
+    function box(id, label) {
+      var el = document.createElement("div"); el.id = id;
+      if (label) el.setAttribute("aria-label", label);
+      return el;
+    }
+    function move(id, parent) { var el = g(id); if (el) parent.appendChild(el); return el; }
+    function caption(text) { var el = document.createElement("span"); el.className = "flRackLabel"; el.textContent = text; return el; }
+
+    var deck = box("flToolbarDeck", "Main toolbar");
+    toolbar.insertBefore(deck, core);
+    deck.appendChild(tbm);
+    var info = box("flHintRow", "Project and control hints");
+    move("brandTitle", info); move("trModeStat", info); move("hintBar", info);
+    tbm.appendChild(info);
+    var racks = box("flToolbarRacks", "Transport and shortcuts");
+    deck.appendChild(racks);
+    var top = box("flTransportRow", "Transport");
+    var bottom = box("flShortcutRow", "Pattern and window shortcuts");
+    racks.appendChild(top); racks.appendChild(bottom);
+    var transport = box("flTransport", "Playback controls");
+    move("trModeSeg", transport); move("btnPlay", transport); move("btnStop", transport); move("btnRec", transport);
+    top.appendChild(transport);
+    var tempo = box("flTempo", "Tempo"); tempo.appendChild(caption("BPM")); move("bpm", tempo); top.appendChild(tempo);
+    var time = box("flTime", "Song position"); move("timePanel", time); top.appendChild(time);
+    var output = box("flOutput", "Output visualizer"); move("miniVis", output); top.appendChild(output);
+    move("btnMetro", bottom); move("patternPanel", bottom);
+    move("btnBrowser", bottom);
+    var views = move("viewToggles", bottom);
+    if (views) ["playlist", "channel", "piano", "mixer"].forEach(function (id) {
+      var button = views.querySelector('[data-view="' + id + '"]');
+      if (button) views.appendChild(button);
+    });
+    move("btnUndo", bottom); move("btnRedo", bottom);
+
+    // A slim secondary rack keeps Vanta controls discoverable without crowding
+    // the transport. These are the same live elements used before the remake.
+    var secondary = document.createDocumentFragment();
+    move("layerBox", secondary); move("btnSynth", secondary); move("btnDrum", secondary);
+    move("btnKeys", secondary); move("btnFx", secondary); move("btnNew", secondary);
+    var bars = box("flBars", "Working pattern length"); bars.appendChild(caption("BARS")); move("bars", bars); secondary.appendChild(bars);
+    move("visMode", secondary); move("toolsDock", secondary);
+    // Remove only the orphaned layout labels/separators; leave any future
+    // controls added by extensions in place instead of deleting them.
+    Array.from(core.children).forEach(function (el) {
+      if (el.classList.contains("sep") || el.classList.contains("lbl")) el.remove();
+    });
+    core.insertBefore(caption("VANTA"), core.firstChild); core.appendChild(secondary);
   }
 
   function buildCoreParts() {
