@@ -182,7 +182,7 @@
     lab.querySelector('#debugStatus').textContent = 'Loading isolated copy…';
     frame = document.createElement('iframe');
     frame.title = 'Isolated Vanta UI test copy';
-    frame.src = './studio.html?debug-copy=1'; frame.allow = 'autoplay';
+    frame.src = './index.html?debug-copy=1'; frame.allow = 'autoplay';
     const instance = frame;
     frame.addEventListener('load', function () {
       if (!lab || frame !== instance) return;

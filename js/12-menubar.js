@@ -91,15 +91,16 @@
     TOOLS: "__MAIN__",  /* opens the existing #mainMenu (LEVEL / LAYER, piano tools, themes…) */
     HELP: [
       ["Shortcuts / Help", function () { click("btnHelp"); }]
-    ],
-    DEBUG: [
-      ["Open Vanta Debug Fix", function () { if (window.__openDebugLab) window.__openDebugLab(); }]
     ]
   };
 
   /* Options = the 10 Vanta themes with their 1–0 keycaps + quick toggles */
   MENUS.OPTIONS = (function () {
     var items = [];
+    if (!window.__isDebugCopy) {
+      items.push(["Open Vanta Debug Fix", function () { if (window.__openDebugLab) window.__openDebugLab(); }]);
+      items.push(["-"]);
+    }
     if (typeof THEMES !== "undefined" && Array.isArray(THEMES)) {
       THEMES.forEach(function (t, i) {
         items.push([t.name + "  [" + (i === 9 ? 0 : i + 1) + "]", function () {
@@ -195,7 +196,6 @@
     }
 
     Object.keys(MENUS).forEach(function (name) {
-      if (name === "DEBUG" && window.__isDebugCopy) return;
       var b = document.createElement("button");
       b.textContent = name;
       b.title = name + " menu";
