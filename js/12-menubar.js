@@ -91,6 +91,9 @@
     TOOLS: "__MAIN__",  /* opens the existing #mainMenu (LEVEL / LAYER, piano tools, themes…) */
     HELP: [
       ["Shortcuts / Help", function () { click("btnHelp"); }]
+    ],
+    DEBUG: [
+      ["Open isolated UI test lab", function () { if (window.__openDebugLab) window.__openDebugLab(); }]
     ]
   };
 
@@ -192,6 +195,7 @@
     }
 
     Object.keys(MENUS).forEach(function (name) {
+      if (name === "DEBUG" && window.__isDebugCopy) return;
       var b = document.createElement("button");
       b.textContent = name;
       b.title = name + " menu";
