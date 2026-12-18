@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const puppeteer = require('puppeteer-core');
-const url = process.env.VANTA_URL || 'http://127.0.0.1:8000/studio.html';
+const url = process.env.VANTA_URL || 'http://127.0.0.1:8000/';
 const chrome = process.env.CHROME_PATH;
 if (!chrome) throw Error('Set CHROME_PATH to a Chromium executable');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
