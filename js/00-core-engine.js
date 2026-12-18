@@ -168,7 +168,14 @@ function yToPitch(y) {
   return PITCH_MAX - Math.floor((y - PR.gutterTop + state.scrollY) / PR.rowH);
 }
 function numRows() { return PITCH_MAX - PITCH_MIN + 1; }
-function totalBeats() { return state.bars * state.beatsPerBar; }
+function totalBeats() {
+  const base = state.bars * state.beatsPerBar;
+  const S = state.drumSong;
+  // In SONG mode without Playlist clips, the drum arrangement is part of the
+  // project timeline even when it extends beyond the working-pattern length.
+  return state.transportMode === "song" && S && S.mode === "song" && drumLayer()
+    ? Math.max(base, drumSongBeats()) : base;
+}
 
 function snapVal(v) {
   if (!state.snap) return v;
@@ -1094,10 +1101,9 @@ function ensureDrumLayer(withPattern) {
     state.drums = [];
     for (let i = 0; i < DRUM_NAMES.length; i++) state.drums.push(makeDrum(i));
     synthFallbackDrums();
-    if (withPattern !== false) {
-      if (!state.drumSong.patterns.length) initDrumPatterns();
-    }
   }
+  // The channel rack may already have created the kit without a pattern bank.
+  if (withPattern !== false && !state.drumSong.patterns.length) initDrumPatterns();
   return L;
 }
 
@@ -1211,15 +1217,25 @@ function writeSongToLayer() {
 
 function rebuildDrumLayerFromMode() {
   const S = state.drumSong;
-  if (S.mode === "song" && S.arrangement.length) writeSongToLayer();
+  if (S.mode === "song") writeSongToLayer();
   else writePatternToLayer(S.current);
 }
 
 function setDrumMode(mode) {
   const S = state.drumSong;
-  if (S.mode === mode) return;
+  if (S.mode === mode && state.transportMode === mode) {
+    if (mode === "pattern" && state.drumOpen && drumLayerIndex() >= 0 && state.active !== drumLayerIndex()) {
+      setLayer(drumLayerIndex());
+      if (state.playing) retriggerTransport();
+    }
+    return;
+  }
+  const wasPlaying = state.playing;
+  const at = currentPlayhead();
+  if (wasPlaying) stopPlay();
   closePatternOverwriteMenu();
   pushHistory("drum mode");
+  if (mode === "pattern" && state.drumOpen && drumLayerIndex() >= 0) setLayer(drumLayerIndex());
   if (S.mode === "pattern") capturePattern(S.current);
   S.mode = mode;
   if (mode === "song" && !S.arrangement.length) {
@@ -1227,10 +1243,9 @@ function setDrumMode(mode) {
     const cur = currentPattern();
     if (cur) S.arrangement = [{ pattern: cur.id, repeats: 4 }];
   }
-  rebuildDrumLayerFromMode();
-  commitHistory();
-  // keep the transport switch in step with the drum switch
+  // Set the transport before rebuilding so the full song length is available.
   state.transportMode = mode;
+  rebuildDrumLayerFromMode();
   renderDrumPanel();
   syncTransportUI();
   requestDraw(); requestLaneDraw();
@@ -1248,7 +1263,8 @@ function setDrumMode(mode) {
     toast("DRUM PATTERN \u00b7 " + (currentPattern() ? currentPattern().name : "A") + " LOOPS ALONE");
     requestDraw(); requestLaneDraw();
   }
-  if (state.playing) retriggerTransport();
+  commitHistory();
+  if (wasPlaying) startPlay(mode === "song" || at >= drumPatRange().end ? 0 : at);
   syncDrumModeButton();
 }
 
@@ -1393,13 +1409,16 @@ function arrangeAudition(i) {
 function initDrumPatterns() {
   const S = state.drumSong;
   if (S.patterns.length) return;
-  ensureDrumLayerSafe(true);
-  // new projects start empty - one blank pattern, no starter beat
+  ensureDrumLayerSafe(false);
+  // Preserve any steps entered in the channel rack before the bank existed.
   S.patterns.push(makePattern("PATTERN A", {}));
   S.current = 0;
-  S.mode = "pattern";
   capturePattern(0);
-  writePatternToLayer(0);
+  S.mode = state.transportMode === "song" ? "song" : "pattern";
+  if (S.mode === "song") {
+    S.arrangement = [{ pattern: S.patterns[0].id, repeats: 4 }];
+    writeSongToLayer();
+  } else writePatternToLayer(0);
 }
 
 function makeDrumNote(pad, start, vel) {
@@ -2775,6 +2794,8 @@ function snapshot() {
   return JSON.stringify({
     layers: state.layers,
     active: state.active,
+    transportMode: state.transportMode,
+    bars: state.bars, loopStart: state.loopStart, loopEnd: state.loopEnd,
     playlist: (window.__playlistClips ? { clips: window.__playlistClips.map(function(c) { return { track:c.track, bar:c.bar, len:c.len, layer:c.layer }; }), tracks: (window.__playlistTrackFlags || []).map(function(t) { return { mute:!!t.mute, solo:!!t.solo }; }) } : null),
     mixer: window.__mixTracks ? window.__mixTracks.map(function(t) { return { vol:t.vol, pan:t.pan, mute:t.mute, solo:t.solo, phase:t.phase, sidechainTo:t.sidechainTo||0, slots:(t.slots||[]).map(function(s) { return { fx:s.fx, on:s.on, params:s.params }; }) }; }) : null,
     drumSong: { mode: S.mode, current: S.current, patterns: S.patterns, arrangement: S.arrangement },
@@ -2813,6 +2834,10 @@ function restore(s) {
   const d = JSON.parse(s);
   state.layers = d.layers;
   state.active = clamp(d.active, 0, state.layers.length - 1);
+  if (d.transportMode) state.transportMode = d.transportMode;
+  if (Number.isFinite(d.bars)) state.bars = d.bars;
+  if (Number.isFinite(d.loopStart)) state.loopStart = d.loopStart;
+  if (Number.isFinite(d.loopEnd)) state.loopEnd = d.loopEnd;
   if (d.playlist && window.__restorePlaylist) window.__restorePlaylist(d.playlist);
   if (d.mixer && window.__restoreMixer) window.__restoreMixer(d.mixer);
   if (d.advanced && window.__restoreAdvancedState) window.__restoreAdvancedState(d.advanced);
@@ -2840,7 +2865,10 @@ function restore(s) {
   sel.clear();
   if (typeof hideNoteProps === "function") hideNoteProps();
   if (state.drumOpen && typeof renderDrumPanel === "function") renderDrumPanel();
-  syncLayerUI(); syncPatchUI(); requestDraw(); requestLaneDraw();
+  $("#bars").value = String(state.bars);
+  syncDrumModeButton();
+  syncLayerUI(); syncPatchUI(); updateTransportUI(); requestDraw(); requestLaneDraw();
+  if (state.playing) { const at = currentPlayhead(); stopPlay(); startPlay(at); }
 }
 function undo() {
   commitHistory();

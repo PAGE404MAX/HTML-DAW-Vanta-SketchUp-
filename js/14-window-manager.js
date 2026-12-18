@@ -529,6 +529,8 @@
       onOpen: function () {
         state.drumOpen = true;
         if (typeof ensureDrumLayerSafe === "function") ensureDrumLayerSafe(true);
+        // PAT plays the active layer; focus the rack so its steps are audible.
+        if (state.transportMode === "pattern" && typeof setLayer === "function") setLayer(drumLayerIndex());
         if (typeof renderDrumPanel === "function") renderDrumPanel();
       },
       onClose: function () {

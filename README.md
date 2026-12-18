@@ -21,6 +21,12 @@ In an interface, press **PLAY LOOP** to audition the built-in two-bar test song:
 
 The app stays dependency-free. With the app served, the optional integration test runs as `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/debug-lab.test.js`.
 
+## Drum PAT / SONG
+
+The drum machine opens with a pattern ready to edit. **PAT** focuses the drum layer and loops its two-bar pattern; **SONG** chains drum patterns and keeps the main transport in sync. In SONG, the read-only step grid follows the playhead. With no Playlist clips, the song length extends to fit the drum arrangement; when Playlist clips are present, the Playlist controls the song arrangement. The toolbar Bars selector remains the working-pattern length, not a limit on a longer drum song. Project saves retain pattern and arrangement links.
+
+An optional mouse-driven browser regression creates a C-major scale and drum beat, checks live audio and long-song playback, and exercises undo, reload and both switches: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/drum-transport.test.js`.
+
 ## Automation clips
 
 Right-click a supported control to create an automation clip at its current value; right-clicking empty Playlist space does not create one. Supported controls are mixer volume and pan, synth filter cutoff, and the live-automatable Wet/Dry, delay time, predelay and damping controls on supported mixer insert effects. Effect automation is tied to its insert and effect slot, including when that slot is moved. Right-clicking an unsupported plug-in control reports that it cannot be automated yet; it does not create a misleading clip. The automation picker can place copies of clips already created. Existing clips and project files remain supported. The optional browser regression test runs with `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/automation-rmb.test.js` while the app is served.
