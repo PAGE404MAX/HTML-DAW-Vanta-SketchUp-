@@ -288,9 +288,11 @@
     scrub.addEventListener("pointerdown", function (e) {
       if (e.button !== 0) return;
       e.preventDefault();
+      // Stopping changes the PLAY/PAUSE button width and can move this bar.
+      // Measure before stopping so the initial seek matches the mouse click.
+      var r = scrub.getBoundingClientRect();
       var was = state.playing;
       if (was && typeof stopPlay === "function") stopPlay();
-      var r = scrub.getBoundingClientRect();
       var total = (typeof totalBeats === "function") ? Math.max(1, totalBeats()) : 64;
       var seek = function (ev) {
         var pct = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
@@ -299,6 +301,8 @@
         if (typeof requestDraw === "function") requestDraw();
       };
       seek(e);
+      // Subsequent drag positions should follow the bar's new on-screen location.
+      r = scrub.getBoundingClientRect();
       var mv = function (ev) { seek(ev); };
       var up = function () {
         window.removeEventListener("pointermove", mv);

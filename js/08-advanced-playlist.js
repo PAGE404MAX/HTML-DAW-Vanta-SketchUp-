@@ -1,7 +1,7 @@
 (function(){
 const A=window.__advancedPlaylist={audio:[],automation:[],appearance:'accent',fill:'detail',customColor:'#00e5ff'};
 const ambient=window.__ambient={enabled:false,mode:'aesthetic',level:.12,sensitivity:.6,space:.35,tone:2800,duck:.35,mute:false};
-const buffers=new Map(), assets=new Map(), chainRefs=[],fxNodes=new WeakMap(),sidechainDetectors=new WeakMap(),sidechainRoutes=new WeakMap();let audId=0,autoId=0,renderQueued=false,selectedAudio=0;
+const buffers=new Map(), reversedBuffers=new WeakMap(), assets=new Map(), chainRefs=[],fxNodes=new WeakMap(),sidechainDetectors=new WeakMap(),sidechainRoutes=new WeakMap();let audId=0,autoId=0,renderQueued=false,selectedAudio=0;
 const colors={aqua:['#00E5FF','#041318'],accent:['var(--accentTxt2)','var(--panel)'],mono:['#AAB2BD','#080B10'],crimson:['#E11D48','#FFF1F2'],rage:['#FF2D95','#160312'],custom:['#00E5FF','#041318']};
 const styleText=`#brandTitle{font-size:8px;letter-spacing:.16em;color:var(--accentTxt2);white-space:nowrap;padding:0 7px;border-right:1px solid var(--line2)}#app button,#app select,#app input[type=number],#app input[type=file],#mainMenu,.dropdown,#synth,#drumBox,#newSeq,#ambientPanel,#playlistView,#mixerView,#channelRackView,#eqCanvas,#miniVis,#rollWrap,#laneWrap{border-radius:4px}#synth,#drumBox,#ambientPanel{border-radius:9px}.advClip{position:absolute;inset:3px 1px 2px;border:1px solid var(--line3);border-radius:5px;overflow:hidden;z-index:4;cursor:grab;box-shadow:0 2px 8px var(--shadow);font:700 7px/1.2 ui-monospace,monospace;touch-action:none}.advClip .advHead{position:absolute;top:0;left:0;right:0;height:15px;padding:2px 4px;z-index:2;display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden}.advClip .advName{overflow:hidden;text-overflow:ellipsis;flex:1}.advClip .advCanvas{position:absolute;left:0;right:0;top:15px;bottom:0;width:100%;height:calc(100% - 15px);pointer-events:none}.advClip.aqua{background:linear-gradient(180deg,#8FF7FF 0%,#00E5FF 45%,#06B6D4 100%);color:#041318;border-color:#06B6D4;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(4,19,24,.25),0 0 12px rgba(0,229,255,.5),0 2px 8px var(--shadow)}.advClip.accent{background:var(--accentSoft);color:var(--accentTxt2);border-color:var(--red)}.advClip.mono{background:#AAB2BD;color:#080B10;border-color:#7D8794}.advClip.crimson{background:#E11D48;color:#FFF1F2;border-color:#9F1239}.advClip.rage{background:#FF2D95;color:#160312;border-color:#B70068}.advClip.custom{color:#041318;border-color:var(--red)}.advClip.glass{background:linear-gradient(135deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.10) 38%,rgba(0,229,255,.16) 100%);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);border-color:rgba(255,255,255,.48);color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 16px rgba(255,255,255,.08),0 4px 18px rgba(0,229,255,.22),0 2px 8px var(--shadow)}.advClip.outline{background:transparent!important;color:var(--hi)!important;box-shadow:inset 0 0 0 1px currentColor}.advClip.detail{box-shadow:0 0 0 1px var(--accentLine),0 2px 8px var(--shadow)}.advClip .resize{position:absolute;right:0;top:0;bottom:0;width:7px;z-index:5;background:currentColor;opacity:.45;cursor:ew-resize}.advTools{display:flex;gap:5px;align-items:center}.advTools button,.advTools select{height:23px;font-size:8px}.advTools input[type=color]{width:27px;height:23px;padding:0;border:0;background:transparent}.advAudioPanel{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:5px 0;padding:5px;border:1px solid var(--line2);background:var(--panel);font-size:7px;color:var(--dim)}.advAudioPanel input[type=range]{width:72px}.advAutomation{position:absolute;inset:3px 1px 2px;z-index:5;border:1px solid #FFB84D;border-radius:5px;background:color-mix(in srgb,#FFB84D 15%,transparent);touch-action:none;overflow:hidden}.advAutomation svg{width:100%;height:100%;position:absolute;inset:0}.advAutomation .autoLabel{position:absolute;z-index:2;left:4px;top:2px;font:700 7px ui-monospace,monospace;color:#FFE0A3}.advAutomation circle{fill:#fff;stroke:#FFB84D;stroke-width:1.5;cursor:ns-resize}.ambWrap{margin:8px 0;padding:9px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ambWrap .ambTitle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:var(--hi);font-size:9px;letter-spacing:.16em}.ambWrap label{display:flex;flex-direction:column;gap:4px;font-size:7px;color:var(--dim);letter-spacing:.08em}.ambWrap input,.ambWrap select{width:100%;height:22px}.ambWrap .ambWide{grid-column:1/-1}.ambWrap .ambMode{display:flex;gap:5px}.ambWrap button{height:23px;font-size:8px}.advAudioFile{display:none!important}@media(max-width:680px){.ambWrap{grid-template-columns:repeat(2,minmax(0,1fr))}.advAudioPanel input[type=range]{width:58px}.advClip .advHead{font-size:6px}}`;
 window.__resetSidechainDetectors=function(ctx,target){const m=sidechainDetectors.get(ctx);if(m)m.delete(target);window.__refreshSidechainRoutes(ctx)};window.__registerSidechainDetector=function(ctx,target,input,analyser){let m=sidechainDetectors.get(ctx);if(!m){m=new Map();sidechainDetectors.set(ctx,m)}let a=m.get(target);if(!a){a=[];m.set(target,a)}if(!a.some(x=>x.input===input))a.push({input,analyser});window.__refreshSidechainRoutes(ctx)};window.__refreshSidechainRoutes=function(onlyCtx){const buses=window.__mixerBusList||[],contexts=onlyCtx?[onlyCtx]:Array.from(new Set(buses.map(b=>b.ctx)));contexts.forEach(ctx=>{const prev=sidechainRoutes.get(ctx)||[];prev.forEach(r=>{try{r.source.meter.disconnect(r.dest)}catch(e){}});const next=[],det=sidechainDetectors.get(ctx)||new Map();buses.filter(b=>b.ctx===ctx).forEach(source=>{const target=+(window.__mixTracks[source.insert]?.sidechainTo||0);if(!target)return;(det.get(target)||[]).forEach(d=>{try{source.meter.connect(d.input);next.push({source,dest:d.input})}catch(e){}})});sidechainRoutes.set(ctx,next)})};window.__cleanupSidechainContext=ctx=>{sidechainDetectors.delete(ctx);sidechainRoutes.delete(ctx);(window.__mixTracks||[]).forEach(t=>(t.slots||[]).forEach(sl=>{if(!sl)return;const m=fxNodes.get(sl);if(m&&sl._nodes===m.get(ctx)){const liveNodes=actx&&m.get(actx);if(liveNodes)sl._nodes=liveNodes;else delete sl._nodes}if(m)m.delete(ctx)}))};function analyzerRms(an){if(!an)return 0;const a=new Uint8Array(an.fftSize||512);an.getByteTimeDomainData(a);let s=0;for(let i=0;i<a.length;i++){const v=(a[i]-128)/128;s+=v*v}return Math.sqrt(s/a.length)}
@@ -13,8 +13,68 @@ async function decodeAsset(data,id){if(!data)return null;let b=buffers.get(id);i
 function peaks(buffer,n=400){const d=buffer.getChannelData(0),p=[];const step=Math.max(1,Math.floor(d.length/n));for(let i=0;i<d.length;i+=step){let v=0;for(let j=i;j<Math.min(i+step,d.length);j++)v=Math.max(v,Math.abs(d[j]));p.push(v)}return p}
 async function addAudio(file,track,bar){if(!file)return;try{const data=await asDataURL(file),id=++audId,b=await decodeAsset(data,id);const item={id,name:file.name.replace(/\.[^.]+$/,''),data,type:'audio',track:safeTrack(track),bar:Math.max(0,bar|0),len:Math.max(1,Math.ceil((b.duration/(60/state.bpm))/4)),duration:b.duration,rate:1,gain:1,trimStart:0,trimEnd:1,loop:true,reverse:false,insert:0,style:A.appearance,fill:'detail',color:null,peaks:peaks(b)};pushHistory('audio clip');A.audio.push(item);assets.set(id,data);commitHistory();renderAdvanced();toast('AUDIO CLIP ADDED');}catch(e){console.error(e);toast('AUDIO DECODE FAILED')}}
 function destination(ctx,insert){const out=typeof outNode==='function'?outNode():masterGain;if(insert&&window.__mixerOutput)return window.__mixerOutput(ctx,insert,out);return out}
-function scheduleAudio(ctx,cl,baseOut,atBeat,spb,durationSec){const b=buffers.get(cl.id);if(!b)return;try{const src=ctx.createBufferSource();src.buffer=b;src.playbackRate.value=Math.max(.125,Math.min(4,cl.rate||1));src.loop=!!cl.loop;src.loopStart=Math.max(0,Math.min(b.duration-.01,(cl.trimStart||0)*b.duration));src.loopEnd=Math.max(src.loopStart+.01,Math.min(b.duration,(cl.trimEnd||1)*b.duration));if(cl.reverse){const rev=ctx.createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c),d=rev.getChannelData(c);for(let i=0;i<a.length;i++)d[i]=a[a.length-1-i]}src.buffer=rev;src.loopStart=Math.max(0,b.duration-src.loopEnd);src.loopEnd=Math.max(src.loopStart+.01,b.duration-(cl.trimStart||0)*b.duration)}const g=ctx.createGain();g.gain.value=cl.gain==null?1:cl.gain;const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();src.connect(g);g.connect(p);p.connect(cl.insert?window.__mixerOutput(ctx,cl.insert,baseOut):baseOut);const t=Math.max(ctx.currentTime,atBeat),dur=Math.max(.01,durationSec);src.start(t,src.loop?src.loopStart:src.loopStart);src.stop(t+dur+.01);src.stopAt=t+dur+.01;src.stopNow=tt=>{try{src.stop(tt||ctx.currentTime)}catch(e){}};src.onended=()=>{try{src.disconnect();g.disconnect();p.disconnect()}catch(e){}};return src}catch(e){console.warn('audio clip scheduling',e)}}
-const liveAudioScheduled=new Set();window.__schedulePlaylistAudio=function(ctx,out,renderStart,renderEnd,spb,offline){const solo=window.__playlistTrackFlags||[],any=solo.some(x=>x.solo);A.audio.forEach(cl=>{const f=solo[cl.track]||{};if(f.mute||(any&&!f.solo))return;const start=cl.bar*4,end=start+cl.len*4;if(end<=renderStart||start>=renderEnd)return;if(!offline&&(start<renderStart-1e-6||start>=renderEnd-1e-6))return;const startBeat=Math.max(start,renderStart),endBeat=Math.min(end,renderEnd),t=offline?Math.max(0,(startBeat-renderStart)*spb):beatToTime(startBeat,ctx),dur=(endBeat-startBeat)*spb;if(!offline){const key=cl.id+'@'+Math.round(t*100);if(liveAudioScheduled.has(key))return;liveAudioScheduled.add(key);if(liveAudioScheduled.size>500)liveAudioScheduled.clear()}const src=scheduleAudio(ctx,cl,out,t,spb,dur);if(!offline&&src&&typeof seq!=='undefined')seq.voices.push(src)})};
+// Schedule one audio source for the actual clip/transport intersection, not
+// just the scheduler's short look-ahead window. offsetSec is measured from
+// the beginning of the clip on the timeline (before applying playback rate).
+function scheduleAudio(ctx,cl,baseOut,atTime,durationSec,offsetSec){
+  const b=buffers.get(cl.id);if(!b)return null;
+  try{
+    const rate=Math.max(.125,Math.min(4,cl.rate||1));
+    const minSpan=Math.min(.01,b.duration);
+    let lo=Math.max(0,Math.min(b.duration-minSpan,(cl.trimStart||0)*b.duration));
+    let hi=Math.max(lo+minSpan,Math.min(b.duration,(cl.trimEnd==null?1:cl.trimEnd)*b.duration));
+    let buffer=b;
+    if(cl.reverse){
+      buffer=reversedBuffers.get(b);
+      if(!buffer){
+        buffer=ctx.createBuffer(b.numberOfChannels,b.length,b.sampleRate);
+        for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c),d=buffer.getChannelData(c);for(let i=0;i<a.length;i++)d[i]=a[a.length-1-i]}
+        reversedBuffers.set(b,buffer);
+      }
+      const start=b.duration-hi;hi=b.duration-lo;lo=start;
+    }
+    // If a live scheduling callback runs late, advance the sample position
+    // rather than moving the clip's end beyond its intended timeline boundary.
+    const late=Math.max(0,ctx.currentTime-atTime),t=Math.max(ctx.currentTime,atTime);
+    let dur=durationSec-late;if(dur<=0)return null;
+    const span=hi-lo,elapsed=Math.max(0,offsetSec+late)*rate;
+    if(!cl.loop&&elapsed>=span)return null;
+    const offset=lo+(cl.loop?elapsed%span:elapsed);
+    if(!cl.loop)dur=Math.min(dur,(hi-offset)/rate);
+    if(dur<=0)return null;
+    const src=ctx.createBufferSource();src.buffer=buffer;src.playbackRate.value=rate;src.loop=!!cl.loop;
+    src.loopStart=lo;src.loopEnd=hi;
+    const g=ctx.createGain();g.gain.value=cl.gain==null?1:cl.gain;
+    const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+    src.connect(g);g.connect(p);p.connect(cl.insert?window.__mixerOutput(ctx,cl.insert,baseOut):baseOut);
+    src.start(t,offset);src.stop(t+dur);src.stopAt=t+dur;
+    src.stopNow=tt=>{try{src.stop(tt==null?ctx.currentTime:tt)}catch(e){}};
+    src.onended=()=>{try{src.disconnect();g.disconnect();p.disconnect()}catch(e){}};
+    return src;
+  }catch(e){console.warn('audio clip scheduling',e);return null}
+}
+window.__schedulePlaylistAudio=function(ctx,out,renderStart,renderEnd,spb,offline){
+  const tracks=window.__playlistTrackFlags||[],any=tracks.some(x=>x.solo);
+  // Live windows determine *which* clip starts to enqueue, but a source must
+  // play through its clip end (or the song loop end), not the window end.
+  const rangeEnd=offline?renderEnd:(state.loopSel?state.loopEnd:totalBeats());
+  const windowEnd=Math.min(renderEnd,rangeEnd);
+  const cycleStart=!offline&&typeof seq!=='undefined'&&Math.abs(renderStart-seq.startBeat)<1e-7;
+  A.audio.forEach(cl=>{
+    const f=tracks[cl.track]||{};if(f.mute||(any&&!f.solo))return;
+    const start=cl.bar*4,end=start+cl.len*4;
+    if(end<=renderStart||start>=windowEnd)return;
+    // On seek/start and every song-loop restart, also start clips already in
+    // progress at the corresponding sample offset. Subsequent ticks only
+    // schedule newly reached clip starts, avoiding duplicate sources.
+    if(!offline&&start<renderStart-1e-7&&!cycleStart)return;
+    const startBeat=Math.max(start,renderStart),endBeat=Math.min(end,rangeEnd);
+    if(endBeat<=startBeat)return;
+    const t=offline?Math.max(0,(startBeat-renderStart)*spb):beatToTime(startBeat,ctx);
+    const src=scheduleAudio(ctx,cl,out,t,(endBeat-startBeat)*spb,(startBeat-start)*spb);
+    if(!offline&&src&&typeof seq!=='undefined')seq.voices.push(src);
+  });
+};
 function makeImpulse(ctx,seconds,decay){const len=Math.max(1,Math.floor(ctx.sampleRate*seconds)),b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay)}return b}
 function waveshaper(ctx,amount,bit){const w=ctx.createWaveShaper(),n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){let x=i*2/(n-1)-1;if(bit){const q=Math.max(2,Math.round(8+bit*120));x=Math.round(x*q)/q}c[i]=Math.tanh(x*(1+amount*16))}w.curve=c;w.oversample='2x';return w}
 function rememberFxNodes(slot,ctx,nodes){let m=fxNodes.get(slot);if(!m){m=new WeakMap();fxNodes.set(slot,m)}m.set(ctx,nodes);slot._nodes=nodes}
@@ -124,7 +184,7 @@ function drawAudioClip(cl,cell){const el=document.createElement('div');el.classN
  };
  const up=()=>{el.removeEventListener('pointermove',mv);
   set.forEach(o=>{delete o._b0;const gel=document.querySelector('.plGrid .advClip[data-aid="'+o.id+'"]');if(gel)gel.style.transform=''});
-  commitHistory();renderAdvanced()};
+  selectedAudio=cl.id;commitHistory();renderAdvanced()};
  el.addEventListener('pointermove',mv);
  el.addEventListener('pointerup',up,{once:true});
 });cell.appendChild(el);}
