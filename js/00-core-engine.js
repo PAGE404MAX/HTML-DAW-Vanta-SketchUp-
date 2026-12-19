@@ -2360,7 +2360,7 @@ function scheduleWindow(fromBeat, toBeat) {
   state.layers.forEach(function(L, dli) {
     if (!isDrumLayer(L) || !layerAudible(L)) return;
     const drumEvents = (state.transportMode === "song" && window.__playlistClips && window.__playlistClips.length && window.__playlistNotesForLayer)
-      ? window.__playlistNotesForLayer(dli) : L.notes;
+      ? window.__playlistNotesForLayer(dli, fromBeat, toBeat) : L.notes;
     drumEvents.forEach(function(n) {
       if (n.start < fromBeat - 1e-9 || n.start >= toBeat - 1e-9) return;
       const pad = PITCH_MAX - n.pitch;
@@ -2373,7 +2373,7 @@ function scheduleWindow(fromBeat, toBeat) {
     });
   });
 
-  buildEvents().forEach(function(ev) {
+  buildEvents(undefined, fromBeat, toBeat).forEach(function(ev) {
     const n = ev.n;
     if (n.start < fromBeat - 1e-9 || n.start >= toBeat - 1e-9) return;
     const L = state.layers[ev.layer];
@@ -2650,6 +2650,7 @@ function setTransportMode(mode, silent) {
     if (!silent) toast("PATTERN MODE \u00b7 LOOPS " + beatLabel(state.loopStart) + " \u2013 " + beatLabel(state.loopEnd));
   }
   syncTransportUI();
+  if (window.__refreshPlaylist) window.__refreshPlaylist();
   if (wasPlaying) startPlay(mode === "song" ? 0 : Math.max(state.loopStart, Math.min(at, state.loopEnd - 0.01)));
   updateTransportUI(); requestDraw(); requestLaneDraw();
 }
@@ -2796,7 +2797,7 @@ function snapshot() {
     active: state.active,
     transportMode: state.transportMode,
     bars: state.bars, loopStart: state.loopStart, loopEnd: state.loopEnd,
-    playlist: (window.__playlistClips ? { clips: window.__playlistClips.map(function(c) { return { track:c.track, bar:c.bar, len:c.len, layer:c.layer }; }), tracks: (window.__playlistTrackFlags || []).map(function(t) { return { mute:!!t.mute, solo:!!t.solo }; }) } : null),
+    playlist: (window.__playlistClips ? { clips: window.__playlistClips.map(function(c) { return { track:c.track, bar:c.bar, len:c.len, layer:c.layer, pad:c.pad==null?null:c.pad, muted:!!c.muted, tScale:c.tScale||1, tOff:c.tOff||0 }; }), tracks: (window.__playlistTrackFlags || []).map(function(t) { return { mute:!!t.mute, solo:!!t.solo }; }) } : null),
     mixer: window.__mixTracks ? window.__mixTracks.map(function(t) { return { vol:t.vol, pan:t.pan, mute:t.mute, solo:t.solo, phase:t.phase, sidechainTo:t.sidechainTo||0, slots:(t.slots||[]).map(function(s) { return { fx:s.fx, on:s.on, params:s.params }; }) }; }) : null,
     drumSong: { mode: S.mode, current: S.current, patterns: S.patterns, arrangement: S.arrangement },
     advanced: window.__snapshotAdvanced ? window.__snapshotAdvanced() : null,

@@ -789,7 +789,7 @@ flWhen("#plGrid", function(grid) {
     if (!a) return;
     if (a.type === "pattern") {
       pushHistory("place pattern clip");
-      clips().push({ id: newClipId(), track: track, bar: bar, len: 1, layer: a.layer });
+      clips().push({ id: newClipId(), track: track, bar: bar, len: window.__patternClipLength ? window.__patternClipLength(a.layer) : 1, layer: a.layer });
       commitHistory(); refresh();
       toast("CLIP PLACED");
     } else if (a.type === "audio") {
@@ -874,7 +874,7 @@ flWhen("#plGrid", function(grid) {
     var arr = clips();
     var exists = arr.some(function(c) { return c.track === t && c.bar === b; });
     if (exists) return;
-    arr.push({ id: newClipId(), track: t, bar: b, len: 1, layer: state.active });
+    arr.push({ id: newClipId(), track: t, bar: b, len: window.__patternClipLength ? window.__patternClipLength(state.active) : 1, layer: state.active });
   }
   grid.addEventListener("pointerdown", function(e) {
     var tool = window.__plTool || "pencil";
