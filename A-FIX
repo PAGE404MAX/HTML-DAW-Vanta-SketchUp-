@@ -1,0 +1,40 @@
+How to Fix It
+
+
+1. Check Button Focus + e.preventDefault()
+
+If the user clicks Play or Stop with the mouse, that <button> retains browser focus. When they later press Space, the browser fires both your keydown listener and a native click event on the focused button—causing togglePlay() to start and immediately stop in the same keypress.
+• Fix: Add e.preventDefault() inside your Space handler and call .blur() on transport buttons after clicking them:
+javascript
+document.querySelectorAll('#transport button').forEach(btn => {
+  btn.addEventListener('click', () => btn.blur());
+});
+Use code with caution.
+
+2. Guard Against Auto-Repeat (e.repeat) & Duplicate Listeners
+
+Holding Space for a fraction of a second triggers keydown repeatedly (e.repeat === true), rapidly toggling playback on and off. Also, because your scripts are split across 00-core-engine.js through 16-debug-lab.js, two files may be listening for Space at once. [1] (/goto?url=CAEScgHEIkXX18RFq5jW_jsigcor06woRGDUmBGRDQ-OI8XVq1Ivp6KAqefobmTCtO3QfqnkU8ExNRTWsH1LYvq86ZvOB0EZUfW9mgYxwrUPemH5wgFuKS9Tx1uq26OeN6QnP8CPR62amgqrtqVfNuMEvBLqmg)
+• Fix: Ignore held keys and stop propagation in your primary transport listener:
+javascript
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    if (e.target.matches('input, textarea, select')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat) return; // Prevents rapid toggle when held
+
+    if (e.shiftKey) {
+      stopPlayback();
+    } else {
+      togglePlayback();
+    }
+  }
+}, { capture: true });
+Use code with caution.
+
+3. Check for Shared-State Conflicts During Playback
+
+Quick Way to Confirm
+
+Search your js/ folder for 'Space' and ' ' (space character) across all files. Make sure only one handler owns Space and that it calls e.preventDefault() and checks if (e.repeat) return;.
+If you paste your Space keydown handler and togglePlay() / stop() functions (from js/00-core-engine.js or js/03-synth-ui.js), I can write the exact patch for you.
