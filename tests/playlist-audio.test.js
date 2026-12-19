@@ -45,11 +45,16 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   await click('#menuBar button[title="FILE menu"]');await click('#menuPanel .mi:nth-child(6)');await page.waitForFunction(()=>window.__exportedBlob,{timeout:20000});
   const bounce=await page.evaluate(async()=>{const decoded=await actx.decodeAudioData(await __exportedBlob.arrayBuffer()),a=decoded.getChannelData(0);let s=0;for(let i=44100*2;i<44100*3;i++)s+=a[i]*a[i];return {name:__exportedName,rms:Math.sqrt(s/44100)}});
   assert(bounce.name.endsWith('.wav')&&bounce.rms>.02,'actual WAV export truncated the clip');
-  // Select a loop wholly inside the clip using the Playlist ruler, then play
-  // across its boundary; each iteration starts at the correct sample offset.
+  // Playlist ruler drags must no longer create loop selections; clicks seek.
+  // Previously saved song loops must still play correctly.
   const ruler=await page.$eval('.plHead',e=>{const r=e.getBoundingClientRect(),track=e.querySelector('div').getBoundingClientRect(),cell=parseFloat(getComputedStyle(document.querySelector('#playlistView')).getPropertyValue('--plCell'))||36;return {x:r.x+track.width,y:r.y+r.height/2,cell}});
   await page.mouse.move(ruler.x+ruler.cell*1,ruler.y);await page.mouse.down();await page.mouse.move(ruler.x+ruler.cell*2,ruler.y,{steps:8});await page.mouse.up();await wait(100);
-  const loop=await page.evaluate(()=>({on:state.loopSel,start:state.loopStart,end:state.loopEnd}));assert(loop.on&&Math.abs(loop.start-4)<.25&&Math.abs(loop.end-8)<.25,JSON.stringify(loop));
+  assert(!(await page.evaluate(()=>state.loopSel)),'ruler drag created a loop');
+  await page.mouse.click(ruler.x+ruler.cell*1,ruler.y);await wait(100);
+  assert(Math.abs(await page.evaluate(()=>state.playhead)-4)<.2,'ruler click did not seek');
+  await click('#btnStop');
+  await page.evaluate(()=>__restorePlaylist({loopSel:true,loopStart:4,loopEnd:8}));
+  const loop=await page.evaluate(()=>({on:state.loopSel,start:state.loopStart,end:state.loopEnd}));
   await click('#btnPlay');await wait(2300);a=await audio();assert(a.playing&&a.rms>.02,'audio failed after song loop boundary');
   starts=await page.evaluate(()=>__audioStarts.filter(x=>!x.offline));assert(starts.length>=6,'loop did not reschedule source');
   for(const s of starts.slice(4))assert(Math.abs(s.offset-loop.start*60/info.bpm)<.08,'loop source did not seek into clip');

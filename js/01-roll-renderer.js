@@ -817,8 +817,9 @@ function drawLane() {
 }
 
 /* ---------- animation loop ---------- */
-let lastFollow = 0;
-function tick() {
+let lastFollow = 0, lastPlaybackPaint = 0;
+function tick(now) {
+  if (window.__uiPerformance) window.__uiPerformance.frame(now);
   // flush any pending undo checkpoint once the pointer is idle
   if (hist.pending !== null && !drag) commitHistory();
   // follow playhead
@@ -836,10 +837,19 @@ function tick() {
       clampScroll();
       dirtyLane = true;
     }
-    dirtyRoll = true;
-    dirtyLane = true;
+    // In the light profile only the automatic playhead redraw is capped;
+    // explicit edits still request their own immediate redraw.
+    if (!window.__uiPerformance || !window.__uiPerformance.light || now - lastPlaybackPaint >= 40) {
+      dirtyRoll = true;
+      dirtyLane = true;
+      lastPlaybackPaint = now;
+    }
   }
-  if (dirtyRoll) { drawRoll(); dirtyRoll = false; }
-  if (dirtyLane) { drawLane(); dirtyLane = false; }
+  // Keep pending draws while the floating piano roll is closed/minimized, so
+  // reopening always paints current project state. Other windows stay live.
+  const piano = window.__vwin && window.__vwin.def('piano');
+  const visible = !document.hidden && (!piano || (piano.state.open && piano.mode !== 'minimized'));
+  if (visible && dirtyRoll) { drawRoll(); dirtyRoll = false; }
+  if (visible && dirtyLane) { drawLane(); dirtyLane = false; }
   requestAnimationFrame(tick);
 }
