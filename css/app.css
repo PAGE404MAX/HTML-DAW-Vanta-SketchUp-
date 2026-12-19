@@ -1165,6 +1165,7 @@ body #toolbar button:active{
   padding:5px 9px;cursor:pointer;color:var(--hi);white-space:nowrap;
 }
 .flMenu .mi:hover{background:var(--accentSoft);color:var(--accentTxt2)}
+.flMenu .mi[role="checkbox"]:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
 .flMenu .mi.on{color:var(--accentTxt2)}
 .flMenu .mi .k{color:var(--dim);font-size:8px;letter-spacing:.04em}
 .flMenu .mtitle{
