@@ -129,3 +129,8 @@ Three probes watch the main thread — rAF frame times (frozen frames + rolling 
 ## Shortcuts
 
 `SPACE` play · `SHIFT+SPACE` stop · `TAB` synth · `S` slide · `G` ghost · `ALT+G` group pads · `SHIFT+RMB` quick-group · `ALT+R` randomize · `ALT+Z/U` rack zip · `ALT+L` locate · `CTRL+B` duplicate · `C` cycle colour · `F` fit · `F5–F9` views (`F8` = browser) · `CTRL+R` export · `?` help. Full list in-app (`?`).
+
+
+## Issues (OOC NOTE)
+
+`SPACE = PLAY` issue will cause your projectt to stop playing the audio chip, but your tab will look like its playing still, beware, issue still not resolves
