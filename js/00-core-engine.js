@@ -2399,12 +2399,20 @@ function scheduleWindow(fromBeat, toBeat) {
     const L = state.layers[ev.layer];
     if (!L || isDrumLayer(L)) return;
     const t0 = beatToTime((window.__swingBeat || function(b) { return b; })(n.start), ctx);
-    const v = createVoice(ctx, out, L.patch, n.pitch, t0, { vel: n.vel / 127, pan: (n.pan || 0) / 100 });
+    const tail = slideTailBeats(L.notes, n) * spb;
+    // When a stalled scheduler catches up, do not construct whole audio
+    // graphs for notes whose releases have already finished. Keep overlapping
+    // notes, including sampler releases and slide tails, eligible to play.
+    const P = L.patch;
+    const synthRelease = Math.max(0.004, +(P.env && P.env.r) || 0);
+    const samplerRelease = P.engine === "sampler" ? Math.max(0.004, +(P.sampler && P.sampler.volEnv && P.sampler.volEnv.release) || 0.08) : 0;
+    const end = t0 + Math.max(0.02, n.len * spb, n.len * spb + tail) + Math.max(synthRelease, samplerRelease) + 0.02;
+    if (end < ctx.currentTime) return;
+    const v = createVoice(ctx, out, P, n.pitch, t0, { vel: n.vel / 127, pan: (n.pan || 0) / 100 });
     v.layerIndex = ev.layer;
     v.noteId = n.id;
     v.noteStart = n.start;
     v.noteEnd = n.start + n.len;
-    const tail = slideTailBeats(L.notes, n) * spb;
     // the release of the base note is authored by the glide schedule below
     v.release(t0 + Math.max(0.02, n.len * spb), t0 + n.len * spb + tail);
     seq.voices.push(v);
