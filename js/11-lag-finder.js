@@ -72,6 +72,7 @@
   function noteLag(reason) {
     var now = performance.now();
     if (now - boot < WARMUP_MS) return;
+    if (window.__audioDiagnostics) window.__audioDiagnostics.recordLag(reason, now);
     /* already visible: refresh the cause line, don't restart the timer */
     if (badge && badge.classList.contains("show")) {
       events++;

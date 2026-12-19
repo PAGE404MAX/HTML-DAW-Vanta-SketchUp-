@@ -37,6 +37,12 @@ Vanta automatically reduces visual refresh work on devices that report a small n
 
 The optional regressions are `node tests/ui-performance.test.js` and, with Puppeteer/Chromium available, `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/playlist-audio.test.js` and `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/adaptive-ui-browser.test.js`.
 
+## Audio diagnostic
+
+For an intermittent audio glitch, open **Options → Audio diagnostic**, choose **START**, close the panel, and reproduce the problem. Reopen the panel, choose **STOP**, then **COPY REPORT** and paste it into a support message. If clipboard access is unavailable, the report is selected so you can press Ctrl+C. Closing the panel does not stop monitoring; closing the browser tab discards the report. **CLEAR** discards it immediately.
+
+Monitoring is opt-in and local to the tab. It keeps at most 120 one-second samples and 40 lag events in memory: audio-context state and clocks, browser-reported latency and sample rate, visibility, playback mode/position, and frame or main-thread lag. It does not record audio, names, notes, URLs, or device identifiers, and does not transmit anything. Output timestamps describe browser timing, not whether sound reached the speakers; some browsers do not provide every timing field. Sampling reads the existing audio context without creating or resuming it; the app's normal first-interaction audio unlock may still create a context. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/audio-diagnostics.test.js`.
+
 ## UI test lab
 
 In the DAW, choose **Options → Open Vanta Debug Fix**. Scroll the picker with the mouse wheel and select an interface or a mixer effect; its interactive copy opens without the surrounding DAW. **BACK** returns to the picker, then to the DAW. The picker discovers registered windows and current mixer effect choices, so it reflects later redesigns rather than relying on static mockups. The original project is not loaded into the copy or changed by it. Copy-side local/session storage is in memory, and its sample-browser IndexedDB persistence is disabled; closing or resetting the copy discards its changes. Explicit file imports/exports still use the browser's normal file dialogs.
