@@ -21,6 +21,12 @@ The FL-inspired toolbar groups menus and hints at the left, transport and time a
 
 Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **3x OSC** or **SAMPLER** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
 
+## Playlist pattern playback
+
+In SONG mode, a pattern clip automatically repeats on its track through the song length, stopping when a later pattern starts on that track. The dashed Playlist blocks show these automatic repeats; explicitly overlapping clips still play together. New pattern clips cover the source pattern's notes, and the song is at least as long as the selected Bars setting. Audio clips keep their own loop settings and are not auto-extended. PAT mode is unchanged. WAV export follows the same pattern repeats as live playback; mute, solo, slip and stretch still apply.
+
+This also applies to existing projects: if a track was intended to become silent before the end of the song, place a later empty pattern on that track (or mute the track). The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/playlist-repeat.test.js`.
+
 ## Playlist ruler and automatic UI performance
 
 Click the Playlist ruler to seek. Dragging it no longer creates a loop. Previously saved song-loop selections still play and can be cleared by right-clicking the Playlist ruler; the piano roll's own loop controls are unchanged.

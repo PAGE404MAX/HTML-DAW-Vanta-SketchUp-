@@ -25,7 +25,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   await click('#viewToggles [data-view="playlist"]');const chooser=page.waitForFileChooser();await click('[data-adv="audio"]');await(await chooser).accept([wav]);
   await page.waitForFunction(()=>window.__advancedPlaylist.audio.length===1);await click('#trModeSeg [data-tmode="song"]');
   const info=await page.evaluate(()=>({duration:__advancedPlaylist.audio[0].duration,beats:__advancedPlaylist.audio[0].len*4,bpm:state.bpm,total:totalBeats()}));
-  assert.equal(info.duration,4);assert.equal(info.beats,12);assert.equal(info.total,12);
+  assert.equal(info.duration,4);assert.equal(info.beats,12);assert.equal(info.total,16);
   await click('#btnPlay');await wait(1250);let a=await audio();assert(a.playing&&a.rms>.02,'clip cut off after first look-ahead window');
   await wait(1700);a=await audio();assert(a.playing&&a.rms>.02,'long clip did not keep playing');
   let starts=await page.evaluate(()=>__audioStarts.filter(x=>!x.offline));assert.equal(starts.length,1,'normal playback must not duplicate sources');
@@ -33,10 +33,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   // the matching position, not restart at the beginning or stay silent.
   await seek(.25);await wait(250);a=await audio();assert(a.playing&&a.rms>.02,'audio silent after mid-clip seek');
   starts=await page.evaluate(()=>__audioStarts.filter(x=>!x.offline));assert.equal(starts.length,2);
-  const actualSeek=await page.evaluate(()=>seq.startBeat);assert(Math.abs(actualSeek-3)<.15,'scrub click jumped when stopping playback');
+  const actualSeek=await page.evaluate(()=>seq.startBeat);assert(Math.abs(actualSeek-info.total*.25)<.15,'scrub click jumped when stopping playback');
   assert(Math.abs(starts.at(-1).offset-(actualSeek*60/info.bpm))<.08,'seek offset incorrect: '+starts.at(-1).offset);
   let bar=await (await page.$('#scrubBar')).boundingBox();await page.mouse.move(bar.x+bar.width*.25,bar.y+bar.height/2);await page.mouse.down();bar=await (await page.$('#scrubBar')).boundingBox();await page.mouse.move(bar.x+bar.width*.5,bar.y+bar.height/2,{steps:5});await page.mouse.up();await wait(150);
-  assert(Math.abs(await page.evaluate(()=>seq.startBeat)-6)<.15,'scrub drag did not follow the moved bar');
+  assert(Math.abs(await page.evaluate(()=>seq.startBeat)-info.total*.5)<.15,'scrub drag did not follow the moved bar');
   await click('#btnPlay');const paused=await page.evaluate(()=>state.playhead);await wait(100);await click('#btnPlay');await wait(200);a=await audio();assert(a.playing&&a.rms>.02,'resume inside clip is silent');
   starts=await page.evaluate(()=>__audioStarts.filter(x=>!x.offline));assert.equal(starts.length,4);assert(Math.abs(starts.at(-1).offset-paused*60/info.bpm)<.08,'resume offset incorrect');
   await click('#btnStop');await wait(200);a=await audio();assert(!a.playing&&a.rms<.001,'stop left audio playing');
@@ -71,12 +71,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const cfg=await page.evaluate(()=>{const c=__advancedPlaylist.audio[0];return {trimStart:c.trimStart,trimEnd:c.trimEnd,rate:c.rate,reverse:c.reverse,loop:c.loop}});
   assert(cfg.trimStart>.1&&cfg.trimEnd<.9&&cfg.rate>1&&cfg.reverse&&cfg.loop,JSON.stringify(cfg));
   await seek(.25);await click('#btnPlay');await wait(250);a=await audio();assert(a.rms>.02,'trimmed/reversed seek silent');
-  starts=await page.evaluate(()=>__audioStarts.filter(x=>!x.offline));const last=starts.at(-1),span=(cfg.trimEnd-cfg.trimStart)*4,expected=4*(1-cfg.trimEnd)+((3*60/info.bpm*cfg.rate)%span);
+  starts=await page.evaluate(()=>__audioStarts.filter(x=>!x.offline));const last=starts.at(-1),span=(cfg.trimEnd-cfg.trimStart)*4,expected=4*(1-cfg.trimEnd)+((info.total*.25*60/info.bpm*cfg.rate)%span);
   assert(Math.abs(last.offset-expected)<.1,`reverse/rate offset ${last.offset} expected ${expected}`);await click('#btnStop');
   // Offline render beginning mid-clip must use the same computed offset.
   const offline=await page.evaluate(async()=>{const c=new OfflineAudioContext(1,44100,44100);__schedulePlaylistAudio(c,c.destination,3,5,60/state.bpm,true);const b=await c.startRendering(),a=b.getChannelData(0);return Math.sqrt(a.slice(2000,18000).reduce((s,x)=>s+x*x,0)/16000)});
   assert(offline>.02,'offline mid-clip render silent');
-  const os=await page.evaluate(()=>__audioStarts.filter(x=>x.offline).at(-1));assert(Math.abs(os.offset-expected)<.1,'offline offset mismatch');
+  const os=await page.evaluate(()=>__audioStarts.filter(x=>x.offline).at(-1));const offlineExpected=4*(1-cfg.trimEnd)+((3*60/info.bpm*cfg.rate)%span);assert(Math.abs(os.offset-offlineExpected)<.1,'offline offset mismatch');
   // One-shot with trim end: the portion after the trimmed region is silent.
   await click('#advAudioDetail [data-k="loop"]');
   const oneShot=await page.evaluate(async()=>{const c=new OfflineAudioContext(1,44100*3,44100);__schedulePlaylistAudio(c,c.destination,0,8,60/state.bpm,true);const b=await c.startRendering(),a=b.getChannelData(0);function rms(i,j){let z=0;for(let n=i;n<j;n++)z+=a[n]*a[n];return Math.sqrt(z/(j-i))}return {early:rms(2000,10000),late:rms(44100*2,44100*2+12000)}});

@@ -1815,6 +1815,7 @@ function wireToolbar() {
     state.loopEnd = Math.min(state.loopEnd, totalBeats());
     if (state.loopEnd <= 0) state.loopEnd = totalBeats();
     state.playhead = clamp(state.playhead, 0, totalBeats());
+    if (window.__refreshPlaylist) window.__refreshPlaylist();
     clampScroll(); requestDraw(); requestLaneDraw();
   });
   $("#master").addEventListener("input", function() {
@@ -2303,15 +2304,8 @@ async function exportWav() {
       const P = L.patch;
       const voices = [];
       const playlistClips = (songMode && window.__playlistClips) ? window.__playlistClips : [];
-      const trackFlags = window.__playlistTrackFlags || [];
-      const notes = (songMode && playlistClips.length) ? playlistClips.filter(function(c) {
-        const f = trackFlags[c.track] || {};
-        return c.layer === li && !c.muted && !f.mute && (!trackFlags.some(function(x) { return x.solo; }) || f.solo);
-      }).reduce(function(all, c) {
-        const end = (c.bar + c.len) * 4;
-        L.notes.forEach(function(n) { if (c.pad != null && PITCH_MAX - n.pitch !== c.pad) return; const nn = Object.assign({}, n, { id: String(n.id) + '_c' + c.id, start: n.start + c.bar * 4 }); if (nn.start < end) { nn.len = Math.min(nn.len, end - nn.start); all.push(nn); } });
-        return all;
-      }, []) : L.notes;
+      const notes = (songMode && playlistClips.length && window.__playlistNotesForLayer)
+        ? window.__playlistNotesForLayer(li) : L.notes;
 
       if (isDrumLayer(L)) {
         notes.forEach(function(n) {
