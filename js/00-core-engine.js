@@ -1643,6 +1643,9 @@ function buildStarter() {
    2. SYNTHESIS ENGINE
    --------------------------------------------------------------- */
 let actx = null;
+// Explicit, session-only live playback option; project data and WAVs stay
+// unchanged. It affects newly created synth voices, not existing voices.
+window.__lowCpuSynthDrive = false;
 function ac() {
   if (!actx) {
     const C = window.AudioContext || window.webkitAudioContext;
@@ -2034,7 +2037,7 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
       curve[i] = (1 + k) * x / (1 + k * Math.abs(x));
     }
     driveNode.curve = curve;
-    driveNode.oversample = "2x";
+    driveNode.oversample = (ctx === actx && window.__lowCpuSynthDrive) ? "none" : "2x";
   }
 
   const mod = normalizeMod(patch.mod);

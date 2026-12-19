@@ -112,8 +112,12 @@
     items.push(["-"]);
     items.push(["UI performance · Auto", function () {
       var p = window.__uiPerformance;
-      toast(p && p.light ? "UI PERFORMANCE · LIGHT · AUTO" : "UI PERFORMANCE · NORMAL · AUTO");
+      toast(p && p.critical ? "UI PERFORMANCE · LIGHT+ · AUTO" : p && p.light ? "UI PERFORMANCE · LIGHT · AUTO" : "UI PERFORMANCE · NORMAL · AUTO");
     }]);
+    items.push(["Low-CPU synth drive · live only", function () {
+      window.__lowCpuSynthDrive = !window.__lowCpuSynthDrive;
+      toast(window.__lowCpuSynthDrive ? "LOW-CPU SYNTH DRIVE ON · NEXT NOTES" : "LOW-CPU SYNTH DRIVE OFF · NEXT NOTES");
+    }, function () { return !!window.__lowCpuSynthDrive; }]);
     items.push(["Typing keyboard to piano", function () { click("btnKeys"); }]);
     items.push(["Metronome", function () { click("btnMetro"); }]);
     items.push(["-"]);
@@ -184,6 +188,17 @@
         var mi = document.createElement("div");
         mi.className = "mi";
         mi.textContent = it[0];
+        if (it[2]) {
+          mi.tabIndex = 0;
+          mi.setAttribute("role", "checkbox");
+          mi.setAttribute("aria-checked", it[2]() ? "true" : "false");
+          mi.textContent += it[2]() ? " · ON" : " · OFF";
+          mi.title = "Reduces synth drive oversampling for new live notes. May change sound; WAV export remains full quality.";
+          mi.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); mi.click(); anchor.focus(); }
+            else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePanel(); anchor.focus(); }
+          });
+        }
         mi.addEventListener("click", function () {
           closePanel();
           try { it[1](); } catch (err) { console.error(err); }
@@ -213,6 +228,10 @@
         b.classList.add("on");
         if (name === "TOOLS") { openMain(b); return; }
         openPanel(name, b);
+        if (name === "OPTIONS" && e.detail === 0) {
+          var option = panel.querySelector('[role="checkbox"]');
+          if (option) option.focus();
+        }
       });
       mb.appendChild(b);
     });

@@ -839,7 +839,7 @@ function tick(now) {
     }
     // In the light profile only the automatic playhead redraw is capped;
     // explicit edits still request their own immediate redraw.
-    if (!window.__uiPerformance || !window.__uiPerformance.light || now - lastPlaybackPaint >= 40) {
+    if (!window.__uiPerformance || !window.__uiPerformance.light || now - lastPlaybackPaint >= (window.__uiPerformance.critical ? 80 : 40)) {
       dirtyRoll = true;
       dirtyLane = true;
       lastPlaybackPaint = now;

@@ -18,11 +18,19 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    const chooser=page.waitForFileChooser();await click('[data-adv="audio"]');await(await chooser).accept([wav]);await page.waitForFunction(()=>__advancedPlaylist.audio.length===1);await click('#trModeSeg [data-tmode="song"]');await page.evaluate(()=>{const original=Element.prototype.querySelector;Element.prototype.querySelector=function(sel){if(sel==='.meter i'&&this.classList.contains('mixStrip'))__meterPaints++;return original.call(this,sel)}});
    await click('#btnPlay');let sound=0;for(let i=0;i<12;i++){await wait(90);sound=Math.max(sound,await page.evaluate(()=>{const a=new Float32Array(masterAnalyser.fftSize);masterAnalyser.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)}))}assert(sound>.001,'playback audio not present');
    await page.evaluate(()=>{__visPaints=0;__rollPaints=0;__meterPaints=0});await wait(1100);const stats=await page.evaluate(()=>({vis:__visPaints,roll:__rollPaints,meter:__meterPaints}));assert.equal(stats.roll,0,'closed piano roll should not redraw');assert(stats.meter>2,'visible mixer meter should update');
+   // Feed sustained 25fps samples to the real profile controller; loading,
+   // playback and all window actions use real mouse input. Check both normal
+   // and already-light devices can reduce work further under sustained load.
+   await page.evaluate(()=>{const start=performance.now()+5000;for(let t=start;t<start+5600;t+=40)__uiPerformance.frame(t)});
+   assert.equal(await page.evaluate(()=>__uiPerformance.critical),true,'25fps should activate the stronger profile');
+   await page.evaluate(()=>{__visPaints=0;__meterPaints=0});await wait(1100);
+   const adapted=await page.evaluate(()=>({vis:__visPaints,meter:__meterPaints,playing:state.playing}));
+   assert(adapted.playing&&adapted.vis<stats.vis*.7&&adapted.meter<stats.meter*.7,'adaptation did not reduce visual work: '+JSON.stringify({stats,adapted}));
    await click('#mixerView .vwin-x');assert(!(await page.evaluate(()=>__vwin.isOpen('mixer'))));await page.evaluate(()=>__meterPaints=0);await wait(200);assert.equal(await page.evaluate(()=>__meterPaints),0,'closed mixer meter should not update');await click('#viewToggles [data-view="mixer"]');
    await click('#viewToggles [data-view="piano"]');await wait(200);await page.evaluate(()=>__rollPaints=0);await wait(500);assert(await page.evaluate(()=>__rollPaints)>2,'open piano roll must redraw during playback');
    await click('#pianoRollView .vwin-min');await wait(100);await page.evaluate(()=>__rollPaints=0);await wait(350);assert.equal(await page.evaluate(()=>__rollPaints),0,'minimized piano roll should not redraw');
    await click('#pianoRollView .vwin-min');await wait(200);assert(await page.evaluate(()=>__rollPaints)>0,'restoring piano should redraw');
-   await click('#btnStop');await click('#menuBar button[title="OPTIONS menu"]');const option=await page.$$('#menuPanel .mi');let found=false;for(const e of option){if((await e.evaluate(x=>x.textContent)).includes('UI performance')){const r=await e.boundingBox();await page.mouse.click(r.x+r.width/2,r.y+r.height/2);found=true;break}}assert(found);await wait(50);assert((await page.$eval('#toast',e=>e.textContent)).includes(cores<=4?'LIGHT':'NORMAL'),'auto profile status');
+   await click('#btnStop');await click('#menuBar button[title="OPTIONS menu"]');const option=await page.$$('#menuPanel .mi');let found=false;for(const e of option){if((await e.evaluate(x=>x.textContent)).includes('UI performance')){const r=await e.boundingBox();await page.mouse.click(r.x+r.width/2,r.y+r.height/2);found=true;break}}assert(found);await wait(50);assert((await page.$eval('#toast',e=>e.textContent)).includes('LIGHT'),'auto profile status');
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);return stats;
   }finally{await context.close()}
  }

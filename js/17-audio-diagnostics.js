@@ -38,7 +38,9 @@
       outputLatency: ctx && Number.isFinite(ctx.outputLatency) ? ctx.outputLatency : null,
       outputContext: outputContext, outputAge: outputAge,
       visible: !document.hidden, playing: !!state.playing,
-      mode: state.transportMode === 'song' ? 'song' : 'pattern', beat: +state.playhead || 0});
+      mode: state.transportMode === 'song' ? 'song' : 'pattern', beat: +state.playhead || 0,
+      ui: !window.__uiPerformance ? 'n/a' : window.__uiPerformance.critical ? 'light+' : window.__uiPerformance.light ? 'light' : 'normal',
+      lowCpuDrive: !!window.__lowCpuSynthDrive});
     lastTick = now;
     if (samples.length > maxSamples) samples.shift();
   }
@@ -67,11 +69,11 @@
       'Audio is not recorded. No project names, notes, URLs or device identifiers are included.',
       'Output age is browser timestamp age, not a measurement of audible sound.',
       '', 'SAMPLES (relative seconds; latency in ms; audio/output clocks in seconds)',
-      'time | interval ms | context | audio clock | output clock | output age ms | base latency ms | output latency ms | sample rate | visible | playing | mode | beat'];
+      'time | interval ms | context | audio clock | output clock | output age ms | base latency ms | output latency ms | sample rate | visible | playing | mode | beat | UI profile | low-CPU synth drive'];
     samples.forEach(s => lines.push([seconds(s.t), number(s.interval, 0), s.context, number(s.clock, 3),
       number(s.outputContext, 3), number(s.outputAge, 1), number(s.baseLatency === null ? null : s.baseLatency * 1000, 1),
       number(s.outputLatency === null ? null : s.outputLatency * 1000, 1), number(s.sampleRate, 0),
-      s.visible ? 'yes' : 'no', s.playing ? 'yes' : 'no', s.mode, number(s.beat, 2)].join(' | ')));
+      s.visible ? 'yes' : 'no', s.playing ? 'yes' : 'no', s.mode, number(s.beat, 2), s.ui, s.lowCpuDrive ? 'on' : 'off'].join(' | ')));
     lines.push('', 'LAG EVENTS (relative seconds; frame/main-thread observations only)');
     if (!lagEvents.length) lines.push('none recorded');
     else lagEvents.forEach(e => lines.push(seconds(e.t) + ' | ' + e.reason));
