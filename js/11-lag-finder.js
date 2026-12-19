@@ -42,8 +42,8 @@
       badge.title = "Lag detected — click to dismiss";
       badge.innerHTML =
         "<b>OOF \u2014 LAG SPIKE!</b>" +
-        "<span>Not the DAW. It\u2019s the load.</span>" +
-        "<u>How to fix it: README in the Repo!</u>" +
+        "<span>Playback or display may be under load.</span>" +
+        "<u>See README for performance notes.</u>" +
         '<i id="lagFound">Found: \u2026</i>';
       document.body.appendChild(badge);
       badge.addEventListener("click", hide);

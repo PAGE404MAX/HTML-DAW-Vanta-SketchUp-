@@ -1762,19 +1762,41 @@ function fxActive(fx) {
   return Object.keys(fx).some(function(k) { return fx[k] && fx[k].on; });
 }
 
+// One stable input per context and patch. Disabled racks remain a plain gain;
+// allocate the expensive effects only if a voice actually needs them. The same
+// rack is shared by offline voices, just as it is during live playback.
 function fxBus(ctx, patch, out) {
-  const fx = patch.fx || defaultFX();
-  // an offline context must never reuse a live bus
-  const live = (typeof ac === "function") && ctx === ac();
-  if (live && fxBuses) {
-    const hit = fxBuses.get(patch);
-    if (hit && hit.ctx === ctx) {
-      if (out && hit.out !== out) { try { hit.sum.disconnect(); } catch (e) {} hit.sum.connect(out); hit.out = out; }
-      updateFXBus(hit, fx);
-      return hit.input;
-    }
+  let byPatch = fxBuses.get(ctx);
+  if (!byPatch) { byPatch = new WeakMap(); fxBuses.set(ctx, byPatch); }
+  let holder = byPatch.get(patch);
+  if (!holder) {
+    const input = ctx.createGain();
+    holder = { input: input, out: out || null, rack: null, key: null };
+    if (out) input.connect(out);
+    byPatch.set(patch, holder);
   }
+  if (holder.out !== out) {
+    const output = holder.rack ? holder.rack.sum : holder.input;
+    try { output.disconnect(); } catch (e) {}
+    if (out) output.connect(out);
+    holder.out = out;
+  }
+  const fx = patch.fx || defaultFX();
+  if (!holder.rack && fxActive(fx)) {
+    const rack = buildFXBus(ctx, patch, holder.out, fx);
+    try { holder.input.disconnect(); } catch (e) {}
+    holder.input.connect(rack.input);
+    holder.rack = rack;
+    holder.key = JSON.stringify(fx) + ':' + state.bpm;
+  } else if (holder.rack) {
+    // Do not enqueue dozens of identical AudioParam events for every note.
+    const key = JSON.stringify(fx) + ':' + state.bpm;
+    if (holder.key !== key) { updateFXBus(holder.rack, fx); holder.key = key; }
+  }
+  return holder.input;
+}
 
+function buildFXBus(ctx, patch, out, fx) {
   const input = ctx.createGain();
   const sum = ctx.createGain();
   let node = input;
@@ -1856,7 +1878,6 @@ function fxBus(ctx, patch, out) {
   const revDry = ctx.createGain(), revWet = ctx.createGain();
   const pre = ctx.createDelay(0.2);
   const conv = ctx.createConvolver();
-  conv.buffer = makeImpulse(ctx, 1.8, 0.55, 2.4);
   revIn.connect(revDry); revDry.connect(revOut);
   revIn.connect(pre); pre.connect(conv); conv.connect(revWet); revWet.connect(revOut);
 
@@ -1886,9 +1907,8 @@ function fxBus(ctx, patch, out) {
     comp: { node: comp, makeup: makeup, wet: compWet, dry: compDry }
   };
   if (out) sum.connect(out);
-  if (live && fxBuses) fxBuses.set(patch, bus);
   updateFXBus(bus, fx);
-  return input;
+  return bus;
 }
 
 function makeImpulse(ctx, seconds, damp, decay) {

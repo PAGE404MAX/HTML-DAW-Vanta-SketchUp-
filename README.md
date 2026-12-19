@@ -27,6 +27,8 @@ In SONG mode, a pattern clip automatically repeats on its track through the song
 
 This also applies to existing projects: if a track was intended to become silent before the end of the song, place a later empty pattern on that track (or mute the track). The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/playlist-repeat.test.js`.
 
+Synth effects racks are allocated only when an effect is enabled, and voices share a rack per patch and audio context, including during WAV export. The optional real-mouse workload regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/audio-workload.test.js`. The lag warning reports frame or main-thread delays; it cannot identify their cause or diagnose audio dropouts.
+
 ## Playlist ruler and automatic UI performance
 
 Click the Playlist ruler to seek. Dragging it no longer creates a loop. Previously saved song-loop selections still play and can be cleared by right-clicking the Playlist ruler; the piano roll's own loop controls are unchanged.
