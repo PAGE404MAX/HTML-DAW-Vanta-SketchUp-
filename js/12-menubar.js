@@ -109,6 +109,10 @@
       });
     }
     items.push(["-"]);
+    items.push(["UI performance · Auto", function () {
+      var p = window.__uiPerformance;
+      toast(p && p.light ? "UI PERFORMANCE · LIGHT · AUTO" : "UI PERFORMANCE · NORMAL · AUTO");
+    }]);
     items.push(["Typing keyboard to piano", function () { click("btnKeys"); }]);
     items.push(["Metronome", function () { click("btnMetro"); }]);
     items.push(["-"]);

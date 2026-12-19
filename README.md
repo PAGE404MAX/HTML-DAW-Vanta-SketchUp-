@@ -21,6 +21,14 @@ The FL-inspired toolbar groups menus and hints at the left, transport and time a
 
 Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **3x OSC** or **SAMPLER** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
 
+## Playlist ruler and automatic UI performance
+
+Click the Playlist ruler to seek. Dragging it no longer creates a loop. Previously saved song-loop selections still play and can be cleared by right-clicking the Playlist ruler; the piano roll's own loop controls are unchanged.
+
+Vanta automatically reduces visual refresh work on devices that report a small number of processor threads or low device memory, or after sustained slow frames. It returns to the normal profile after a sustained recovery when the device hints allow it. The light profile updates the visualizer, mixer meters and automatic piano-roll playback redraw less often; closed or minimized piano rolls and mixers also skip unnecessary drawing. Audio scheduling, sound quality, project data and direct editing are unchanged. Browser-provided hints and local frame timing stay in the page: Vanta does not scan your files or send device data anywhere. Some browsers do not expose device memory, so the runtime observation still works without it. **Options → UI performance · Auto** shows the current profile. This can reduce UI work, but cannot guarantee smooth playback on every machine.
+
+The optional regressions are `node tests/ui-performance.test.js` and, with Puppeteer/Chromium available, `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/playlist-audio.test.js` and `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/adaptive-ui-browser.test.js`.
+
 ## UI test lab
 
 In the DAW, choose **Options → Open Vanta Debug Fix**. Scroll the picker with the mouse wheel and select an interface or a mixer effect; its interactive copy opens without the surrounding DAW. **BACK** returns to the picker, then to the DAW. The picker discovers registered windows and current mixer effect choices, so it reflects later redesigns rather than relying on static mockups. The original project is not loaded into the copy or changed by it. Copy-side local/session storage is in memory, and its sample-browser IndexedDB persistence is disabled; closing or resetting the copy discards its changes. Explicit file imports/exports still use the browser's normal file dialogs.
