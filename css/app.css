@@ -1747,3 +1747,15 @@ body #vantaOverflowPanel button:focus-visible,body #vantaOverflowPanel select:fo
 #rackAddMenu button span{margin-top:3px;color:var(--dim);font-size:8px}
 #rackAddMenu button:hover,#rackAddMenu button:focus-visible{background:var(--sel);border-color:var(--line3);color:var(--btnHoverTxt)}
 #rackAdd:focus-visible,#rackAddMenu button:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}
+
+/* Local, non-modal diagnostic: leave transport and editing accessible. */
+#audioDiagnostics{position:fixed;z-index:1400;right:16px;top:92px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 108px);overflow:auto;padding:12px;background:var(--panel);color:var(--txt);border:1px solid var(--line3);box-shadow:0 8px 28px var(--shadow);font:11px/1.5 ui-monospace,monospace}
+#audioDiagnostics[hidden]{display:none}
+#audioDiagnostics header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2);padding-bottom:6px}
+#audioDiagnostics h2{font:700 12px ui-monospace,monospace;letter-spacing:.08em;color:var(--hi);margin:0}
+#audioDiagnostics p{margin:8px 0}
+#audioDiagnostics .audioDiagPrivacy{color:var(--dim)}
+#audioDiagnostics .audioDiagButtons{display:flex;gap:5px;flex-wrap:wrap}
+#audioDiagnostics button{min-height:28px;font:700 10px ui-monospace,monospace}
+#audioDiagnostics label{display:block;color:var(--dim);font-size:10px;margin:8px 0 4px}
+#audioDiagReport{display:block;width:100%;height:130px;resize:vertical;background:var(--field);color:var(--txt);border:1px solid var(--line2);font:10px/1.4 ui-monospace,monospace}

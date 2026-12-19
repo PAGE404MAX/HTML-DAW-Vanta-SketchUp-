@@ -99,6 +99,7 @@
     var items = [];
     if (!window.__isDebugCopy) {
       items.push(["Open Vanta Debug Fix", function () { if (window.__openDebugLab) window.__openDebugLab(); }]);
+      items.push(["Audio diagnostic…", function () { if (window.__audioDiagnostics) window.__audioDiagnostics.open(); }]);
       items.push(["-"]);
     }
     if (typeof THEMES !== "undefined" && Array.isArray(THEMES)) {
