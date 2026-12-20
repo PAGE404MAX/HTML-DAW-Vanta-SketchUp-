@@ -2000,6 +2000,33 @@ function updateFXBus(bus, fx) {
   set(bus.comp.dry.gain, (K.on && K.mix > 0.999) ? 0 : (K.on ? 1 - K.mix : 1));
 }
 
+// Finished live synth graphs can remain connected until browser GC, keeping
+// drive processing alive between plays. Drain one shared queue on audio time
+// so a suspended context cannot lose a tail while its clock is paused.
+const finishedSynthVoices = [];
+let finishedSynthTimer = null;
+function queueFinishedSynthVoice(ctx, output, filter) {
+  // Leave the voice's own filter ringing well beyond its envelope. Shared FX
+  // buses remain connected, so delay/reverb tails are not disconnected here.
+  const q = Math.max(0.0001, Number(filter.Q.value) || 0.0001);
+  // Low/high-pass Q is expressed in dB in Web Audio; retain whichever
+  // interpretation gives the longer decay, including unusual imported values.
+  const effectiveQ = filter.type === "lowpass" || filter.type === "highpass" ? Math.max(q, Math.pow(10, q / 20)) : q;
+  const hz = Math.max(1, Math.min(20, Number(filter.frequency.value) || 1));
+  const tail = Math.max(2, 2 * effectiveQ * Math.log(10000) / (2 * Math.PI * hz));
+  finishedSynthVoices.push({ctx: ctx, output: output, at: ctx.currentTime + tail});
+  if (finishedSynthTimer) return;
+  finishedSynthTimer = setInterval(function() {
+    for (let i = finishedSynthVoices.length - 1; i >= 0; i--) {
+      const item = finishedSynthVoices[i];
+      if (item.ctx.state !== "closed" && item.ctx.currentTime < item.at) continue;
+      try { item.output.disconnect(); } catch (e) {}
+      finishedSynthVoices.splice(i, 1);
+    }
+    if (!finishedSynthVoices.length) { clearInterval(finishedSynthTimer); finishedSynthTimer = null; }
+  }, 250);
+}
+
 function delaySeconds(sync, bpm, free) {
   const spb = 60 / (bpm || 120);
   if (!sync || sync === "free") return free;
@@ -2265,6 +2292,16 @@ function createVoice(ctx, out, patch, pitch, when, opts) {
     const t = whenParam != null ? whenParam : ctx.currentTime;
     try { v.filt.frequency.setValueAtTime(clamp(hz, 20, 20000), t); } catch (e) {}
   };
+  // An oscillator fires ended only after its scheduled stop (including glide
+  // extensions). Wait for every source; do not alter OfflineAudioContext WAVs.
+  if (ctx === actx && oscs.length) {
+    let remaining = oscs.length;
+    oscs.forEach(function(c) {
+      c.src.addEventListener("ended", function() {
+        if (--remaining === 0) queueFinishedSynthVoice(ctx, panner, filt);
+      }, { once: true });
+    });
+  }
   return v;
 }
 
