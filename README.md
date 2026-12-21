@@ -19,7 +19,7 @@ The FL-inspired toolbar groups menus and hints at the left, transport and time a
 
 ## Add instruments
 
-Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **3x OSC**, **SAMPLER**, or **SLICER** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
+Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **3x OSC**, **SAMPLER**, **SLICER**, or **CHIPBOX** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
 
 ## Slicer and master visualizer
 
@@ -30,6 +30,14 @@ Click the waveform to select a region and position the cursor, double-click or *
 Open **View → Master Visualizer** for a floating analysis-only display of the post-master output. Oscilloscope, spectrum, true stereo vectorscope and peak meter are joined by Orbit and Particles creative modes. It does not process the audible output; it stops drawing while closed or minimized and follows Vanta's reduced visual-refresh profile. The existing compact toolbar visualizer remains available. This is a Vanta implementation inspired by slicing and visualization workflows, not a full Slicex or Wave Candy clone.
 
 Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/slicer-visualizer.test.js`.
+
+## CHIPBOX instruments
+
+Add **CHIPBOX** from the Channel Rack, or select **CHIPBOX** in an instrument window. Its compact instrument selector offers nine [BeepBox](https://www.beepbox.co/)-inspired families: chip wave, pulse width, supersaw, harmonics, picked string, spectrum, FM, noise, and drumset. The applicable controls appear for the selected family, alongside a filter and amplitude envelope. Harmonics and spectrum each have eight adjustable levels; FM is a simplified two-operator instrument. The spectrum instrument here is pitched rather than a full BeepBox spectrum editor.
+
+CHIPBOX drumset plays a synthesized kick on C, snare on D, tom on A and hi-hat on the other notes, repeating each octave. It is a compact four-sound kit, not BeepBox's editable per-note drum spectrum. The string is a short synthesized pluck; the noise instrument offers white, pink-style, and metallic noise. These are Vanta implementations inspired by BeepBox, not its original engine, presets, or an exact recreation. **AUDITION C4** tests the current sound; use the piano roll or MIDI browser to play other notes. The existing preset menu can save and rename custom sounds. Instrument settings are stored in project JSON and work with mixer routing, effects, transport and WAV export.
+
+Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/chipbox.test.js`.
 
 ## Mood chord generator
 
@@ -128,6 +136,7 @@ The application remains dependency-free. The DAW regression tests default to the
 - `js/10-side-browser.js` — left browser engine: folder import, IndexedDB persistence, inline waveform previews, drag-to-pad.
 - `js/11-lag-finder.js` — lag monitor (frame drops, long tasks, event-loop stalls) + the themed bottom-left sticker.
 - `js/16-debug-lab.js` — isolated interactive test copy and mixer audition loop.
+- `js/22-chipbox.js` — compact BeepBox-inspired instrument families using Web Audio.
 - `js/18-chord-generator.js` — mood-filtered chord suggestions, audition and non-destructive roll preview.
 - `js/19-midi-browser.js` — local MIDI file browser, piano-roll preview and isolated three-second audition.
 
