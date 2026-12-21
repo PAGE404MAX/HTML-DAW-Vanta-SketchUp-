@@ -2156,6 +2156,7 @@ function loadProject(e) {
         });
       });
       if (window.__restoreSamplerData) window.__restoreSamplerData();
+      if (window.__prepareSlicer) window.__prepareSlicer().then(function () { if (window.__syncSlicerUI) window.__syncSlicerUI(); }).catch(function () { toast("SLICER SAMPLE COULD NOT BE DECODED"); });
       // drum rack (sample files cannot be embedded; users re-load them)
       state.drums = [];
       const saved = Array.isArray(d.drums) ? d.drums : [];
@@ -2274,6 +2275,7 @@ async function exportWav() {
   btn.disabled = true;
   await new Promise(function(r) { setTimeout(r, 30); });
   try {
+    if (window.__prepareSlicer) await window.__prepareSlicer();
     const sr = 44100;
     const spb = 60 / state.bpm;
     // SONG bounces the whole project from bar 1, PATTERN bounces the working section

@@ -20,9 +20,9 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
     await page.setViewport({ width: 1600, height: 1000 });
     await page.goto(url, { waitUntil: 'networkidle2' });
-    await page.waitForFunction(() => window.__vwinBooted);
+    await page.waitForFunction(() => window.__vwinBooted && __vwin.def('mastervis'));
     const ids = await page.evaluate(() => __vwin.ids());
-    assert.deepEqual(ids, ['playlist', 'channel', 'mixer', 'trackeq', 'piano', 'synth', 'drum', 'fx']);
+    assert.deepEqual(ids, ['playlist', 'channel', 'mixer', 'trackeq', 'piano', 'synth', 'drum', 'fx', 'mastervis']);
     const dirs = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
     for (const id of ids) {
       for (const dir of dirs) {
@@ -70,7 +70,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       assert.equal(end.h, start.minH, id + ' min height');
       assert.equal(end.x, 100, id + ' left anchor'); assert.equal(end.y, 80, id + ' top anchor');
     }
-    console.log('All eight windows respect minimum dimensions and anchors');
+    console.log('All windows respect minimum dimensions and anchors');
     // Check drum content follows its frame, and actual pads remain clickable.
     await page.evaluate(() => { __vwin.ids().forEach(i => __vwin.close(i)); });
     async function click(selector) {
@@ -104,7 +104,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     await wait(350);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('vanta-winlayout-v1')));
     assert(saved.drum && saved.drum.w > 0 && saved.drum.h > 0);
-    await page.reload({ waitUntil: 'networkidle2' }); await page.waitForFunction(() => window.__vwinBooted);
+    await page.reload({ waitUntil: 'networkidle2' }); await page.waitForFunction(() => window.__vwinBooted && __vwin.def('mastervis'));
     assert.equal(await page.evaluate(() => __vwin.rect('drum').w), saved.drum.w);
     // Old projects without custom presets or the newer modulation field still load.
     const legacy = await page.evaluate(() => {

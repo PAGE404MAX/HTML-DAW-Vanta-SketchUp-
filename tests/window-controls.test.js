@@ -19,7 +19,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   try {
     await page.setViewport({width:1600,height:1000});
     await page.goto(url,{waitUntil:'networkidle2'});
-    await page.waitForFunction(()=>window.__vwin && __vwin.ids().length===8);
+    await page.waitForFunction(()=>window.__vwin && __vwin.ids().length>=8);
     for(const id of await page.evaluate(()=>__vwin.ids())) {
       await only(id);
       const selector=await page.evaluate(id=>'#'+__vwin.def(id).el.id,id);
@@ -75,11 +75,11 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     await click(sel+' .vwin-max');assert.deepEqual(await rect(sel),expanded);
     // Both modes and the normal rectangle survive reload.
     await click(sel+' .vwin-max');await wait(350);await page.reload({waitUntil:'networkidle2'});
-    await page.waitForFunction(()=>window.__vwin&&__vwin.ids().length===8);
+    await page.waitForFunction(()=>window.__vwin&&__vwin.ids().length>=8);
     assert.deepEqual(await rect(sel),await rect('#stage'),'maximized persisted');
     await click(sel+' .vwin-max');assert.deepEqual(await rect(sel),expanded,'restorable rect persisted');
     await click(sel+' .vwin-min');await wait(350);await page.reload({waitUntil:'networkidle2'});
-    await page.waitForFunction(()=>window.__vwin&&__vwin.ids().length===8);
+    await page.waitForFunction(()=>window.__vwin&&__vwin.ids().length>=8);
     assert.equal((await rect(sel)).h,26,'minimized persisted');
     await click(sel+' .vwin-min');assert.deepEqual(await rect(sel),expanded);
     // Restoring after a large viewport shrink keeps the title-bar actions reachable.

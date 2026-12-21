@@ -2870,6 +2870,9 @@ function snapshot() {
     drumSong: { mode: S.mode, current: S.current, patterns: S.patterns, arrangement: S.arrangement },
     advanced: window.__snapshotAdvanced ? window.__snapshotAdvanced() : null,
     drums: state.drums.map(function(d) { return { name: d.name, src: d.src, gain: d.gain, pan: d.pan, pitch: d.pitch, muted: d.muted, fileName: d.fileName, mixerInsert: d.mixerInsert || 0 }; })
+  }, function(key, value) {
+    if (key === "data" && typeof value === "string" && Array.isArray(this.slices) && window.__slicerHistoryEncode) return window.__slicerHistoryEncode(value);
+    return value;
   });
 }
 /* Call BEFORE mutating: remembers the state the user is about to leave.
@@ -2900,7 +2903,10 @@ function resetHistory() {
   hist.index = 0;
 }
 function restore(s) {
-  const d = JSON.parse(s);
+  const d = JSON.parse(s, function(key, value) {
+    if (key === "data" && value && typeof value === "object" && value.__vantaSlicerSample && window.__slicerHistoryDecode) return window.__slicerHistoryDecode(value);
+    return value;
+  });
   state.layers = d.layers;
   state.active = clamp(d.active, 0, state.layers.length - 1);
   if (d.transportMode) state.transportMode = d.transportMode;

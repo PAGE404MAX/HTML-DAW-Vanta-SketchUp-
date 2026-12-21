@@ -86,7 +86,8 @@
       ["Zoom In", function () { click("zoomIn"); }],
       ["Zoom Out", function () { click("zoomOut"); }],
       ["Fit Zoom", function () { click("zoomReset"); }],
-      ["Visualizer mode (V)", function () { click("visMode"); }]
+      ["Visualizer mode (V)", function () { click("visMode"); }],
+      ["Master Visualizer…", function () { if (window.__openMasterVisualizer) window.__openMasterVisualizer(); }, null, "mastervis"]
     ],
     OPTIONS: null,   /* filled from THEMES below */
     TOOLS: "__MAIN__",  /* opens the existing #mainMenu (LEVEL / LAYER, piano tools, themes…) */
@@ -189,8 +190,8 @@
         var mi = document.createElement("div");
         mi.className = "mi";
         mi.textContent = it[0];
-        if (it[3] === "chordgen") {
-          mi.tabIndex = 0; mi.setAttribute("role", "button"); mi.dataset.menuAction = "chordgen";
+        if (it[3] === "chordgen" || it[3] === "mastervis") {
+          mi.tabIndex = 0; mi.setAttribute("role", "button"); mi.dataset.menuAction = it[3];
           mi.addEventListener("keydown", function (e) {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); anchor.focus(); mi.click(); }
             else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePanel(); anchor.focus(); }

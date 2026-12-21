@@ -19,7 +19,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function seek(f){await click('#scrubBar',f);await wait(100)}
  try{
   await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});
-  await page.waitForFunction(()=>window.__vwin?.ids().length===8&&document.querySelector('[data-adv="audio"]'));
+  await page.waitForFunction(()=>window.__vwin?.ids().length>=8&&document.querySelector('[data-adv="audio"]'));
   // Silence starter instruments so the analyser measures the imported file only.
   await page.evaluate(()=>state.layers.forEach(l=>l.muted=true));
   await click('#viewToggles [data-view="playlist"]');const chooser=page.waitForFileChooser();await click('[data-adv="audio"]');await(await chooser).accept([wav]);
