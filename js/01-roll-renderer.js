@@ -261,6 +261,25 @@ function drawRoll() {
   });
   ctx.restore();
 
+  // Chord suggestions are a non-interactive overlay, never part of the note
+  // model or hit testing. They disappear when the generator is dismissed.
+  if (!drumMode && window.__chordGenerator) {
+    const ghosts = window.__chordGenerator.preview();
+    if (ghosts.length) {
+      ctx.save(); ctx.beginPath(); ctx.rect(ks, top, w - ks, h - top); ctx.clip();
+      ctx.globalAlpha = 0.55; ctx.setLineDash([3, 2]); ctx.lineWidth = 1;
+      ghosts.forEach(function(n) {
+        const x = beatsToX(n.start), y = pitchToY(n.pitch), wd = Math.max(2, n.len * pbz);
+        if (x + wd < ks || x > w || y + rowH < top || y > h) return;
+        const st = noteStyle(n, false);
+        ctx.fillStyle = st.fill; ctx.strokeStyle = st.stroke;
+        ctx.fillRect(Math.round(x), Math.round(y) + 1, Math.round(wd), rowH - 2);
+        ctx.strokeRect(Math.round(x) + .5, Math.round(y) + 1.5, Math.max(1, Math.round(wd) - 1), rowH - 3);
+      });
+      ctx.restore();
+    }
+  }
+
   // ---- slide guides (FL-style: show the slide region inside the base note and
   //      link it to the slide note below/above, so the overlap is obvious)
   ctx.save();

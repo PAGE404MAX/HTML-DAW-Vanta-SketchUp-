@@ -748,6 +748,7 @@ function runCmd(cmd) {
     case "legato": toolLegato(); break;
     case "chop": toolChop(); break;
     case "chord": toolStrum(); break;
+    case "chordgen": if (window.__chordGenerator) window.__chordGenerator.open(); break;
     case "up1": transpose(1); break;
     case "dn1": transpose(-1); break;
     case "up12": transpose(12); break;

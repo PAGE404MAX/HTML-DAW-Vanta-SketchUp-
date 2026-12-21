@@ -1760,3 +1760,21 @@ body #vantaOverflowPanel button:focus-visible,body #vantaOverflowPanel select:fo
 #audioDiagnostics button{min-height:28px;font:700 10px ui-monospace,monospace}
 #audioDiagnostics label{display:block;color:var(--dim);font-size:10px;margin:8px 0 4px}
 #audioDiagReport{display:block;width:100%;height:130px;resize:vertical;background:var(--field);color:var(--txt);border:1px solid var(--line2);font:10px/1.4 ui-monospace,monospace}
+
+/* Non-modal, draggable chord explorer. Ghosts are painted in the piano roll. */
+#chordGenerator{position:fixed;z-index:1350;right:14px;top:90px;width:min(290px,calc(100vw - 28px));max-height:calc(100dvh - 104px);overflow:auto;background:var(--panel);color:var(--txt);border:1px solid var(--line3);box-shadow:0 8px 24px var(--shadow);padding:10px;font:11px/1.4 ui-monospace,monospace}
+#chordGenerator[hidden],#chordGenerator [hidden]{display:none}
+#chordGenerator header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line2);padding-bottom:6px;cursor:move;touch-action:none}
+#chordGenerator h2{margin:0;color:var(--hi);font:700 12px ui-monospace,monospace;letter-spacing:.08em}
+#chordGenerator #cgClose{min-width:28px;min-height:26px;cursor:pointer}
+#chordGenerator .cgHint{margin:8px 0;color:var(--txt)}
+#chordGenerator label,#chordGenerator .cgListLabel{display:block;margin:7px 0 3px;color:var(--hi);font-size:10px;letter-spacing:.04em}
+#chordGenerator select{display:block;box-sizing:border-box;width:100%;min-height:27px;background:var(--field);color:var(--hi);border:1px solid var(--line3);font:11px ui-monospace,monospace}
+#cgChoices{display:flex;flex-direction:column;max-height:116px;overflow:auto;gap:2px;padding:2px;border:1px solid var(--line2);background:var(--field)}
+#cgChoices button{text-align:left;min-height:26px;padding:4px 6px;color:var(--hi);background:var(--panel);border:1px solid var(--line2);font:10px ui-monospace,monospace}
+#cgChoices button[aria-pressed="true"]{background:var(--accentSoft);color:var(--accentTxt2);border-color:var(--red)}
+#cgChoices button:disabled{opacity:.5}
+#chordGenerator :is(button,select):focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+#chordGenerator #cgStatus{min-height:2.8em;margin:7px 0;color:var(--txt)}
+#chordGenerator .cgActions{display:flex;gap:4px}
+#chordGenerator .cgActions button{flex:1;min-height:29px;font:700 10px ui-monospace,monospace}
