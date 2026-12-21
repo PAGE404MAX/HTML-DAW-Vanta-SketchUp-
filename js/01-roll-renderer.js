@@ -840,7 +840,7 @@ let lastFollow = 0, lastPlaybackPaint = 0;
 function tick(now) {
   if (window.__uiPerformance) window.__uiPerformance.frame(now);
   // flush any pending undo checkpoint once the pointer is idle
-  if (hist.pending !== null && !drag) commitHistory();
+  if (hist.pending !== null && !drag && !window.__slicerEditing) commitHistory();
   // follow playhead
   if (state.playing) {
     const ph = currentPlayhead();

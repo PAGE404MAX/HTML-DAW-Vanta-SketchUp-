@@ -13,7 +13,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function add(engine){await closeSynth();await click('#rackAdd');await click('#rackAddMenu [data-add-engine="'+engine+'"]')}
  async function rms(){return page.evaluate(async()=>{const c=new OfflineAudioContext(1,11025,44100),v=createVoice(c,c.destination,layer().patch,72,.01,{vel:1,bypassFX:true});v.release(.18);const b=await c.startRendering(),a=b.getChannelData(0);return Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)})}
  try{
-  await page.setViewport({width:1024,height:800});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__vwin?.ids().length===8&&document.querySelector('#rackAdd'));
+  await page.setViewport({width:1024,height:800});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__vwin?.def('synth')&&document.querySelector('#rackAdd'));
   const initial=await page.evaluate(()=>state.layers.length);
   const pos=await page.evaluate(()=>{let r=document.querySelector('#rackAdd').getBoundingClientRect(),p=document.querySelector('#channelRackView').getBoundingClientRect();return r.left>=p.left&&r.right<=p.right&&r.bottom<=p.bottom});assert(pos,'plus visible in rack');
   await page.$eval('#channelRows',e=>{e.scrollLeft=e.scrollWidth});await click('#rackAdd');assert.equal(await page.$eval('#rackAdd',e=>e.getAttribute('aria-expanded')),'true');await page.keyboard.press('Escape');assert.equal(await page.$eval('#rackAddMenu',e=>e.hidden),true);assert.equal(await page.evaluate(()=>document.activeElement.id),'rackAdd');

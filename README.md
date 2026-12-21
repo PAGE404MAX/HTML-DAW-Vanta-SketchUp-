@@ -19,7 +19,17 @@ The FL-inspired toolbar groups menus and hints at the left, transport and time a
 
 ## Add instruments
 
-Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **3x OSC** or **SAMPLER** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
+Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **3x OSC**, **SAMPLER**, or **SLICER** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
+
+## Slicer and master visualizer
+
+Add **SLICER** from the Channel Rack, or select **SLICER** in an instrument window, then **LOAD SAMPLE**. Mono or stereo files up to 16 MB and two minutes are supported; the browser must be able to decode the format. Samples and slice settings are embedded in project JSON, so larger samples make larger project files. Empty slicers are silent. Projects wait for slicer decoding before WAV export.
+
+Click the waveform to select a region and position the cursor, double-click or **ADD AT CURSOR** to add a marker, drag a marker to move it, and use **DELETE MARKER** or **CLEAR MARKERS** to remove markers. With the waveform focused, arrows move the cursor, Enter adds a marker and Delete removes the selected marker. **GRID × 8** replaces markers with an even grid; **DETECT TRANSIENTS** replaces them with automatically detected attacks (results depend on the material). The first marker is fixed at the start; there are at most 48 slices. Slices map in order from MIDI 60 (C4) upward. Selected regions have pitch, reverse, level, pan and amplitude ADSR controls; **AUDITION** plays the selected region. **SEND SEQUENCE TO PIANO ROLL** adds notes at the sample's original timing using the current project tempo; it does not replace existing notes. Markers and settings are undoable, and the same instrument plays in the transport and WAV export.
+
+Open **View → Master Visualizer** for a floating analysis-only display of the post-master output. Oscilloscope, spectrum, true stereo vectorscope and peak meter are joined by Orbit and Particles creative modes. It does not process the audible output; it stops drawing while closed or minimized and follows Vanta's reduced visual-refresh profile. The existing compact toolbar visualizer remains available. This is a Vanta implementation inspired by slicing and visualization workflows, not a full Slicex or Wave Candy clone.
+
+Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/slicer-visualizer.test.js`.
 
 ## Mood chord generator
 
@@ -91,7 +101,7 @@ Every studio window has minimize, maximize and close buttons in its title bar. M
 
 ## Window resize regression test
 
-The application remains dependency-free. The DAW regression tests default to the root page (set `VANTA_URL` to use a different server); the debug-lab test also exercises the standalone `debug.html` entry (set `VANTA_DEBUG_URL` if needed). An optional browser test exercises all eight floating windows with real mouse drags, minimum sizes, scrolling, drum controls and layout persistence. Serve the app, install `puppeteer-core` separately, and run `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-resize.test.js` (set `VANTA_URL` if the server is not on port 8000).
+The application remains dependency-free. The DAW regression tests default to the root page (set `VANTA_URL` to use a different server); the debug-lab test also exercises the standalone `debug.html` entry (set `VANTA_DEBUG_URL` if needed). An optional browser test exercises the floating windows with real mouse drags, minimum sizes, scrolling, drum controls and layout persistence. Serve the app, install `puppeteer-core` separately, and run `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/window-resize.test.js` (set `VANTA_URL` if the server is not on port 8000).
 
 ## Deploy to GitHub Pages
 
