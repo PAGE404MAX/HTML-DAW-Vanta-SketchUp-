@@ -523,7 +523,23 @@
     var transport = box("flTransport", "Playback controls");
     move("trModeSeg", transport); move("btnPlay", transport); move("btnStop", transport); move("btnRec", transport);
     top.appendChild(transport);
-    var tempo = box("flTempo", "Tempo"); tempo.appendChild(caption("BPM")); move("bpm", tempo); top.appendChild(tempo);
+    var tempo = box("flTempo", "Tempo"); tempo.appendChild(caption("BPM")); move("bpm", tempo);
+    var tap = document.createElement("button"); tap.id = "tapTempo"; tap.type = "button"; tap.textContent = "TAP";
+    tap.title = "Tap quarter notes to set tempo; pause to start over"; tap.setAttribute("aria-label", "Tap tempo");
+    tempo.appendChild(tap); top.appendChild(tempo);
+    tap.addEventListener("keydown", function(e) { if (e.key === " " || e.key === "Enter") e.stopPropagation(); });
+    var taps = [], applyingTap = false, bpmInput = g("bpm");
+    bpmInput.addEventListener("change", function() { if (!applyingTap) taps = []; });
+    tap.addEventListener("click", function() {
+      var now = performance.now();
+      if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
+      taps.push(now); if (taps.length > 5) taps.shift();
+      if (taps.length < 2) { tap.title = "Tap again to set tempo"; return; }
+      var bpm = Math.max(60, Math.min(220, Math.round(60000 * (taps.length - 1) / (now - taps[0]))));
+      bpmInput.value = String(bpm); applyingTap = true;
+      bpmInput.dispatchEvent(new Event("change", { bubbles: true })); applyingTap = false;
+      tap.title = "Tap quarter notes to set tempo; pause to start over";
+    });
     var time = box("flTime", "Song position"); move("timePanel", time); top.appendChild(time);
     var output = box("flOutput", "Output visualizer"); move("miniVis", output); top.appendChild(output);
     move("btnMetro", bottom); move("patternPanel", bottom);

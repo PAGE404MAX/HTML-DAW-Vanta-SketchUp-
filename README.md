@@ -27,6 +27,14 @@ Open **Patterns → Chord Generator** or the piano roll’s **Tools → Chord Ge
 
 **Place Notes** adds only the missing chord tones around the chosen root, preserving its timing, length, velocity and pan. Existing overlapping tones are skipped; choices outside the piano-roll range are disabled rather than clamped. Choose a different root to work on it separately. Each placement is one undo step; closing the tool discards its preview. The floating panel can be dragged by its title. Feelings are starting points, not objective labels. No network service is used. Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/chord-generator.test.js`.
 
+## Tap tempo and audio editing
+
+Tap **TAP** beside BPM on quarter-note beats; after two taps the project tempo follows the average of up to four recent intervals. Pause for two seconds to start a new tap sequence. The project tempo range remains 60–220 BPM.
+
+In the Playlist, use **Slice** and click an audio clip to split it at the selected Playlist snap position. The pieces share the original source non-destructively and can be moved independently. With Pencil selected, drag an audio clip's left or right edge to trim it; dragging the left edge back restores previously trimmed content. Enable **STRETCH** and drag the right edge to change speed and duration instead: pitch changes with speed, like tape. Waveforms follow the clip's source position, reverse, loop and playback rate. Editing is undoable and persists in the project; live playback and WAV use the same source offsets. To avoid interrupting a pre-queued song loop, stop the transport before slicing or dragging audio edges while a song loop is active.
+
+Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/tap-audio-edit.test.js`.
+
 ## Playlist pattern playback
 
 In SONG mode, a pattern clip automatically repeats on its track through the song length, stopping when a later pattern starts on that track. The dashed Playlist blocks show these automatic repeats; explicitly overlapping clips still play together. New pattern clips cover the source pattern's notes, and the song is at least as long as the selected Bars setting. Audio clips keep their own loop settings and are not auto-extended. PAT mode is unchanged. WAV export follows the same pattern repeats as live playback; mute, solo, slip and stretch still apply.
