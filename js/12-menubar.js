@@ -63,6 +63,7 @@
       ["Humanize", function () { run("humanize"); }],
       ["Randomize", function () { run("randomize"); }],
       ["Strum / Chord", function () { run("chord"); }],
+      ["Chord Generator…", function () { if (window.__chordGenerator) window.__chordGenerator.open(); }, null, "chordgen"],
       ["-"],
       ["Flip Vertical", function () { run("flipv"); }],
       ["Flip Horizontal", function () { run("fliph"); }],
@@ -188,6 +189,13 @@
         var mi = document.createElement("div");
         mi.className = "mi";
         mi.textContent = it[0];
+        if (it[3] === "chordgen") {
+          mi.tabIndex = 0; mi.setAttribute("role", "button"); mi.dataset.menuAction = "chordgen";
+          mi.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); anchor.focus(); mi.click(); }
+            else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePanel(); anchor.focus(); }
+          });
+        }
         if (it[2]) {
           mi.tabIndex = 0;
           mi.setAttribute("role", "checkbox");

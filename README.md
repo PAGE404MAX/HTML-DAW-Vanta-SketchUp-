@@ -21,6 +21,12 @@ The FL-inspired toolbar groups menus and hints at the left, transport and time a
 
 Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **3x OSC** or **SAMPLER** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
 
+## Mood chord generator
+
+Open **Patterns → Chord Generator** or the piano roll’s **Tools → Chord Generator**. Select one or more existing root notes, or choose **Match a root pitch** to find notes of that pitch class on the active instrument layer. Choose a specific root occurrence, filter suggestions by feeling, and click a chord. The translucent notes on the roll are only a preview: they are not saved, played by the transport or exported. **Audition** plays the suggestion through the active instrument; **Stop** stops the audition.
+
+**Place Notes** adds only the missing chord tones around the chosen root, preserving its timing, length, velocity and pan. Existing overlapping tones are skipped; choices outside the piano-roll range are disabled rather than clamped. Choose a different root to work on it separately. Each placement is one undo step; closing the tool discards its preview. The floating panel can be dragged by its title. Feelings are starting points, not objective labels. No network service is used. Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/chord-generator.test.js`.
+
 ## Playlist pattern playback
 
 In SONG mode, a pattern clip automatically repeats on its track through the song length, stopping when a later pattern starts on that track. The dashed Playlist blocks show these automatic repeats; explicitly overlapping clips still play together. New pattern clips cover the source pattern's notes, and the song is at least as long as the selected Bars setting. Audio clips keep their own loop settings and are not auto-extended. PAT mode is unchanged. WAV export follows the same pattern repeats as live playback; mute, solo, slip and stretch still apply.
@@ -96,6 +102,7 @@ The application remains dependency-free. The DAW regression tests default to the
 - `js/10-side-browser.js` — left browser engine: folder import, IndexedDB persistence, inline waveform previews, drag-to-pad.
 - `js/11-lag-finder.js` — lag monitor (frame drops, long tasks, event-loop stalls) + the themed bottom-left sticker.
 - `js/16-debug-lab.js` — isolated interactive test copy and mixer audition loop.
+- `js/18-chord-generator.js` — mood-filtered chord suggestions, audition and non-destructive roll preview.
 
 Load order matters — scripts share globals. Do not reorder.
 
