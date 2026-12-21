@@ -8,7 +8,7 @@
      (fill every 2/4, clear, random velocity), live step-column playhead.
    · Playlist: PENCIL / BRUSH / SLICE / MUTE / DELETE tools + zoom buttons.
    · Mixer: fader double-click reset (peak-hold caps live in 04 startMixMeters).
-   · F8 browser drawer: PRESETS (click = apply + audition) / SAMPLES tabs.
+   · F8 browser drawer: KIT / SAMPLES / PRESETS / MIDI tabs.
    · Piano roll: chord STAMP select + SCALE SNAP toggle (drawn notes only).
    · Tools: Arp Up / Arp Down / Staccato / Humanize (wired via 02 runCmd).
    · Undo / Redo buttons in the core bar.
@@ -1053,11 +1053,12 @@ var flbTab = "kit";
   el.innerHTML =
     '<div class="flbHead"><strong>BROWSER</strong><button id="flbClose" title="Close (Esc)">&#10005;</button></div>' +
     '<input id="flbSearch" placeholder="SEARCH&#8230;" spellcheck="false">' +
-    '<div class="flbTabs"><button data-tab="kit" class="on">KIT</button><button data-tab="samples">SAMPLES</button><button data-tab="presets">PRESETS</button></div>' +
+    '<div class="flbTabs"><button data-tab="kit" class="on">KIT</button><button data-tab="samples">SAMPLES</button><button data-tab="presets">PRESETS</button><button data-tab="midi">MIDI</button></div>' +
     '<div id="kitBar"><button id="kitLoad" title="Pick a drum folder — its subfolders become the tree">LOAD FOLDER&#8230;</button>' +
     '<button id="kitClear" title="Clear the folder from the browser">&#10005;</button><span id="kitName">NO FOLDER</span></div>' +
     '<div id="flbList"></div>' +
-    '<div id="kitTree" tabindex="-1"></div>';
+    '<div id="kitTree" tabindex="-1"></div>' +
+    '<section id="midiBrowser" aria-label="MIDI browser" hidden></section>';
   document.body.appendChild(el);
 
   function renderFlBrowser() {
@@ -1065,6 +1066,15 @@ var flbTab = "kit";
     var tree = document.getElementById("kitTree");
     var qEl = document.getElementById("flbSearch");
     var q = ((qEl && qEl.value) || "").trim().toLowerCase();
+    var midi = document.getElementById("midiBrowser"), kitBar = document.getElementById("kitBar");
+    if (midi) midi.hidden = flbTab !== "midi";
+    if (kitBar) kitBar.hidden = flbTab === "midi";
+    if (flbTab === "midi") {
+      if (list) list.classList.add("hidden");
+      if (tree) tree.classList.add("hidden");
+      if (window.__midiBrowse) window.__midiBrowse.render(q);
+      return;
+    }
     if (flbTab === "kit") {
       if (list) list.classList.add("hidden");
       if (tree) tree.classList.remove("hidden");
@@ -1143,6 +1153,8 @@ var flbTab = "kit";
   el.querySelector(".flbTabs").addEventListener("click", function(e) {
     var b = e.target.closest("[data-tab]");
     if (!b) return;
+    if (flbTab === "midi" && b.dataset.tab !== "midi" && window.__midiBrowse) window.__midiBrowse.stop();
+    if (flbTab !== "midi" && b.dataset.tab === "midi" && typeof stopKitPreview === "function") stopKitPreview();
     flbTab = b.dataset.tab;
     el.querySelectorAll(".flbTabs button").forEach(function(x) { x.classList.toggle("on", x === b); });
     renderFlBrowser();
@@ -1153,6 +1165,7 @@ var flbTab = "kit";
   window.__flBrowserOpen = function() { return !el.classList.contains("hidden"); };
   window.__toggleFlBrowser = function(force) {
     var open = (force === undefined) ? el.classList.contains("hidden") : !!force;
+    if (!open && window.__midiBrowse) window.__midiBrowse.stop();
     el.classList.toggle("hidden", !open);
     document.body.classList.toggle("flb-open", open);
     if (open) {
@@ -1170,7 +1183,7 @@ flWhen("#viewToggles", function(vt) {
   var b = document.createElement("button");
   b.id = "btnBrowser";
   b.textContent = "BROWSER [F8]";
-  b.title = "Left sample browser — kit folder, samples & presets (F8)";
+  b.title = "Left browser — kit, samples, presets & MIDI (F8)";
   b.addEventListener("click", function() { if (window.__toggleFlBrowser) window.__toggleFlBrowser(); });
   vt.parentNode.insertBefore(b, vt.nextSibling);
 });

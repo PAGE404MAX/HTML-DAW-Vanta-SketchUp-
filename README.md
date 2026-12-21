@@ -27,6 +27,14 @@ Open **Patterns → Chord Generator** or the piano roll’s **Tools → Chord Ge
 
 **Place Notes** adds only the missing chord tones around the chosen root, preserving its timing, length, velocity and pan. Existing overlapping tones are skipped; choices outside the piano-roll range are disabled rather than clamped. Choose a different root to work on it separately. Each placement is one undo step; closing the tool discards its preview. The floating panel can be dragged by its title. Feelings are starting points, not objective labels. No network service is used. Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/chord-generator.test.js`.
 
+## MIDI browser preview
+
+Open **BROWSER [F8] → MIDI**, choose **LOAD FOLDER** or **FILES**, then select a MIDI file. A miniature piano roll shows the imported notes across the whole file; the shaded portion represents the first three seconds. Click **PREVIEW 3s** to hear those seconds through the currently selected pitched instrument, or **STOP** to end it. The preview is dry (no instrument or mixer effects), does not change the project, and can play while the project transport runs. Muted instruments and empty samplers must be unmuted or loaded first.
+
+Click **IMPORT**, or drag the file onto the piano roll, to use the existing MIDI import: it adds new layers and applies the MIDI tempo rather than placing notes at the drop position. Stop the transport before importing. Folder contents stay local and are kept only for the current browser session. The preview follows the importer's up-to-eight track/channel limit, pitch-range adjustment and single-tempo interpretation; MIDI files up to 2 MB are supported here. For responsiveness, dense three-second previews are limited to 128 notes and 16 simultaneous voices; skipped notes are reported. The visual display shows up to 30,000 notes; larger files are flagged. The full import is not subject to the preview voice limit.
+
+Optional browser regression: `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/midi-browser.test.js`.
+
 ## Tap tempo and audio editing
 
 Tap **TAP** beside BPM on quarter-note beats; after two taps the project tempo follows the average of up to four recent intervals. Pause for two seconds to start a new tap sequence. The project tempo range remains 60–220 BPM.
@@ -111,6 +119,7 @@ The application remains dependency-free. The DAW regression tests default to the
 - `js/11-lag-finder.js` — lag monitor (frame drops, long tasks, event-loop stalls) + the themed bottom-left sticker.
 - `js/16-debug-lab.js` — isolated interactive test copy and mixer audition loop.
 - `js/18-chord-generator.js` — mood-filtered chord suggestions, audition and non-destructive roll preview.
+- `js/19-midi-browser.js` — local MIDI file browser, piano-roll preview and isolated three-second audition.
 
 Load order matters — scripts share globals. Do not reorder.
 
@@ -134,7 +143,7 @@ Notes use a palette-preserving enamel gradient (`fill` → `fill2`), slim 1px ed
 - **Mixer** — peak-hold caps on every meter (white line, ~1.5 s decay); double-click a fader to reset it (volume → unity, pan → center). In **TRACK · EQ**, each effect slot groups its plug-ins under **DISTORTION**, **EQ** and **EFFECTS**; **EMPTY** clears the slot.
 - **Piano-roll tools II** — `Randomize` (`Alt+R` / Tools menu) opens an FL-style dialog with velocity ±, timing ± and pitch ± limits (pitch results snap to the active scale); `Flip Vertical / Flip Horizontal` in the Tools menu; `Ctrl+B` as a second `Ctrl+D` duplicate-after; `Alt+C` chop actually fires now (the menu label existed, the key binding didn't).
 - **Rack & mixer QoL** — `Alt+Z / Alt+U` zip-unzip the channel rack (compact rows, mute/solo stay); `Alt+L` locates the channel routed to the selected mixer insert — from any other view it does the reverse and jumps to the insert for the channel you're editing; while the typing keyboard is armed, Alt shortcuts never trigger a playing note.
-- **F8 browser — left dock** — the search browser now docks on the **left** and pushes the app (and the drum machine) aside instead of overlapping. Three tabs: **KIT** (default), **SAMPLES** (pads — select + preview), **PRESETS** (grouped, click = apply + audition). The KIT tab takes a whole folder of drums (`LOAD FOLDER…` or drop the folder anywhere on it), draws an **inline waveform** in every sample row (decoded in the background, peaks cached), and every row is **draggable onto a drum-machine pad**. The folder is stored in IndexedDB and **comes back after a reload** with no re-picking. Search filters the tree live; `Enter` loads the highlighted hit, `↑/↓` audition. The old embedded drum-machine import (`LOAD KIT…` / `LOAD FILES…` / the in-machine browser column) is gone — the side browser replaced it. `BROWSER [F8]` button next to the view toggles; Esc closes.
+- **F8 browser — left dock** — the search browser now docks on the **left** and pushes the app (and the drum machine) aside instead of overlapping. Four tabs: **KIT** (default), **SAMPLES** (pads — select + preview), **PRESETS** (grouped, click = apply + audition), and **MIDI** (file and note previews). The KIT tab takes a whole folder of drums (`LOAD FOLDER…` or drop the folder anywhere on it), draws an **inline waveform** in every sample row (decoded in the background, peaks cached), and every row is **draggable onto a drum-machine pad**. The folder is stored in IndexedDB and **comes back after a reload** with no re-picking. Search filters the tree live; `Enter` loads the highlighted hit, `↑/↓` audition. The old embedded drum-machine import (`LOAD KIT…` / `LOAD FILES…` / the in-machine browser column) is gone — the side browser replaced it. `BROWSER [F8]` button next to the view toggles; Esc closes.
 - **Piano roll** — `STAMP` select (triad maj/min, dom7, maj7, sus4, power, octave) places whole chords; `SNAP` toggles snapping drawn notes to the highlighted scale (scale highlighting itself is untouched). Tools menu gains **Arp Up / Arp Down / Staccato / Humanize**.
 - **Keys** — `F5` playlist · `F6` channel rack · `F7` piano roll · `F8` browser · `F9` mixer (F1–F8 stay octave keys while the typing keyboard is on) · `Ctrl+R` export WAV. Undo/Redo buttons sit in the core bar.
 
