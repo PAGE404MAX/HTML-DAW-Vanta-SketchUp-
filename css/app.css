@@ -1778,3 +1778,8 @@ body #vantaOverflowPanel button:focus-visible,body #vantaOverflowPanel select:fo
 #chordGenerator #cgStatus{min-height:2.8em;margin:7px 0;color:var(--txt)}
 #chordGenerator .cgActions{display:flex;gap:4px}
 #chordGenerator .cgActions button{flex:1;min-height:29px;font:700 10px ui-monospace,monospace}
+
+/* Compact tap tempo stays beside the existing BPM control. */
+body #toolbar #tapTempo{min-width:30px;padding:0 4px;font:700 9px ui-monospace,monospace}
+body #toolbar #tapTempo:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+#playlistView .advClip.audio .trim-left{position:absolute;left:0;top:0;bottom:0;width:7px;z-index:5;background:currentColor;opacity:.45;cursor:ew-resize}

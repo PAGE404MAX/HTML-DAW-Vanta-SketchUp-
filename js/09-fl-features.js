@@ -656,7 +656,7 @@ flWhen("#playlistView .viewHead", function(head) {
     '<option value="1">LINE</option><option value="1">CELL</option>' +
     '<option value="0.125">1/2</option><option value="0.0625">1/4</option>' +
     '<option value="0.0416666667">1/6</option><option value="0">NONE</option></select>';
-  html += '<button id="plStretchBtn" title="Stretch mode — drag clip edges to time-stretch Audio, Pattern and Automation clips (Shift+M)">STRETCH</button>';
+  html += '<button id="plStretchBtn" title="Stretch mode — drag the right edge to stretch; audio speed and pitch change together (Shift+M)">STRETCH</button>';
   html += '<b style="margin-left:8px">ZOOM</b><button id="plZoomOut" title="Zoom out">&#8722;</button><button id="plZoomIn" title="Zoom in">+</button>';
   bar.innerHTML = html;
   head.appendChild(bar);
@@ -824,6 +824,16 @@ flWhen("#plGrid", function(grid) {
       return;
     }
     if (tool === "pencil") return;
+    var audioEl = e.target.closest(".advClip.audio");
+    if (tool === "slice" && audioEl && window.__sliceAudioClip) {
+      e.stopPropagation(); e.preventDefault(); e.stopImmediatePropagation();
+      var audio = (window.__advancedPlaylist.audio || []).find(function(c) { return c.id === +audioEl.dataset.aid; });
+      if (audio) {
+        var cut = audio.bar + (e.clientX - audioEl.getBoundingClientRect().left) / cellGeom().cw;
+        window.__sliceAudioClip(audio.id, (window.__plSnapQ || function(v) { return v; })(cut));
+      }
+      return;
+    }
     /* slice / mute / delete: block the pencil cell-add inside the grid */
     if (!e.target.closest(".plCell")) return;
     e.stopPropagation(); e.preventDefault(); e.stopImmediatePropagation();
