@@ -158,19 +158,54 @@
       return values;
     }
     window.__masterEQResponse=masterEQResponse;
+    // The graph is the master EQ, so visualize the existing post-EQ master
+    // analyser rather than creating another audio connection or recording audio.
+    let eqSpectrum=null,eqSpectrumVisible=false,eqSpectrumHadSignal=false;
+    let eqCachedResponse=null,eqResponseKey='';
     function renderEQ(){
       const c=document.getElementById('eqCanvas');if(!c)return;
       const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;
       if(r.width&&r.height&&(c.width!==Math.round(r.width*dpr)||c.height!==Math.round(r.height*dpr))){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
       const x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.fillStyle=token('--bg-panel')||token('--panel');x.fillRect(0,0,w,h);
-      if(typeof masterAnalyser!=='undefined'&&masterAnalyser&&state.playing){const sp=new Uint8Array(masterAnalyser.frequencyBinCount);masterAnalyser.getByteFrequencyData(sp);x.fillStyle=token('--dim');x.globalAlpha=.22;for(let k=0;k<Math.min(120,sp.length);k++){const xx=k/120*w,hh=sp[k]/255*h*.68;x.fillRect(xx,h-hh,w/120+1,hh)}x.globalAlpha=1}
+      if(eqSpectrum&&eqSpectrumHadSignal&&masterAnalyser){
+        // Map FFT bins to the same logarithmic 20 Hz–20 kHz axis as the EQ.
+        // Max-pooling avoids losing narrow high-frequency peaks between pixels.
+        const points=Math.min(180,Math.max(64,Math.round(r.width/2))),binHz=masterAnalyser.context.sampleRate/masterAnalyser.fftSize;
+        x.beginPath();x.moveTo(0,h);
+        for(let i=0;i<=points;i++){
+          const lo=20*Math.pow(1000,Math.max(0,(i-.5)/points)),hi=20*Math.pow(1000,Math.min(1,(i+.5)/points));
+          const first=Math.max(1,Math.round(lo/binHz)),last=Math.min(eqSpectrum.length-1,Math.max(first,Math.round(hi/binHz)));
+          let peak=0;for(let k=first;k<=last;k++)peak=Math.max(peak,eqSpectrum[k]);
+          x.lineTo(i/points*w,h-(peak/255)*h*.88);
+        }
+        x.lineTo(w,h);x.closePath();x.fillStyle=token('--accent')||token('--red');x.globalAlpha=.20;x.fill();x.globalAlpha=.55;x.lineWidth=dpr;x.strokeStyle=token('--accent')||token('--red');x.stroke();x.globalAlpha=1;
+      }
       x.strokeStyle=token('--dim');x.globalAlpha=.3;for(let i=0;i<7;i++){let yy=i*h/6;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke()}for(let i=0;i<9;i++){let xx=i*w/8;x.beginPath();x.moveTo(xx,0);x.lineTo(xx,h);x.stroke()}x.globalAlpha=1;
       const toX=f=>Math.log(f/20)/Math.log(1000)*w,toY=g=>(18-g)/36*h;
-      const response=masterEQResponse(Math.min(512,Math.max(100,Math.round(w))));x.strokeStyle=token('--accent')||token('--red');x.lineWidth=2*dpr;x.beginPath();response.forEach((db,i)=>{const xx=i/(response.length-1)*w,yy=toY(Math.max(-18,Math.min(18,db)));if(i)x.lineTo(xx,yy);else x.moveTo(xx,yy)});x.stroke();
+      const responseCount=Math.min(512,Math.max(100,Math.round(w))),responseKey=responseCount+'|'+(actx&&actx.sampleRate||44100)+'|'+eq.bands.map(b=>[b.type,b.f,b.g,b.q].join(',')).join(';');if(!eqCachedResponse||eqResponseKey!==responseKey){eqCachedResponse=masterEQResponse(responseCount);eqResponseKey=responseKey}const response=eqCachedResponse;x.strokeStyle=token('--accent')||token('--red');x.lineWidth=2*dpr;x.beginPath();response.forEach((db,i)=>{const xx=i/(response.length-1)*w,yy=toY(Math.max(-18,Math.min(18,db)));if(i)x.lineTo(xx,yy);else x.moveTo(xx,yy)});x.stroke();
       eq.bands.forEach((b,i)=>{x.beginPath();x.arc(toX(b.f),toY(b.g),7*dpr,0,Math.PI*2);x.fillStyle=token('--accent')||token('--red');x.fill();x.fillStyle=token('--accentTxt2')||'#fff';x.font='bold '+(9*dpr)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,toX(b.f),toY(b.g))});
     }
     window.__renderEQ=renderEQ;
-    let dragBand=-1;const ec=document.getElementById('eqCanvas');ec.addEventListener('pointerdown',e=>{const r=ec.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*ec.width,y=(e.clientY-r.top)/r.height*ec.height;dragBand=eq.bands.reduce((best,b,i)=>{const xx=Math.log(b.f/20)/Math.log(1000)*ec.width,yy=(18-b.g)/36*ec.height;return Math.hypot(xx-x,yy-y)<best.dist?{i,dist:Math.hypot(xx-x,yy-y)}:best},{i:0,dist:Infinity}).i;ec.setPointerCapture(e.pointerId);moveEQ(e)});ec.addEventListener('pointermove',e=>{if(dragBand>=0)moveEQ(e)});ec.addEventListener('pointerup',()=>dragBand=-1);ec.addEventListener('pointercancel',()=>dragBand=-1);ec.addEventListener('wheel',e=>{const r=ec.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*ec.width,y=(e.clientY-r.top)/r.height*ec.height,b=eq.bands.reduce((a,b,i)=>Math.hypot(Math.log(b.f/20)/Math.log(1000)*ec.width-x,(18-b.g)/36*ec.height-y)<a.d?{i,d:Math.hypot(Math.log(b.f/20)/Math.log(1000)*ec.width-x,(18-b.g)/36*ec.height-y)}:a,{i:0,d:1e9});eq.bands[b.i].q=Math.max(.3,Math.min(12,eq.bands[b.i].q*(e.deltaY<0?1.12:.89)));applyEQ();e.preventDefault()},{passive:false});function moveEQ(e){const r=ec.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*ec.width,y=(e.clientY-r.top)/r.height*ec.height,b=eq.bands[dragBand];b.f=Math.max(20,Math.min(20000,20*Math.pow(1000,x/ec.width)));b.g=Math.max(-18,Math.min(18,18-y/ec.height*36));applyEQ()}function applyEQ(){const arr=eq.nodes; // update any existing context graphs
+    const eqCanvas=document.getElementById('eqCanvas');
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(entries=>{eqSpectrumVisible=entries.some(e=>e.isIntersecting&&e.intersectionRect.width>0&&e.intersectionRect.height>0);if(!eqSpectrumVisible){eqSpectrum=null;eqSpectrumHadSignal=false}}).observe(eqCanvas);
+    }else eqSpectrumVisible=true;
+    let eqSpectrumLastDraw=0;
+    setInterval(()=>{
+      if(document.hidden||!eqSpectrumVisible||!eqCanvas.getClientRects().length)return;
+      const now=performance.now(),interval=window.__uiPerformance&&window.__uiPerformance.critical?200:window.__uiPerformance&&window.__uiPerformance.light?100:50;
+      if(now-eqSpectrumLastDraw<interval)return;
+      const analyser=typeof masterAnalyser!=='undefined'&&masterAnalyser;
+      if(!analyser||!actx||actx.state!=='running'){
+        if(eqSpectrumHadSignal){eqSpectrumHadSignal=false;eqSpectrum=null;renderEQ()}
+        return;
+      }
+      if(!eqSpectrum||eqSpectrum.length!==analyser.frequencyBinCount)eqSpectrum=new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(eqSpectrum);
+      const hasSignal=eqSpectrum.some(value=>value>0);
+      if(hasSignal||eqSpectrumHadSignal){eqSpectrumHadSignal=hasSignal;renderEQ();eqSpectrumLastDraw=now}
+    },50);
+    let dragBand=-1;const ec=eqCanvas;ec.addEventListener('pointerdown',e=>{const r=ec.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*ec.width,y=(e.clientY-r.top)/r.height*ec.height;dragBand=eq.bands.reduce((best,b,i)=>{const xx=Math.log(b.f/20)/Math.log(1000)*ec.width,yy=(18-b.g)/36*ec.height;return Math.hypot(xx-x,yy-y)<best.dist?{i,dist:Math.hypot(xx-x,yy-y)}:best},{i:0,dist:Infinity}).i;ec.setPointerCapture(e.pointerId);moveEQ(e)});ec.addEventListener('pointermove',e=>{if(dragBand>=0)moveEQ(e)});ec.addEventListener('pointerup',()=>dragBand=-1);ec.addEventListener('pointercancel',()=>dragBand=-1);ec.addEventListener('wheel',e=>{const r=ec.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*ec.width,y=(e.clientY-r.top)/r.height*ec.height,b=eq.bands.reduce((a,b,i)=>Math.hypot(Math.log(b.f/20)/Math.log(1000)*ec.width-x,(18-b.g)/36*ec.height-y)<a.d?{i,d:Math.hypot(Math.log(b.f/20)/Math.log(1000)*ec.width-x,(18-b.g)/36*ec.height-y)}:a,{i:0,d:1e9});eq.bands[b.i].q=Math.max(.3,Math.min(12,eq.bands[b.i].q*(e.deltaY<0?1.12:.89)));applyEQ();e.preventDefault()},{passive:false});function moveEQ(e){const r=ec.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*ec.width,y=(e.clientY-r.top)/r.height*ec.height,b=eq.bands[dragBand];b.f=Math.max(20,Math.min(20000,20*Math.pow(1000,x/ec.width)));b.g=Math.max(-18,Math.min(18,18-y/ec.height*36));applyEQ()}function applyEQ(){const arr=eq.nodes; // update any existing context graphs
       [actx].forEach(c=>{if(!c)return;const ns=eq.nodes.get(c);if(ns)ns.forEach((n,i)=>{const b=eq.bands[i];n.frequency.setTargetAtTime(b.f,c.currentTime,.012);n.Q.setTargetAtTime(b.q,c.currentTime,.012);n.gain.setTargetAtTime(b.g,c.currentTime,.012)})});document.getElementById('eqRead').textContent=eq.bands.map((b,i)=>(i+1)+': '+Math.round(b.f)+' Hz / '+b.g.toFixed(1)+' dB / Q '+b.q.toFixed(1)).join(' · ');renderEQ()}
     // Playlist clip store; clips are draggable/resizable and preview the source notes.
     const clips=[];const trFlags=Array.from({length:16},()=>({mute:false,solo:false,lock:false,group:false,h:0,name:''}));let clipId=0;let plBars=64,plWin={start:0,end:64};

@@ -8,7 +8,7 @@ Pre-change inspection: 1440×900 and 1920×1080, static server under `/vanta/`, 
 - **Piano Roll:** tools, snap, slide, ghost, ruler, note grid and control lane exist. Existing gutter and alignment regressions pass. **Needs verification:** every requested workflow; no rewrite justified by this audit.
 - **Playlist:** picker, tools, snap, stretch, headers and Behind Clips modes exist; audio and pattern regression tests pass. **Needs verification:** automation stretching, all seven modes, timeline DPR and requested glass appearance.
 - **Mixer:** faders/meters, buttons and maximized dock exist and have browser tests. **Needs work:** pan is a slider, missing stereo/send knobs; keep faders and audio graph intact.
-- **Track/EQ/Inserts:** selected-track effect rack and master EQ response curve exist. **Needs work:** per-band knobs and any per-track EQ (current EQ is explicitly master-only); do not imply otherwise.
+- **Track/EQ/Inserts:** selected-track effect rack, master EQ response curve and live post-EQ master spectrum exist. **Needs work:** per-band knobs and any per-track EQ (current EQ is explicitly master-only); do not imply otherwise.
 - **Vanta Synth:** 3 oscillator sections, waveform choices, presets, osc dials and sound/advanced views exist. **Needs work:** visible 3x OSC labels, inconsistent dial interaction and filter/envelope sliders; requested preset tabs/layout not established.
 - **Sampler:** top rotary row, envelope knobs, sample/ins/misc tabs exist. **Needs work:** other trim/fade sliders and existing dial semantics; sample fallback needs independent verification.
 - **6-unit FX rack:** six functional units with grouped controls. **Needs work:** parameters are horizontal sliders rather than knobs.

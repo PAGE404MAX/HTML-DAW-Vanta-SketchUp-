@@ -25,6 +25,10 @@ Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **VANTA SYN
 
 Shared theme-colored rotary controls are used for the Channel Rack, swing, mixer pan, synthesizer oscillator and envelope/filter controls, six-unit FX rack, and sampler/drum inspector controls. Drag vertically, hold **Shift** while dragging for finer adjustment, use the mouse wheel for small steps, or double-click (or Alt/Ctrl-click) to reset. The hint bar shows the current value. The backing range inputs remain available to keyboard users. The [desktop audit](docs/desktop-audit.md) records remaining gaps and verification limits.
 
+## Master EQ spectrum
+
+The master EQ graph displays a live, post-EQ frequency spectrum behind its response curve whenever its panel is visible. It follows audio playback and live notes, uses the current theme, and stays idle when the EQ is hidden. It is a master-output display, not a per-insert analyser. The spectrum does not change the audio or WAV export.
+
 ## Mixer console
 
 The Mixer uses resizable, FL-inspired channel strips with a vertical volume fader and level meter, pan, and mute/solo/phase switches. Scroll horizontally to reach the remaining inserts; select a strip and open **TRACK · EQ** for its effect slots. When the mixer is maximized, that same rack and the EQ are docked on its right; restoring the mixer returns the rack to its floating window. The seven-band EQ controls the **master output**, not the selected insert. Drag a numbered band to change frequency and gain, and use the mouse wheel over a band to change its width. The curved line shows the combined response of the master EQ filters. The console follows the current theme, and its controls and right-click automation work as before.
