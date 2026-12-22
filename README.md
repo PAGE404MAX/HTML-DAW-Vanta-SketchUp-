@@ -4,7 +4,7 @@ A zero-dependency browser DAW. Pure HTML5 + CSS3 + Web Audio API + Canvas. No bu
 
 ## Preview the next update
 
-The current site remains the default. To try the unfinished update, open **Options → Preview next update**; use the same switch to return. Save your song as JSON before switching. The preview has separate browser storage and does not automatically copy the current site's autosave, settings, or sample-browser data. You can load an exported JSON project in either version; keep your original backup.
+The current site remains the default. To try the unfinished update, open **Help → Preview next update**; use the same switch to return. Save your song as JSON before switching. The preview has separate browser storage and does not automatically copy the current site's autosave, settings, or sample-browser data. You can load an exported JSON project in either version; keep your original backup.
 
 This temporary switch and the preview directory are intended to be removed when the update is approved and promoted. The preview's implementation notes and incomplete items are in [its README](next-update/README.md) and the [desktop audit](docs/desktop-audit.md).
 

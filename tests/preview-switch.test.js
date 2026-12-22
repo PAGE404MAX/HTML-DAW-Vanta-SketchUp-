@@ -28,7 +28,7 @@ const puppeteer = require('puppeteer-core');
     async function menu(expected, accept) {
       await page.waitForSelector('#menuBar');
       const buttons = await page.$$('#menuBar button');
-      for (const button of buttons) if ((await button.evaluate(e => e.textContent)) === 'OPTIONS') { await button.click(); break; }
+      for (const button of buttons) if ((await button.evaluate(e => e.textContent)) === 'HELP') { await button.click(); break; }
       await page.waitForSelector('#menuPanel:not(.hidden)');
       const all = await page.$$('#menuPanel [role=checkbox]');
       let preview;
@@ -39,6 +39,13 @@ const puppeteer = require('puppeteer-core');
       if (accept) await Promise.all([page.waitForNavigation({waitUntil:'networkidle2'}), preview.click()]);
       else await preview.click();
     }
+    await page.click('#menuBar button[title="OPTIONS menu"]');
+    assert(!(await page.$eval('#menuPanel', el => el.textContent)).includes('Preview next update'), 'switch moved out of Options');
+    await page.click('#menuBar button[title="OPTIONS menu"]');
+    await page.focus('#menuBar button[title="HELP menu"]');
+    await page.keyboard.press('Enter');
+    assert((await page.evaluate(() => document.activeElement.textContent)).includes('Preview next update'), 'Help switch is keyboard-focusable');
+    await page.keyboard.press('Escape');
     await menu(false, false);
     assert.equal(page.url(), base);
     await menu(false, true);

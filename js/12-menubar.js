@@ -96,6 +96,14 @@
     ]
   };
 
+  if (!window.__isDebugCopy) {
+    MENUS.HELP.push(["Preview next update", function () {
+      if (confirm("Switch versions? Save your current project as JSON first. The preview and current version use separate browser storage.")) {
+        location.href = "./next-update/";
+      }
+    }, function () { return false; }, "preview"]);
+  }
+
   /* Options = the 10 Vanta themes with their 1–0 keycaps + quick toggles */
   MENUS.OPTIONS = (function () {
     var items = [];
@@ -120,13 +128,6 @@
       window.__lowCpuSynthDrive = !window.__lowCpuSynthDrive;
       toast(window.__lowCpuSynthDrive ? "LOW-CPU SYNTH DRIVE ON · NEXT NOTES" : "LOW-CPU SYNTH DRIVE OFF · NEXT NOTES");
     }, function () { return !!window.__lowCpuSynthDrive; }]);
-    if (!window.__isDebugCopy) {
-      items.push(["Preview next update", function () {
-        if (confirm("Switch versions? Save your current project as JSON first. The preview and current version use separate browser storage.")) {
-          location.href = "./next-update/";
-        }
-      }, function () { return false; }, "preview"]);
-    }
     items.push(["Typing keyboard to piano", function () { click("btnKeys"); }]);
     items.push(["Metronome", function () { click("btnMetro"); }]);
     items.push(["-"]);
@@ -244,7 +245,7 @@
         b.classList.add("on");
         if (name === "TOOLS") { openMain(b); return; }
         openPanel(name, b);
-        if (name === "OPTIONS" && e.detail === 0) {
+        if ((name === "OPTIONS" || name === "HELP") && e.detail === 0) {
           var option = panel.querySelector('[role="checkbox"]');
           if (option) option.focus();
         }
