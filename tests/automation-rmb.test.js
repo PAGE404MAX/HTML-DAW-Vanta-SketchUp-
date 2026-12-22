@@ -10,7 +10,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if(m.type() === 'error') errors.push(m.text()); });
     await page.setViewport({width:1600,height:1000});
-    await page.goto(process.env.VANTA_URL || 'http://127.0.0.1:8000/', {waitUntil:'networkidle2'});
+    await page.goto(process.env.VANTA_URL || 'http://127.0.0.1:8000/', {waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});
     await page.waitForFunction(() => window.__vwinBooted);
     async function click(sel, button='left') {
       const el=await page.$(sel); assert(el, sel); await el.scrollIntoView(); const r=await el.boundingBox(); assert(r,sel+' hidden');
@@ -33,7 +33,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(list[2].target,1);assert.equal(list[2].effect.slot,0);assert.equal(list[2].effect.key,'mix');assert.equal(list[2].points[0].y,.3);
     await page.evaluate(()=>__vwin.open('trackeq'));await click('#insertSlots .advFxPanel input[data-effect-param="space"]','right');
     assert.equal((await clips()).length,3,'unsupported controls do not create inert clips');
-    await page.evaluate(()=>__vwin.open('synth'));await click('#cut','right');list=await clips();assert.equal(list[3].param,'filterCutoff');
+    await page.evaluate(()=>__vwin.open('synth'));await click('#synthFilter .ctl:has(#cut) .vantaKnob','right');list=await clips();assert.equal(list[3].param,'filterCutoff');
     assert.equal(new Set(list.map(c=>c.track)).size,4,'new clips must not overlap one another');
     await page.evaluate(()=>__vwin.open('synth'));
     const knobValue=await page.$eval('#oscBank input[data-osc="0"][data-key="coarse"]',e=>e.value);

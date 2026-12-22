@@ -7,7 +7,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function click(sel){const e=await page.$(sel);assert(e,'missing '+sel);await e.scrollIntoView();const r=await e.boundingBox();assert(r,'hidden '+sel);const x=r.x+r.width/2,y=r.y+r.height/2;assert(await page.evaluate((e,x,y)=>{const h=document.elementFromPoint(x,y);return h===e||e.contains(h)},e,x,y),'covered '+sel);await page.mouse.click(x,y);await wait(120)}
  async function loadDemo(){page.once('dialog',d=>d.accept(fs.readFileSync('demo file','utf8')));await click('#menuBar button[title="FILE menu"]');let item;for(const e of await page.$$('#menuPanel .mi'))if((await e.evaluate(n=>n.textContent)).includes('Paste Song Data'))item=e;assert(item);const r=await item.boundingBox();await page.mouse.click(r.x+r.width/2,r.y+r.height/2);await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('PROJECT LOADED')&&state.bpm===145&&__playlistClips.length===2)}
  try{
-  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__vwinBooted);await loadDemo();
+  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});await page.waitForFunction(()=>window.__vwinBooted);await loadDemo();
   await click('#btnPlay');await page.waitForFunction(()=>state.playing&&currentPlayhead()>11&&currentPlayhead()<13,{timeout:15000});
   // Simulate the reported clock jump by forcing the next scheduling window to
   // span nine already-elapsed beats. All interaction to load/start is real.

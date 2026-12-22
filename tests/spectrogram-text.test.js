@@ -1,0 +1,22 @@
+/* Serve the app and set NODE_PATH and CHROME_PATH to run this browser test. */
+const assert=require('node:assert/strict'),puppeteer=require('puppeteer-core');
+(async()=>{
+ const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
+ try{
+  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.stack));await page.setViewport({width:+process.env.TEST_WIDTH||1600,height:+process.env.TEST_HEIGHT||1000});
+  await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone&&window.__vwin?.def('mastervis'));await page.evaluate(()=>{localStorage.removeItem('vanta.visualizerText');__openMasterVisualizer()});
+  await page.waitForSelector('#masterVisualizer.vopen');await page.select('#masterVisMode','spectrogram');
+  const input=await page.$('#masterVisText');assert.equal(await input.evaluate(e=>e.placeholder),'Add your name here.');assert(await page.$eval('#masterVisOverlay',e=>e.hidden));
+  await input.click();const wasPlaying=await page.evaluate(()=>state.playing);await page.keyboard.type('My artist name <3');assert.equal(await page.evaluate(()=>state.playing),wasPlaying,'typing spaces does not toggle transport');assert.equal(await page.$eval('#masterVisOverlay',e=>e.textContent),'My artist name <3');assert(!(await page.$eval('#masterVisOverlay',e=>e.hidden)));assert.equal(await page.evaluate(()=>localStorage.getItem('vanta.visualizerText')),'My artist name <3');
+  await page.evaluate(()=>{const c=ac(),o=c.createOscillator();o.frequency.value=440;o.connect(masterChain(c));o.start();window.__spectrogramOsc=o});await page.waitForFunction(()=>+document.querySelector('#masterVisStatus').dataset.left>.005,{timeout:5000});await new Promise(r=>setTimeout(r,500));
+  assert(await page.$eval('#masterVisCanvas',c=>{const x=c.getContext('2d'),w=Math.min(25,c.width),h=c.height,d=x.getImageData(c.width-w,0,w,h).data,bg=x.getImageData(0,h-1,1,1).data;let changed=0;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>25)changed++;return changed>20}),'spectrogram draws frequency history at the advancing edge');
+  let c1=await page.$eval('#masterVisOverlay',e=>getComputedStyle(e).color);await page.evaluate(()=>document.body.dataset.theme='paper');let c2=await page.$eval('#masterVisOverlay',e=>getComputedStyle(e).color);assert.notEqual(c1,c2,'overlay color follows theme');
+  if(process.env.SPECTROGRAM_SCREENSHOT)await page.screenshot({path:process.env.SPECTROGRAM_SCREENSHOT});
+  await page.select('#masterVisMode','spectrum');assert.equal(await page.$eval('#masterVisOverlay',e=>e.textContent),'My artist name <3');await page.select('#masterVisMode','spectrogram');
+  await page.evaluate(()=>{window.__spectrogramOsc.stop();__vwin.close('mastervis');__openMasterVisualizer()});assert.equal(await page.$eval('#masterVisText',e=>e.value),'My artist name <3');
+  await page.reload({waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone&&window.__vwin?.def('mastervis'));await page.evaluate(()=>__openMasterVisualizer());assert.equal(await page.$eval('#masterVisText',e=>e.value),'My artist name <3','text survives reload');
+  await page.select('#masterVisMode','spectrogram');await page.$eval('#masterVisualizer',e=>{e.style.width='400px';e.style.height='240px'});const layout=await page.evaluate(()=>{const a=document.querySelector('#masterVisualizer').getBoundingClientRect(),b=document.querySelector('#masterVisText').getBoundingClientRect(),c=document.querySelector('#masterVisCanvas').getBoundingClientRect();return{input:b.width,canvas:c.height,within:b.right<=a.right+1&&c.bottom<=a.bottom+1}});assert(layout.input>100&&layout.canvas>50&&layout.within,JSON.stringify(layout));
+  await page.click('#masterVisText');await page.keyboard.down('Control');await page.keyboard.press('KeyA');await page.keyboard.up('Control');await page.keyboard.press('Backspace');assert(await page.$eval('#masterVisOverlay',e=>e.hidden));assert.equal(await page.evaluate(()=>localStorage.getItem('vanta.visualizerText')),'');
+  assert.deepEqual(errors,[]);console.log('Spectrogram text: input, themed overlay, audio visualization, resizing, persistence and clear passed');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

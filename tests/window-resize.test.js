@@ -19,7 +19,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
     await page.setViewport({ width: 1600, height: 1000 });
-    await page.goto(url, { waitUntil: 'networkidle2' });
+    await page.goto(url, { waitUntil: 'networkidle2' });await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});
     await page.waitForFunction(() => window.__vwinBooted && __vwin.def('mastervis'));
     const ids = await page.evaluate(() => __vwin.ids());
     assert.deepEqual(ids, ['playlist', 'channel', 'mixer', 'trackeq', 'piano', 'synth', 'drum', 'fx', 'mastervis']);
@@ -104,7 +104,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     await wait(350);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('vanta-winlayout-v1')));
     assert(saved.drum && saved.drum.w > 0 && saved.drum.h > 0);
-    await page.reload({ waitUntil: 'networkidle2' }); await page.waitForFunction(() => window.__vwinBooted && __vwin.def('mastervis'));
+    await page.reload({ waitUntil: 'networkidle2' });await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000}); await page.waitForFunction(() => window.__vwinBooted && __vwin.def('mastervis'));
     assert.equal(await page.evaluate(() => __vwin.rect('drum').w), saved.drum.w);
     // Old projects without custom presets or the newer modulation field still load.
     const legacy = await page.evaluate(() => {

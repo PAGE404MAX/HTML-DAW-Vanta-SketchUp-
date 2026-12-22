@@ -8,7 +8,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function click(sel,f=.5){const el=await page.$(sel);assert(el,'missing '+sel);await el.scrollIntoView();const r=await el.boundingBox();assert(r,'hidden '+sel);const x=r.x+r.width*f,y=r.y+r.height/2;assert(await page.evaluate((e,x,y)=>{let h=document.elementFromPoint(x,y);return h===e||e.contains(h)},el,x,y),'covered '+sel);await page.mouse.click(x,y);await wait(120)}
  async function events(){return page.evaluate(()=>buildEvents().map(e=>({layer:e.layer,start:e.n.start,pitch:e.n.pitch,id:e.n.id})))}
  try{
-  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__vwinBooted);
+  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});await page.waitForFunction(()=>window.__vwinBooted);
   // A small deterministic score, while all arrangement and transport actions
   // below use actual mouse/keyboard input.
   await page.evaluate(()=>{state.layers[0].notes=[0,1,2,3].map((b,i)=>makeNote(68+i,b,.8,100,{}));state.layers[1].notes=[0,1,2,3].map((b,i)=>makeNote(55+i,b,.8,100,{}));});

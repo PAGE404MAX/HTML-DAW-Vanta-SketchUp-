@@ -104,7 +104,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(()=>localStorage.removeItem('vanta-daw-autosave-v1'));
     const studio=await browser.newPage();studio.on('pageerror',e=>errors.push(e.message));
     await studio.setViewport({width:1366,height:768});
-    await studio.goto(new URL('index.html',page.url()).href,{waitUntil:'networkidle2'});
+    await studio.goto(new URL('index.html',page.url()).href,{waitUntil:'networkidle2'});await studio.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});
     await studio.waitForFunction(()=>window.__vwinBooted);
     const project=await studio.evaluate(()=>JSON.stringify(projectData()));
     assert(await studio.$('#toolbar'), 'root must show the DAW');

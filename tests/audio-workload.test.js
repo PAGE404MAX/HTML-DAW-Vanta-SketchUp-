@@ -6,7 +6,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  async function click(sel){const e=await page.$(sel);assert(e,'missing '+sel);await e.scrollIntoView();const r=await e.boundingBox();assert(r,'hidden '+sel);const x=r.x+r.width/2,y=r.y+r.height/2;assert(await page.evaluate((e,x,y)=>{const a=document.elementFromPoint(x,y);return a===e||e.contains(a)},e,x,y),'covered '+sel);await page.mouse.click(x,y);await wait(150)}
  try{
-  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__vwinBooted);
+  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});await page.waitForFunction(()=>window.__vwinBooted);
   page.once('dialog',d=>d.accept(fs.readFileSync('demo file','utf8')));await click('#menuBar button[title="FILE menu"]');
   const items=await page.$$('#menuPanel .mi');let paste;for(const e of items)if((await e.evaluate(n=>n.textContent)).includes('Paste Song Data'))paste=e;assert(paste);const r=await paste.boundingBox();await page.mouse.click(r.x+r.width/2,r.y+r.height/2);await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('PROJECT LOADED')&&state.bpm===145&&__playlistClips.length===2);
   await page.evaluate(()=>{window.work={impulses:0,updates:0};const imp=makeImpulse,up=updateFXBus;makeImpulse=function(...a){work.impulses++;return imp(...a)};updateFXBus=function(...a){work.updates++;return up(...a)}});

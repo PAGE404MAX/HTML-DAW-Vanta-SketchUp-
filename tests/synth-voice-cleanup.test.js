@@ -6,7 +6,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  async function click(sel){const e=await page.$(sel);assert(e,'missing '+sel);await e.scrollIntoView();const r=await e.boundingBox();assert(r);const x=r.x+r.width/2,y=r.y+r.height/2;assert(await page.evaluate((el,x,y)=>{const a=document.elementFromPoint(x,y);return a===el||el.contains(a)},e,x,y),'covered '+sel);await page.mouse.click(x,y);await wait(100)}
  try{
-  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__vwinBooted);
+  await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});await page.waitForFunction(()=>window.__vwinBooted);
   await click('#btnPlay');await click('#btnStop');
   // Use the real live context and actual multi-oscillator synth graph. Record
   // the moment the per-voice output is disconnected without forcing GC.

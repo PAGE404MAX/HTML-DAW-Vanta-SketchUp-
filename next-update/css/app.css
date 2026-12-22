@@ -1,0 +1,1893 @@
+/* ============================================================
+   THEME TOKENS
+   ============================================================ */
+:root{
+  --hot:255,30,30;
+  --hotA:255,30,30;
+  /* ================= VANTA — red & black (default) ================= */
+  --black:#000000;  --ink:#0A0A0A;  --panel:#0F0F0F;  --panel2:#141414;
+  --line:#1E1E1E;   --line2:#2A2A2A; --line3:#3A3A3A;
+  --metal:#888888;  --txt:#D2D2D2;  --dim:#A2A2A2;   --white:#FFFFFF;
+  --red:#FF1E1E;    --red2:#D90429;
+  --row:13px; --kb:62px;
+  /* surfaces */
+  --tbTop:#101010; --tbBot:#080808; --btn:#B9B9B9; --btnHover:#1F1F1F; --btnHoverTxt:#FFFFFF;
+  --sel:#242424;   --selLine:#4A4A4A; --field:#000000; --fieldTxt:#CFCFCF;
+  --keyBlk:#0A0A0A; --keyBlk2:#1F1F1F;
+  --onInk:#FFFFFF; --onInk2:#0A0A0A; --onInkDim:#3A3A3A;
+  --accentTxt2:#FF6B6B; --linkTxt:#A8A8A8; --dimTxt:#8E8E8E; --onCompl:#FFFFFF;
+  --hi:#DEDEDE;    --hiDim:#8E8E8E;  --dim2:#909090;  --dim3:#828282;
+  --card:#0D0D0D;  --cardLine:#242424; --pop:#0B0B0B; --pop2:#151515;
+  --modTop:#1A1A1A;--modBot:#101010; --track:#2E2E2E; --thumb:#C8C8C8;
+  --shadow:rgba(0,0,0,.96); --shade:rgba(0,0,0,1); --veil:rgba(0,0,0,.74); --accentSoft:#1A0708; --accentLine:#3A0A0A; --accentTxt:#FF6A6A;
+  /* canvas */
+  --cvBg:#000000;  --cvRowA:#0D0D0D; --cvRowB:#070707; --cvRowLine:#151515; --cvRowLine2:#232323;
+  --cvOct:#2C2C2C; --cvGrid:#121212; --cvGridBar:#141414; --cvBarLine:#2E2E2E; --cvBeatLine:#1D1D1D;
+  --cvGutter:#0A0A0A; --cvGutterLine:#1E1E1E; --cvKeyW:#DEDEDE; --cvKeyW2:#8E8E8E;
+  --cvKeyB:#1C1C1C; --cvKeyB2:#C4C4C4; --cvKeyHov:#FFFFFF; --cvKbEdge:#333333;
+  --cvSub:#181818; --cvSub2:#0A0A0A; --cvGhost:#3A3A3A;
+}
+/* ================= PURE MONOCHROME ================= */
+body[data-theme="mono"]{
+  --hot:255,255,255; --hotA:255,255,255;
+  --black:#000000; --ink:#0B0B0B; --panel:#111111; --panel2:#161616;
+  --line:#1F1F1F;  --line2:#2B2B2B; --line3:#3D3D3D;
+  --metal:#909090; --txt:#D6D6D6;  --dim:#A6A6A6;  --white:#FFFFFF;
+  --red:#FFFFFF;   --red2:#B4B4B4;
+  --tbTop:#0E0E0E; --tbBot:#070707; --btn:#BCBCBC; --btnHover:#262626; --btnHoverTxt:#FFFFFF;
+  --sel:#2B2B2B;   --selLine:#6A6A6A; --field:#000000; --fieldTxt:#D0D0D0;
+  --keyBlk:#0B0B0B; --keyBlk2:#202020;
+  --onInk:#000000; --onInk2:#0B0B0B; --onInkDim:#3A3A3A;
+  --accentTxt2:#FFFFFF; --linkTxt:#8A8A8A; --dimTxt:#7E7E7E; --onCompl:#0B0B0B;
+  --hi:#E8E8E8;    --hiDim:#909090; --dim2:#949494; --dim3:#868686;
+  --card:#111111;  --cardLine:#2B2B2B; --pop:#0C0C0C; --pop2:#181818;
+  --modTop:#1C1C1C;--modBot:#101010; --track:#333333; --thumb:#D8D8D8;
+  --shadow:rgba(0,0,0,.96); --shade:rgba(0,0,0,1); --veil:rgba(0,0,0,.74); --accentSoft:#1D1D1D; --accentLine:#3A3A3A; --accentTxt:#FFFFFF;
+  --cvBg:#000000;  --cvRowA:#131313; --cvRowB:#0B0B0B; --cvRowLine:#1F1F1F; --cvRowLine2:#2E2E2E;
+  --cvOct:#3A3A3A; --cvGrid:#161616; --cvGridBar:#191919; --cvBarLine:#3D3D3D; --cvBeatLine:#242424;
+  --cvGutter:#0C0C0C; --cvGutterLine:#242424; --cvKeyW:#E4E4E4; --cvKeyW2:#9A9A9A;
+  --cvKeyB:#222222; --cvKeyB2:#CCCCCC; --cvKeyHov:#FFFFFF; --cvKbEdge:#3A3A3A;
+  --cvSub:#1C1C1C; --cvSub2:#0C0C0C; --cvGhost:#414141;
+}
+/* ================= PAPER TERMINAL (inverted light) ================= */
+body[data-theme="paper"]{
+  --hot:217,4,41; --hotA:217,4,41;
+  --black:#F2F2F2; --ink:#E9E9E9; --panel:#EDEDED; --panel2:#E4E4E4;
+  --line:#C9C9C9;  --line2:#111111; --line3:#111111;
+  --metal:#5A5A5A; --txt:#141414;  --dim:#4A4A4A;  --white:#111111;
+  --red:#D90429;   --red2:#B00320;
+  --tbTop:#FBFBFB; --tbBot:#EFEFEF; --btn:#1A1A1A; --btnHover:#DADADA; --btnHoverTxt:#000000;
+  --sel:#D8D8D8;   --selLine:#111111; --field:#FFFFFF; --fieldTxt:#111111;
+  --keyBlk:#1A1A1A; --keyBlk2:#000000;
+  --onInk:#FFFFFF; --onInk2:#EDEDED; --onInkDim:#6E6E6E;
+  --accentTxt2:#B00320; --linkTxt:#111111; --dimTxt:#4A4A4A; --onCompl:#1A1A1A;
+  --hi:#111111;    --hiDim:#6E6E6E; --dim2:#6A6A6A; --dim3:#767676;
+  --card:#FFFFFF;  --cardLine:#111111; --pop:#FFFFFF; --pop2:#EDEDED;
+  --modTop:#F7F7F7;--modBot:#E9E9E9; --track:#B9B9B9; --thumb:#111111;
+  --shadow:rgba(0,0,0,.30); --shade:rgba(242,242,242,1); --veil:rgba(120,120,120,.42); --accentSoft:#FBE3E6; --accentLine:#D90429; --accentTxt:#D90429;
+  --cvBg:#F2F2F2;  --cvRowA:#EDEDED; --cvRowB:#E3E3E3; --cvRowLine:#D2D2D2; --cvRowLine2:#B9B9B9;
+  --cvOct:#8A8A8A; --cvGrid:#DCDCDC; --cvGridBar:#D2D2D2; --cvBarLine:#7A7A7A; --cvBeatLine:#BFBFBF;
+  --cvGutter:#E7E7E7; --cvGutterLine:#BEBEBE; --cvKeyW:#FFFFFF; --cvKeyW2:#F2F2F2;
+  --cvKeyB:#1A1A1A; --cvKeyB2:#3A3A3A; --cvKeyHov:#D90429; --cvKbEdge:#8A8A8A;
+  --cvSub:#C9C9C9; --cvSub2:#DCDCDC; --cvGhost:#A8A8A8;
+}
+/* ================= MIDNIGHT CHROME / STEEL ================= */
+body[data-theme="chrome"]{
+  --hot:216,225,232; --hotA:216,225,232;
+  --black:#08090B; --ink:#0D0F12; --panel:#14171C; --panel2:#1C2026;
+  --line:#242A31;  --line2:#2E363F; --line3:#444E59;
+  --metal:#8C98A4; --txt:#D8E1E8;  --dim:#A2AEBA;  --white:#F2F7FA;
+  --red:#D8E1E8;   --red2:#8FA4B5;
+  --tbTop:#12161A; --tbBot:#0A0C0F; --btn:#C2CDD6; --btnHover:#232A32; --btnHoverTxt:#FFFFFF;
+  --sel:#2A323B;   --selLine:#5A6875; --field:#0A0C0F; --fieldTxt:#D8E1E8;
+  --keyBlk:#0A0C10; --keyBlk2:#222833;
+  --onInk:#000000; --onInk2:#11151A; --onInkDim:#3F4A56;
+  --accentTxt2:#E3EDF4; --linkTxt:#C3D2DE; --dimTxt:#B7C6D2; --onCompl:#0A0C0F;
+  --hi:#EDF3F7;    --hiDim:#93A0AC; --dim2:#909CA8; --dim3:#84909C;
+  --card:#161A20;  --cardLine:#2E363F; --pop:#101317; --pop2:#1A1F26;
+  --modTop:#1E242B;--modBot:#12161A; --track:#333C46; --thumb:#CBD6DF;
+  --shadow:rgba(0,0,0,.94); --shade:rgba(8,9,11,1); --veil:rgba(0,0,0,.74); --accentSoft:#1B232B; --accentLine:#3F4C59; --accentTxt:#D8E1E8;
+  --cvBg:#08090B;  --cvRowA:#11151A; --cvRowB:#0C1013; --cvRowLine:#1E242B; --cvRowLine2:#2A323B;
+  --cvOct:#3A444E; --cvGrid:#151A20; --cvGridBar:#181E25; --cvBarLine:#3F4A56; --cvBeatLine:#252D36;
+  --cvGutter:#11151A; --cvGutterLine:#252D36; --cvKeyW:#D8E1E8; --cvKeyW2:#8C98A4;
+  --cvKeyB:#1C2229; --cvKeyB2:#A9B6C1; --cvKeyHov:#FFFFFF; --cvKbEdge:#3A444E;
+  --cvSub:#1A2027; --cvSub2:#0C1013; --cvGhost:#3C4650;
+}
+/* ================= LIME — white & green ================= */
+body[data-theme="lime"]{
+  --hot:117,230,0; --hotA:117,230,0;
+  --black:#FFFFFF; --ink:#F4FBF0; --panel:#F0F7EC; --panel2:#E6F2E0;
+  --line:#CFE6C4;  --line2:#75E600; --line3:#4FB300;
+  --metal:#4A5A44; --txt:#12200E;  --dim:#3E5238;  --white:#0B1408;
+  --red:#75E600;   --red2:#4FB300;
+  --tbTop:#FFFFFF; --tbBot:#EFF8EA; --btn:#1A2A14; --btnHover:#DDF5CC; --btnHoverTxt:#0B1408;
+  --sel:#DCF5C8;   --selLine:#4FB300; --field:#FFFFFF; --fieldTxt:#0B1408;
+  --keyBlk:#1F3A0C; --keyBlk2:#0B1408;
+  --onInk:#000000; --onInk2:#E6F2E0; --onInkDim:#9DC48C;
+  --accentTxt2:#2E7D0A; --linkTxt:#1F3A0C; --dimTxt:#2F4A24; --onCompl:#0B1408;
+  --hi:#0B1408;    --hiDim:#5E7058; --dim2:#5C6E56; --dim3:#6C7C66;
+  --card:#FFFFFF;  --cardLine:#75E600; --pop:#FFFFFF; --pop2:#EAF7E2;
+  --modTop:#FBFFFA;--modBot:#EAF7E2; --track:#C4DDB8; --thumb:#4FB300;
+  --shadow:rgba(20,60,10,.18); --shade:rgba(255,255,255,1); --veil:rgba(120,150,110,.40);
+  --accentSoft:#E8FBD6; --accentLine:#75E600; --accentTxt:#3E8A00;
+  --cvBg:#FFFFFF;  --cvRowA:#F4FBF0; --cvRowB:#E9F5E2; --cvRowLine:#D5EACB; --cvRowLine2:#B7DCA6;
+  --cvOct:#8FB883; --cvGrid:#E4F2DC; --cvGridBar:#D8EDCE; --cvBarLine:#75E600; --cvBeatLine:#C2DFB4;
+  --cvGutter:#F0F8EB; --cvGutterLine:#C4DDB8; --cvKeyW:#FFFFFF; --cvKeyW2:#EAF5E4;
+  --cvKeyB:#12200E; --cvKeyB2:#2E4227; --cvKeyHov:#75E600; --cvKbEdge:#9CBE8F;
+  --cvSub:#D8EDCE; --cvSub2:#EFF8EA; --cvGhost:#B0C9A5;
+}
+body{background:var(--black);color:var(--txt)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;height:100%;overflow:hidden;background:var(--black);color:var(--txt);
+  font-family:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  font-size:11px;line-height:1.2;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  user-select:none;-webkit-user-select:none;
+}
+#app{display:flex;flex-direction:column;width:100vw;height:100vh;background:var(--black);overflow:hidden}
+
+/* ============================================================
+   TOOLBAR
+   ============================================================ */
+#toolbar{flex:0 0 auto;background:linear-gradient(180deg,var(--tbTop) 0%,var(--tbBot) 100%);border-bottom:1px solid var(--line2);position:relative;z-index:40}
+.tb-row{
+  display:flex;align-items:center;gap:5px;padding:4px 7px;min-height:33px;
+  border-bottom:1px solid var(--line);flex-wrap:wrap;overflow:visible;
+}
+.tb-row:last-child{border-bottom:none;min-height:31px}
+.sep{flex:0 0 auto;width:1px;height:18px;background:var(--line2);margin:0 3px}
+.spacer{flex:1 1 auto;min-width:8px}
+
+button{
+  font:inherit;font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--btn);background:var(--panel2);
+  border:1px solid var(--line2);border-radius:0;
+  height:21px;padding:0 7px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  transition:background .07s linear,color .07s linear,border-color .07s linear;
+  white-space:nowrap;flex:0 0 auto;
+}
+button:hover{background:var(--btnHover);color:var(--btnHoverTxt);border-color:var(--line3)}
+button:active{background:var(--shade)}
+button:focus{outline:none}
+button.on{background:var(--red2);border-color:var(--red);color:var(--onInk);box-shadow:0 0 9px rgba(var(--hot),.45),inset 0 0 0 1px var(--shade)}
+button.ghost-on{background:var(--sel);border-color:var(--selLine);color:var(--btnHoverTxt)}
+button.big{height:22px;padding:0 10px;letter-spacing:.12em}
+button.icon{width:21px;padding:0}
+button.danger:hover{background:var(--red2);border-color:var(--red);color:var(--onInk)}
+button.sq{width:22px}
+
+.lbl{font-size:8.5px;letter-spacing:.14em;color:var(--dimTxt);text-transform:uppercase;flex:0 0 auto}
+.val{font-size:9.5px;letter-spacing:.06em;color:var(--accentTxt2);min-width:34px;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.val.w{color:var(--hi)}
+
+input[type="number"]{
+  font:inherit;font-size:10px;height:21px;width:48px;
+  background:var(--field);border:1px solid var(--line2);border-radius:0;color:var(--accentTxt2);
+  text-align:center;padding:0 3px;outline:none;font-variant-numeric:tabular-nums;
+}
+input[type="number"]:focus{border-color:var(--red2)}
+input[type="number"]::-webkit-inner-spin-button{opacity:.35}
+
+select{
+  font:inherit;font-size:9.5px;height:21px;letter-spacing:.05em;
+  background:var(--field);border:1px solid var(--line2);border-radius:0;color:var(--fieldTxt);
+  padding:0 16px 0 5px;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--metal) 50%),linear-gradient(135deg,var(--metal) 50%,transparent 50%);
+  background-position:calc(100% - 9px) 9px,calc(100% - 5px) 9px;
+  background-size:4px 4px,4px 4px;background-repeat:no-repeat;
+}
+select:focus{border-color:var(--red2);color:var(--fieldTxt)}
+
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;background:transparent;height:20px;outline:none;cursor:pointer;flex:0 0 auto;
+}
+input[type="range"]::-webkit-slider-runnable-track{height:2px;background:var(--track);border:none}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:7px;height:15px;margin-top:-6.5px;
+  background:var(--thumb);border:1px solid var(--field);border-radius:0;
+}
+input[type="range"]:hover::-webkit-slider-thumb{background:#fff}
+input[type="range"]::-moz-range-track{height:2px;background:var(--track);border:none}
+input[type="range"]::-moz-range-thumb{width:7px;height:15px;background:var(--thumb);border:1px solid var(--shade);border-radius:0}
+
+.seg{display:flex;border:1px solid var(--line2);height:21px;flex:0 0 auto}
+.seg>button{border:none;border-right:1px solid var(--line2);height:19px;padding:0 6px;font-size:9px;background:transparent}
+.seg>button:last-child{border-right:none}
+.seg>button.on{background:var(--red2);color:var(--onInk);box-shadow:none}
+
+#layerBox{display:flex;align-items:center;gap:0;border:1px solid var(--line2);height:21px;flex:0 0 auto}
+#layerBox button{border:none;border-right:1px solid var(--line2);height:19px;background:transparent}
+#layerBox button:last-child{border-right:none}
+#layerLabel{
+  font-size:9.5px;letter-spacing:.12em;color:var(--hi);padding:0 8px;height:19px;display:flex;align-items:center;gap:6px;
+  background:var(--field);min-width:132px;justify-content:center;font-variant-numeric:tabular-nums;
+}
+#layerSwatch{width:7px;height:11px;border:1px solid var(--shade);display:inline-block;background:var(--red)}
+
+#layerTabs{display:flex;gap:3px;align-items:center;flex:0 0 auto}
+.ltab{
+  height:19px;min-width:26px;padding:0 5px;font-size:9px;letter-spacing:.05em;
+  border:1px solid var(--line2);background:var(--pop);color:var(--hiDim);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;position:relative;
+}
+.ltab:hover{color:var(--hi);border-color:var(--line3)}
+.ltab.active{background:var(--sel);color:var(--btnHoverTxt);border-color:var(--selLine)}
+.ltab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red)}
+.ltab.muted{opacity:.45;text-decoration:line-through}
+.ltab.soloed{border-color:var(--red2)}
+
+/* menu */
+.menu{position:relative;flex:0 0 auto}
+.dropdown{
+  position:absolute;top:23px;left:0;min-width:186px;background:var(--pop);border:1px solid var(--line3);
+  box-shadow:0 14px 34px rgba(0,0,0,.92);z-index:80;padding:3px 0;
+}
+.dropdown.hidden{display:none}
+.dropdown .mi{
+  display:flex;justify-content:space-between;gap:14px;padding:5px 9px;font-size:9.5px;letter-spacing:.06em;
+  color:var(--txt);cursor:pointer;text-transform:uppercase;border-left:2px solid transparent;
+}
+.dropdown .mi:hover{background:var(--red2);color:var(--onInk);border-left-color:var(--onInk)}
+.dropdown .mi .k{color:var(--dim3);font-size:8.5px}
+.dropdown .mi:hover .k{color:var(--onInk)}
+.dropdown .mdiv{height:1px;background:var(--line2);margin:3px 0}
+.dropdown .mtitle{padding:5px 9px 3px;font-size:8px;letter-spacing:.16em;color:var(--dim3)}
+
+/* ============================================================
+   PIANO ROLL / LANE
+   ============================================================ */
+#stage{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;position:relative}
+#rollWrap{flex:1 1 auto;min-height:80px;position:relative;background:var(--cvBg);overflow:hidden}
+#roll{display:block;width:100%;height:100%;cursor:default}
+#splitter{
+  flex:0 0 5px;background:var(--tbTop);border-top:1px solid var(--line2);border-bottom:1px solid var(--field);
+  cursor:ns-resize;position:relative;
+}
+#splitter::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:1px;background:var(--line3)}
+#splitter:hover{background:var(--sel)}
+#laneWrap{flex:0 0 auto;height:118px;min-height:72px;position:relative;background:var(--ink);overflow:hidden}
+#vel{display:block;width:100%;height:100%}
+
+/* note props popup */
+#noteProps{
+  position:fixed;z-index:60;width:224px;background:var(--pop);border:1px solid var(--line3);
+  box-shadow:0 16px 40px rgba(0,0,0,.95);display:none;padding:0;
+}
+#noteProps.show{display:block}
+#npHead{display:flex;align-items:center;justify-content:space-between;height:22px;padding:0 6px 0 8px;background:var(--pop2);border-bottom:1px solid var(--line2)}
+#npHead span{font-size:9px;letter-spacing:.14em;color:var(--hi)}
+#npHead .npname{color:var(--accentTxt2);font-weight:700;letter-spacing:.1em}
+.npBody{padding:7px 8px 9px;display:flex;flex-direction:column;gap:7px}
+.npRow{display:flex;align-items:center;gap:6px}
+.npRow .lbl{width:48px}
+.npRow input[type="range"]{flex:1 1 auto;width:auto}
+.npRow .val{min-width:30px}
+.npBtns{display:flex;gap:4px}
+.npBtns button{flex:1 1 0;padding:0 3px;font-size:8.5px}
+
+@media (max-width:1300px){
+  #layerLabel{min-width:116px}
+  .lbl{font-size:8px}
+  button{font-size:9px;padding:0 6px}
+  .big{padding:0 8px}
+  #master{width:58px!important}
+  .tb-row{gap:4px}
+}
+@media (max-width:1120px){
+  #layerTabs{display:none}
+  .val{min-width:26px}
+  #master{width:46px!important}
+  #btnCopy,#btnPaste,#modeBadge{display:none}
+  button{font-size:8.5px;padding:0 5px;letter-spacing:.06em}
+}
+
+#modeBadge{
+  display:inline-flex;align-items:center;height:21px;padding:0 7px;flex:0 0 auto;
+  border:1px solid var(--line2);background:var(--field);color:var(--accentTxt2);
+  font-size:8.5px;letter-spacing:.16em;font-weight:700;
+}
+
+/* ============================================================
+   SYNTH MODAL
+   ============================================================ */
+#backdrop{
+  position:fixed;inset:0;background:var(--veil);z-index:200;
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+#backdrop.show{display:flex}
+#synth{
+  width:min(1240px,96vw);max-height:94vh;overflow:auto;
+  background:linear-gradient(180deg,var(--card),var(--tbBot));
+  border:1px solid var(--line3);box-shadow:0 30px 90px var(--shadow),0 0 0 1px var(--accentSoft) inset;
+  display:flex;flex-direction:column;
+}
+#synthHead{
+  display:flex;align-items:center;gap:10px;height:34px;padding:0 8px 0 10px;
+  background:linear-gradient(180deg,var(--modTop),var(--modBot));border-bottom:1px solid var(--line3);
+  position:sticky;top:0;z-index:5;
+}
+#synthHead .brand{font-size:11px;letter-spacing:.28em;color:var(--hi);font-weight:700}
+#synthHead .brand em{color:var(--accentTxt2);font-style:normal}
+#synthHead .tag{font-size:8.5px;letter-spacing:.14em;color:var(--dim);border:1px solid var(--line2);padding:2px 5px}
+#synthHead .shmid{display:flex;gap:3px;align-items:center;margin-left:4px}
+#synthHead .shmid button{height:19px;min-width:20px;padding:0 5px;font-size:9px}
+#synthLayer{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.12em;color:var(--hi)}
+#synthLayer .dot{width:7px;height:11px;border:1px solid var(--shade)}
+#synthBody{display:flex;gap:0;padding:0;align-items:stretch;flex-wrap:wrap}
+#synthLeft{flex:1 1 620px;display:flex;flex-direction:column;min-width:0}
+#oscBank{display:flex;flex:0 0 auto}
+#scopeBank{display:flex;flex:1 1 auto;border-top:1px solid var(--line2);min-height:90px;background:var(--field)}
+.scopeCol{flex:1 1 0;min-width:0;border-right:1px solid var(--line2);padding:7px 9px 9px;display:flex;flex-direction:column;gap:5px}
+.scopeCol:last-child{border-right:none}
+.scopeCol .st{display:flex;justify-content:space-between;font-size:8px;letter-spacing:.16em;color:var(--dim)}
+.scopeCol .st b{color:var(--btn);font-weight:600;letter-spacing:.1em}
+.scopeCol canvas{flex:1 1 auto;width:100%;min-height:52px;display:block;background:var(--field);border:1px solid var(--line)}
+.oscCol{flex:1 1 0;min-width:0;border-right:1px solid var(--line2);padding:9px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.oscCol.active{background:linear-gradient(180deg,rgba(var(--hot),.045),transparent 60%)}
+.oscHead{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line2);padding-bottom:5px}
+.oscHead .t{font-size:10px;letter-spacing:.2em;color:var(--hi);font-weight:700}
+.oscHead .lv{font-size:9px;color:var(--accentTxt2);font-variant-numeric:tabular-nums}
+.waveRow{display:flex;gap:3px}
+.wbtn{
+  flex:1 1 0;height:26px;display:flex;align-items:center;justify-content:center;
+  background:var(--ink);border:1px solid var(--line2);cursor:pointer;color:var(--hiDim);padding:0;
+}
+.wbtn:hover{border-color:var(--line3);color:var(--fieldTxt)}
+.wbtn.on{background:var(--sel);border-color:var(--red);color:var(--accentTxt2);box-shadow:inset 0 0 10px rgba(var(--hot),.22)}
+.wbtn svg{width:22px;height:11px;overflow:visible}
+.ctl{display:flex;flex-direction:column;gap:3px}
+.ctlTop{display:flex;align-items:baseline;justify-content:space-between}
+.ctlTop .lbl{font-size:8.5px}
+.ctlTop .v{font-size:9px;color:var(--hi);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.ctl input[type="range"]{width:100%;height:16px}
+.slim{height:16px}
+#synthRight{flex:0 0 320px;border-left:1px solid var(--line2);padding:9px 11px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{border:1px solid var(--line);background:var(--ink);padding:7px 8px 9px}
+.panelT{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;letter-spacing:.18em;color:var(--dim);margin-bottom:6px}
+.panelT b{color:var(--accentTxt2);font-weight:700}
+#envCanvas{display:block;width:100%;height:62px;background:var(--field);border:1px solid var(--line2)}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1 1 0;min-width:0}
+#fxRack{flex:0 0 auto;border-top:1px solid var(--line2);background:var(--ink)}
+#fxHead{display:flex;align-items:center;gap:9px;height:26px;padding:0 10px;border-bottom:1px solid var(--line);
+  background:var(--card);font-size:8.5px;letter-spacing:.16em;color:var(--dim)}
+#fxHead .fxTitle{color:var(--hi);font-weight:700;letter-spacing:.2em}
+#fxHead .fxTitle em{color:var(--accentTxt2);font-style:normal}
+#fxHead .fxHint{font-size:7.5px;letter-spacing:.08em;color:var(--dim2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fxHead button{margin-left:auto;height:18px;font-size:7.5px;padding:0 6px}
+#fxHead #fxRandom{margin-left:0}
+#fxUnits{display:flex;align-items:stretch;overflow-x:auto}
+.fxu{
+  flex:1 1 0;min-width:158px;border-right:1px solid var(--line2);padding:6px 8px 8px;
+  display:flex;flex-direction:column;gap:4px;background:var(--ink);
+}
+.fxu:last-child{border-right:none}
+.fxu.on{background:linear-gradient(180deg,var(--accentSoft),transparent 70%)}
+.fxuTop{display:flex;align-items:center;gap:5px}
+.fxuTop .nm{font-size:8.5px;letter-spacing:.14em;color:var(--dim);font-weight:700;flex:1 1 auto}
+.fxu.on .fxuTop .nm{color:var(--hi)}
+.fxuTop .pwr{width:16px;height:16px;font-size:8px;padding:0;border:1px solid var(--line2);background:var(--field);color:var(--dim2)}
+.fxu.on .fxuTop .pwr{background:var(--red2);border-color:var(--red);color:var(--onInk)}
+.fxu .ctl{display:flex;flex-direction:column;gap:1px}
+.fxu .ctlTop{display:flex;justify-content:space-between;font-size:7.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.fxu .ctlTop .v{color:var(--hi);font-variant-numeric:tabular-nums}
+.fxu input[type=range]{height:13px;width:100%}
+.fxu select{width:100%;height:17px;font-size:8px;padding:0 2px;background:var(--field);color:var(--fieldTxt);border:1px solid var(--line2)}
+.fxu .meterbar{height:2px;background:var(--panel2);margin-top:2px}
+.fxu .meterbar i{display:block;height:2px;width:0;background:var(--red)}
+#synthFoot{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid var(--line2);background:var(--ink);font-size:8.5px;letter-spacing:.1em;color:var(--dim)}
+#synthFoot kbd{border:1px solid var(--line2);padding:1px 4px;color:var(--hiDim);background:var(--pop2);font-family:inherit;font-size:8.5px}
+
+/* ===================== DRUM MACHINE ===================== */
+#drumPanel{
+  position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);
+}
+#drumPanel.show{display:flex}
+#drumBox{
+  width:min(1180px,97vw);max-height:88vh;display:flex;flex-direction:column;
+  background:var(--card);border:1px solid var(--line3);box-shadow:0 26px 80px var(--shadow);
+}
+#drumHead{display:flex;align-items:center;gap:9px;height:34px;padding:0 8px 0 10px;background:linear-gradient(180deg,var(--modTop),var(--modBot));border-bottom:1px solid var(--line3)}
+#drumHead .brand{font-size:11px;letter-spacing:.26em;color:var(--hi);font-weight:700}
+#drumHead .brand em{color:var(--accentTxt2);font-style:normal}
+#drumHead .tag{font-size:8.5px;letter-spacing:.14em;color:var(--dim);border:1px solid var(--line2);padding:2px 5px}
+#drumBody{display:flex;min-height:0;flex:1 1 auto}
+#drumLeft{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line2)}
+#padGrid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:9px;min-height:0;overflow:auto;
+}
+.pad{
+  position:relative;min-height:66px;background:var(--card);border:1px solid var(--cardLine);cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px;overflow:hidden;
+}
+.pad:hover{border-color:var(--selLine);background:var(--panel2)}
+.pad.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px rgba(var(--hot),.35)}
+.pad.hit{background:var(--red);border-color:var(--white)}
+.pad.hit .pn,.pad.hit .ps,.pad.hit .pi{color:var(--onInk)}
+.pad.hit .meter i{background:var(--onInk)}
+.pad.muted{opacity:.42}
+.pad .pn{font-size:8px;letter-spacing:.14em;color:var(--dim)}
+.pad .pname{font-size:9.5px;letter-spacing:.06em;color:var(--hi);font-weight:700;line-height:1.25;word-break:break-word;max-height:2.6em;overflow:hidden}
+.pad .ps{font-size:7.5px;letter-spacing:.1em;color:var(--dim3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad .pi{position:absolute;right:6px;top:5px;font-size:8px;color:var(--dim2)}
+.pad .meter{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--panel2)}
+.pad .meter i{display:block;height:100%;background:var(--red);width:0%;transition:width .05s linear}
+.pad .drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(var(--hot),.2);font-size:8px;letter-spacing:.14em;color:#fff}
+.pad.drag .drop{display:flex}
+/* pattern / song */
+#modeLbl{font-size:8px;letter-spacing:.16em;color:var(--dim3);margin-right:2px}
+#trModeStat{font-size:8px;letter-spacing:.12em;color:var(--dimTxt);white-space:nowrap;
+  border:1px solid var(--line);padding:4px 6px;height:22px;display:inline-flex;align-items:center;background:var(--card)}
+#trModeStat b{color:var(--accentTxt2);font-weight:700;margin-left:4px}
+#trModeStat.song b{color:var(--hi)}
+#presetDd{position:relative;flex:0 0 auto}
+#presetDd #btnPreset{max-width:150px}
+#presetDd #btnPreset b{color:var(--accentTxt2);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+#presetDd .dropdown{min-width:214px;max-height:60vh;overflow:auto}
+#presetMenu .mi{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#presetMenu .mi.on{background:var(--accentSoft);color:var(--hi);border-left-color:var(--red)}
+#themeDd{position:relative;flex:0 0 auto}
+#themeDd .dropdown{right:0;left:auto;min-width:212px}
+#themeMenu .mi.on{background:var(--accentSoft);color:var(--hi);border-left-color:var(--red)}
+#trModeSeg{display:flex;border:1px solid var(--line2);height:24px;flex:0 0 auto}
+#trModeSeg button{border:none;border-right:1px solid var(--line2);height:22px;font-size:9px;letter-spacing:.14em;
+  padding:0 10px;background:var(--pop);color:var(--hiDim);font-weight:700}
+#trModeSeg button:last-child{border-right:none}
+#trModeSeg button:hover{background:var(--btnHover);color:var(--btnHoverTxt)}
+#trModeSeg button.on{background:var(--red2);color:var(--onInk);box-shadow:inset 0 0 0 1px var(--red)}
+#trModeSeg button.on[data-tmode="song"]{background:var(--onCompl);color:var(--onInk2);box-shadow:inset 0 0 0 1px var(--onCompl)}
+#drumModeSeg{display:flex;border:1px solid var(--line2);height:22px}
+#drumModeSeg button{border:none;border-right:1px solid var(--line2);height:20px;font-size:9px;padding:0 11px;letter-spacing:.14em;background:transparent;font-weight:700}
+#drumModeSeg button:not(.on):hover{background:var(--btnHover);color:var(--btnHoverTxt)}
+#drumModeSeg button.on{background:var(--red2);color:var(--onInk);box-shadow:inset 0 0 0 1px var(--red)}
+#drumModeSeg button:last-child{border-right:none}
+#drumModeSeg button.on{background:var(--red2);color:var(--onInk);box-shadow:none}
+#patternBar{display:flex;align-items:center;gap:4px;padding:5px 9px;border-bottom:1px solid var(--line2);background:var(--ink);flex:0 0 auto;overflow-x:auto}
+.pat{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:74px;
+  padding:4px 8px;background:var(--card);border:1px solid var(--cardLine);cursor:pointer;white-space:nowrap;
+}
+.pat:hover{border-color:var(--selLine);background:var(--pop2)}
+.pat.on{border-color:var(--red);background:var(--accentSoft);box-shadow:inset 0 0 0 1px var(--accentLine)}
+.pat .pn{font-size:8.5px;letter-spacing:.12em;color:var(--hi);font-weight:700}
+.pat.on .pn{color:var(--accentTxt2)}
+#modeLbl{color:var(--dimTxt)}
+.pat .pc{font-size:7.5px;letter-spacing:.08em;color:var(--dim3)}
+.pat.on .pc{color:var(--accentTxt2)}
+#patBtns{display:flex;gap:4px;margin-left:auto}
+#patBtns button{height:20px;padding:0 6px;font-size:8px}
+#songWrap{flex:0 0 auto;border-top:1px solid var(--line2);background:var(--tbBot)}
+#songHead{display:flex;align-items:center;gap:8px;height:22px;padding:0 9px;font-size:8.5px;letter-spacing:.18em;color:var(--dim);background:var(--card);border-bottom:1px solid var(--line)}
+#songHead b{color:var(--accentTxt2);font-weight:700}
+#songHead .sp{margin-left:auto;font-size:8px;letter-spacing:.08em;color:var(--dim2)}
+#songStrip{display:flex;align-items:stretch;gap:4px;padding:6px 9px;background:var(--tbBot);overflow-x:auto;min-height:50px}
+.slot.playing{border-color:var(--white);background:var(--accentSoft);box-shadow:0 0 0 1px var(--white) inset}
+#stepWrap.readonly #stepGrid{opacity:.42;pointer-events:none;filter:grayscale(.4)}
+#stepBanner{display:none;align-items:center;gap:8px;padding:5px 9px;background:var(--accentSoft);border-bottom:1px solid var(--accentLine);font-size:8.5px;letter-spacing:.1em;color:var(--accentTxt)}
+#stepWrap.readonly #stepBanner{display:flex}
+.slot{
+  min-width:76px;background:var(--card);border:1px solid var(--line2);padding:4px 6px;cursor:pointer;
+  display:flex;flex-direction:column;gap:2px;position:relative;
+}
+.slot:hover{border-color:var(--line3)}
+.slot.on{border-color:var(--red);background:var(--accentSoft)}
+.slot .sn{font-size:9px;letter-spacing:.1em;color:var(--hi);font-weight:700}
+.slot .sr{font-size:7.5px;letter-spacing:.08em;color:var(--dim)}
+.slot .sx{position:absolute;right:2px;top:2px;font-size:8px;color:var(--dim2);padding:0 2px}
+.slot .sx:hover{color:var(--red)}
+.slot .mv{position:absolute;right:2px;bottom:2px;display:flex;gap:2px}
+.slot .mv span{font-size:8px;color:var(--dim2);padding:0 2px}
+.slot .mv span:hover{color:#fff}
+#songAdd{min-width:34px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--accentTxt2);border:1px dashed var(--line3);background:var(--field);cursor:pointer}
+#songAdd:hover{background:var(--accentSoft);border-color:var(--red)}
+#songHint{font-size:8px;letter-spacing:.08em;color:var(--dim2);display:flex;align-items:center;padding:0 6px}
+#stepWrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;border-top:1px solid var(--line2)}
+#stepWrap .secT{display:flex;align-items:center;justify-content:space-between;height:22px;padding:0 9px;font-size:8.5px;letter-spacing:.18em;color:var(--dim);background:var(--card);border-bottom:1px solid var(--line2);flex:0 0 auto}
+#stepWrap .secT b{color:var(--accentTxt2);font-weight:700}
+#stepGrid{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;padding:8px 9px;overflow:auto;align-content:start;flex:1 1 auto}
+.step{height:15px;background:var(--card);border:1px solid var(--line);cursor:pointer;position:relative}
+.step.b4{border-left-color:var(--selLine)}
+.step.bbar{border-left-color:var(--red);box-shadow:inset 1px 0 0 var(--red)}
+.step:hover{border-color:var(--dim3);background:var(--pop2)}
+.step.on{background:var(--red);border-color:var(--accentTxt);box-shadow:0 0 6px rgba(var(--hot),.35)}
+.step.on.ghost{background:var(--accentLine)}
+.step.play{outline:1px solid var(--hi)}
+.stepLbl{grid-column:span 32;font-size:7.5px;letter-spacing:.14em;color:var(--dim2);padding-top:2px}
+#padFoot{display:flex;align-items:center;gap:6px;padding:7px 9px;border-top:1px solid var(--line2);background:var(--ink);flex:0 0 auto}
+#padFoot .hint{font-size:8px;letter-spacing:.1em;color:var(--dim2);margin-left:auto}
+
+#drumRight{flex:0 0 322px;display:flex;flex-direction:column;min-height:0;background:var(--ink)}
+#drumRight .secT{display:flex;align-items:center;justify-content:space-between;height:24px;padding:0 9px;border-bottom:1px solid var(--line2);font-size:8.5px;letter-spacing:.18em;color:var(--dim);background:var(--card);flex:0 0 auto}
+#drumRight .secT b{color:var(--accentTxt2);font-weight:700}
+#fileList{flex:1 1 auto;overflow:auto;min-height:120px;border-bottom:1px solid var(--line2)}
+.flRow{display:flex;align-items:center;gap:7px;padding:4px 9px;font-size:9px;letter-spacing:.03em;color:var(--txt);cursor:pointer;border-left:2px solid transparent}
+.flRow:hover{background:var(--pop2);color:var(--btnHoverTxt);border-left-color:var(--red)}
+.flRow.on{background:var(--accentSoft);color:var(--btnHoverTxt);border-left-color:var(--red)}
+.flRow .ic{width:9px;color:var(--dim2);flex:0 0 auto;font-size:9px}
+.flRow .nm{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flRow .tg{font-size:7.5px;letter-spacing:.1em;color:var(--dim2);flex:0 0 auto}
+.flRow.us .tg{color:var(--accentTxt2)}
+.flEmpty{padding:12px 10px;font-size:8.5px;letter-spacing:.08em;color:var(--dim2);line-height:1.6}
+#drumInsp{padding:8px 9px 10px;display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+#drumInsp .name{font-size:10px;letter-spacing:.08em;color:var(--hi);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc{display:flex;flex-direction:column;gap:3px}
+.dc .top{display:flex;justify-content:space-between;font-size:8px;letter-spacing:.1em;color:var(--dim)}
+.dc .top b{color:var(--hi);font-weight:500}
+#drumInsp input[type="range"]{width:100%}
+#drumBtns{display:flex;gap:5px}
+#drumBtns button{flex:1 1 0;height:22px;font-size:8.5px}
+#kitBar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:6px 9px;border-bottom:1px solid var(--line2);background:var(--card)}
+#kitBar #kitName{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kitBar button{height:19px;font-size:8px;padding:0 6px}
+#kitName{font-size:8px;letter-spacing:.1em;color:var(--dim2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto}
+#kitTree{max-height:212px;overflow:auto;border-bottom:1px solid var(--line2)}
+#kitTree.dropHot{background:var(--accentSoft);box-shadow:inset 0 0 0 1px var(--red)}
+.knode{display:flex;align-items:center;gap:6px;padding:3px 9px;font-size:8.5px;letter-spacing:.05em;
+  color:var(--txt);cursor:pointer;border-left:2px solid transparent;white-space:nowrap}
+.knode:hover{background:var(--pop2);color:var(--btnHoverTxt)}
+.knode.folder{color:var(--hi);font-weight:600}
+.knode .kc{width:8px;color:var(--dim2);flex:0 0 auto;font-size:8px}
+.knode .kn{overflow:hidden;text-overflow:ellipsis}
+.knode .kz{font-size:7px;color:var(--dim2);margin-left:auto;flex:0 0 auto;letter-spacing:.08em}
+.knode.sample.on,.knode.folder.on{background:var(--accentSoft);border-left-color:var(--red);color:var(--btnHoverTxt)}
+.knode.sample:hover{border-left-color:var(--red)}
+.knode .kadd{font-size:7.5px;color:var(--dim2);padding:0 3px;flex:0 0 auto}
+.knode .kadd:hover{color:var(--red)}
+.kEmpty{padding:10px;font-size:8px;letter-spacing:.08em;color:var(--dim2);line-height:1.6}
+#drumDropHint{font-size:8px;letter-spacing:.06em;color:var(--dim2);line-height:1.5}
+
+/* new sequence dialog */
+#newSeq{
+  position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+#newSeq.show{display:flex}
+#nsBox{width:min(560px,94vw);background:var(--ink);border:1px solid var(--line3);box-shadow:0 30px 90px var(--shadow)}
+#nsHead{display:flex;align-items:center;gap:9px;height:34px;padding:0 10px;background:linear-gradient(180deg,var(--modTop),var(--modBot));border-bottom:1px solid var(--line3)}
+#nsHead .brand{font-size:11px;letter-spacing:.28em;color:var(--hi);font-weight:700}
+#nsHead .brand em{color:var(--accentTxt2);font-style:normal}
+#nsHead .tag{font-size:8.5px;letter-spacing:.14em;color:var(--dim);border:1px solid var(--line2);padding:2px 5px}
+#nsHead button{margin-left:auto}
+#nsBody{padding:13px 12px 12px;display:flex;flex-direction:column;gap:11px}
+.nsLead{font-size:9.5px;letter-spacing:.1em;color:var(--hiDim);line-height:1.5}
+.nsLead b{color:var(--hi)}
+.nsRow{display:flex;align-items:center;gap:8px}
+.nsRow .lbl{width:78px;letter-spacing:.12em}
+.nsRow input[type="number"]{width:62px}
+.nsChoices{display:flex;flex-direction:column;gap:5px}
+.nsChoice{
+  display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border:1px solid var(--line2);
+  background:var(--card);cursor:pointer;
+}
+.nsChoice:hover{border-color:var(--selLine);background:var(--panel2)}
+.nsChoice.sel{border-color:var(--red);background:var(--accentSoft);box-shadow:inset 0 0 0 1px var(--accentLine)}
+.nsChoice .dot{width:9px;height:9px;border:1px solid var(--line3);margin-top:2px;flex:0 0 auto;background:var(--field)}
+.nsChoice.sel .dot{background:var(--red);border-color:var(--red)}
+.nsChoice .t{font-size:9.5px;letter-spacing:.12em;color:var(--hi);font-weight:700}
+.nsChoice .d{font-size:8.5px;letter-spacing:.04em;color:var(--dim);margin-top:2px;line-height:1.45}
+.nsBtns{display:flex;gap:6px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:10px}
+.nsBtns button{height:25px;padding:0 12px;letter-spacing:.12em}
+
+/* help overlay */
+#help{
+  position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+#help.show{display:flex}
+#helpBox{
+  width:min(880px,94vw);max-height:88vh;overflow:auto;background:var(--ink);border:1px solid var(--line3);
+  box-shadow:0 30px 90px rgba(0,0,0,.95);
+}
+#helpHead{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;background:linear-gradient(180deg,var(--modTop),var(--modBot));border-bottom:1px solid var(--line3);position:sticky;top:0}
+#helpHead .brand{font-size:11px;letter-spacing:.28em;color:var(--hi);font-weight:700}
+#helpHead .brand em{color:var(--accentTxt2);font-style:normal}
+#helpHead button{margin-left:auto}
+.helpGrid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.helpCol{padding:9px 12px 14px;border-right:1px solid var(--line)}
+.helpCol:last-child{border-right:none}
+.helpCol h4{font-size:8px;letter-spacing:.2em;color:var(--accentTxt2);margin:10px 0 5px;font-weight:700}
+.helpCol h4:first-child{margin-top:0}
+.hrow{display:flex;justify-content:space-between;gap:12px;padding:2.5px 0;font-size:9.5px;color:var(--txt);letter-spacing:.04em;border-bottom:1px dotted #171717}
+.hrow span:last-child{color:var(--hi);font-weight:600;white-space:nowrap}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
+  background:var(--pop);border:1px solid var(--line3);border-left:2px solid var(--red);
+  color:var(--hi);font-size:9.5px;letter-spacing:.14em;padding:8px 16px;z-index:400;
+  opacity:0;pointer-events:none;transition:opacity .16s linear,transform .16s linear;text-transform:uppercase;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---- FL typing keyboard strip ---- */
+#flBar{border-bottom:1px solid var(--line3);background:var(--tbBot);padding:5px 8px 7px;flex:0 0 auto}
+#flBar.hidden{display:none}
+#flHead{display:flex;align-items:center;gap:7px;font-size:8px;letter-spacing:.14em;color:var(--dim);margin-bottom:5px}
+#flHead .flT{color:var(--hi);font-weight:700;letter-spacing:.2em}
+#flHead .flHint{color:var(--dim2);font-size:7.5px}
+#flHead button{margin:0;height:17px;font-size:7.5px;padding:0 5px}
+#flOct{color:var(--accentTxt2);font-weight:700;font-size:9px;min-width:22px;text-align:center}
+#flShift{color:var(--dim2);font-size:7.5px}
+#flHead .flNotesLbl{margin-left:8px}
+#flNotes{color:var(--hi);font-size:9px;letter-spacing:.1em;min-width:120px;font-weight:700}
+#flHead #flPanic{margin-left:auto;border-color:var(--line3);color:var(--dim)}
+#flMap{position:relative;height:58px;width:100%;max-width:1000px;user-select:none}
+#flMap .flRow{position:absolute;inset:0;display:flex}
+/* white keys share the width evenly; black keys sit on top, offset by a
+   fraction of a white-key slot, which is exactly how the QWERTY rows map */
+#flMap .flKey{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-end;padding-bottom:4px;line-height:1;cursor:pointer;transition:background .05s,color .05s}
+#flMap .flKey.white{height:58px;bottom:0;background:linear-gradient(180deg,var(--panel2),var(--field));
+  border:1px solid var(--line2);border-right-color:var(--line);color:var(--fieldTxt);z-index:1;
+  box-shadow:0 -2px 0 var(--line) inset,0 1px 0 var(--line3) inset}
+#flMap .flKey.white b{font-size:10px;font-weight:700;letter-spacing:.04em}
+#flMap .flKey.white i{font-size:6.5px;font-style:normal;color:var(--dim2);margin-top:2px}
+#flMap .flKey.black{height:35px;width:calc(100% / 11 * 0.52);background:linear-gradient(180deg,var(--keyBlk2),var(--keyBlk));
+  border:1px solid var(--keyBlk);color:var(--onInk2);z-index:2;box-shadow:0 3px 5px var(--shadow)}
+#flMap .flKey.black b{font-size:9.5px;font-weight:700;color:#FFFFFF;letter-spacing:.04em}
+#flMap .flKey.black i{font-size:6px;font-style:normal;color:rgba(255,255,255,.72);margin-top:1px}
+#flMap .flKey.down{background:var(--red);border-color:var(--red2);transform:translateY(1px);box-shadow:none}
+#flMap .flKey.down b,#flMap .flKey.down i{color:var(--onInk)}
+#flMap .flGap{display:none}
+#app.performing #rollWrap{cursor:crosshair}
+
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--tbBot)}
+::-webkit-scrollbar-thumb{background:var(--line2);border:1px solid var(--field)}
+::-webkit-scrollbar-thumb:hover{background:var(--line3)}
+
+/* ============================================================
+   FL-STYLE POLISH (GitHub Pages build)
+   Vanta identity kept — FL is workflow/layout reference only.
+   Theme-safe: uses only CSS variables, so all themes still work.
+   ============================================================ */
+
+/* --- toolbar: FL-like command bar, slightly taller, clearer groups --- */
+#toolbar{
+  box-shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.35);
+}
+.tb-row{
+  gap:6px;
+  padding:5px 8px;
+}
+button{
+  border-radius:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.35);
+}
+button:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px var(--line3), 0 2px 8px rgba(0,0,0,.4);
+}
+button.on{
+  box-shadow:0 0 10px rgba(var(--hot),.5), inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px var(--shade);
+}
+#btnPlay{
+  min-width:86px;
+  font-size:10px;
+  letter-spacing:.14em;
+}
+#btnPlay:hover{
+  box-shadow:0 0 12px rgba(var(--hot),.55), inset 0 1px 0 rgba(255,255,255,.2);
+}
+#trModeSeg{
+  display:flex;
+  border:1px solid var(--line2);
+  height:21px;
+}
+#trModeSeg button{
+  border:none;
+  border-right:1px solid var(--line2);
+  height:19px;
+  padding:0 8px;
+  background:transparent;
+  box-shadow:none;
+}
+#trModeSeg button:last-child{border-right:none}
+#trModeSeg button.on{
+  background:var(--red2);
+  color:var(--onInk);
+}
+#trModeStat{
+  font-size:8px;
+  letter-spacing:.14em;
+  color:var(--dimTxt);
+  white-space:nowrap;
+}
+
+/* --- piano roll stage: FL-like grid focus --- */
+#rollWrap{
+  background:var(--cvBg);
+}
+#roll{
+  image-rendering:auto;
+}
+#splitter{
+  height:6px;
+  background:linear-gradient(180deg,var(--tbTop),var(--tbBot));
+}
+#splitter:hover{
+  background:var(--sel);
+}
+#laneWrap{
+  border-top:1px solid var(--line2);
+}
+
+/* --- layer tabs: FL channel-rack feel --- */
+.ltab{
+  border-radius:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.ltab.active{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 0 8px rgba(var(--hot),.25);
+}
+
+/* --- dropdowns: FL menu feel --- */
+.dropdown{
+  border-radius:2px;
+  box-shadow:0 18px 44px rgba(0,0,0,.92), 0 0 0 1px var(--line2);
+}
+.dropdown .mi{
+  border-left-width:3px;
+}
+
+/* --- inputs: crisper FL-style fields --- */
+input[type="number"], select{
+  border-radius:2px;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5);
+}
+input[type="number"]:focus, select:focus{
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5), 0 0 0 1px var(--red2);
+}
+
+/* --- focus visibility (keyboard users) --- */
+button:focus-visible, select:focus-visible, input:focus-visible{
+  outline:1px solid var(--red);
+  outline-offset:1px;
+}
+
+/* --- reduced motion: respect user preference --- */
+@media (prefers-reduced-motion: reduce){
+  button, #toast{transition:none}
+}
+
+/* --- desktop-first: keep toolbar scrollable on narrow windows --- */
+@media (max-width:1100px){
+  .tb-row{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+  .tb-row::-webkit-scrollbar{height:4px}
+}
+
+/* ============================================================
+   CHANNEL RACK + PLAYLIST — FL-style polish + block themes
+   Block themes: matched (theme) · aqua · liquid-glass
+   Applied via [data-block-theme] on #channelRackView / #playlistView
+   ============================================================ */
+
+/* ---------- Channel Rack (FL-style) ---------- */
+#channelRackView{
+  background:var(--cvBg);
+}
+#channelRows{
+  border-radius:4px;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);
+}
+.crRow{
+  height:36px;
+  border-bottom:1px solid var(--line);
+}
+.crRow:hover{
+  background:var(--panel2);
+}
+.crName{
+  font-size:8.5px;
+  letter-spacing:.06em;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+}
+.crName button{
+  border-radius:3px;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.crName button:hover{
+  border-color:var(--red);
+  color:var(--accentTxt2);
+}
+.crStep{
+  border-radius:3px;
+  min-height:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .06s linear, box-shadow .06s linear, background .06s linear;
+}
+.crStep:hover{
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 3px 8px rgba(0,0,0,.4);
+  border-color:var(--line3);
+}
+.crStep:nth-child(4n+7){
+  margin-left:5px;
+  border-left:2px solid var(--red);
+}
+.crStep.on{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 0 10px rgba(var(--hot),.45), 0 2px 6px rgba(0,0,0,.4);
+}
+.crTiny{
+  border-radius:3px;
+  min-width:26px;
+}
+.crTiny.on{
+  background:var(--red2);
+  color:var(--onInk);
+  border-color:var(--red);
+}
+
+/* ---------- Playlist (FL-style) ---------- */
+#playlistView{
+  background:var(--cvBg);
+}
+.plScroll{
+  border-radius:4px;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);
+}
+.plHead{
+  height:26px;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.plHead div{
+  font-weight:700;
+  letter-spacing:.08em;
+}
+.plRow{
+  height:38px;
+  position:relative; /* clips (.plClip/.advClip inset) must size to the ROW, not .plScroll */
+}
+.plTrack{
+  font-size:8.5px;
+  letter-spacing:.06em;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+}
+.plTrack button{
+  border-radius:3px;
+}
+.plTrack button.on{
+  background:var(--red2);
+  color:var(--onInk);
+  border-color:var(--red);
+}
+.plCell{
+  transition:background .06s linear;
+}
+.plCell:hover{
+  background:var(--accentSoft);
+}
+.plClip{
+  border-radius:4px;
+  box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.plClip:hover{
+  box-shadow:0 5px 16px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.28), 0 0 10px rgba(var(--hot),.3);
+}
+.plClip .resize{
+  border-radius:0 4px 4px 0;
+}
+.plPlayhead{
+  width:2px;
+  box-shadow:0 0 8px var(--red), 0 0 2px var(--red);
+}
+
+/* ============================================================
+   BLOCK THEME: AQUA — light vertical gradient (Aqua Theme ref)
+   light-only tones, never black · rack steps + playlist clips
+   ============================================================ */
+#playlistView[data-block-theme="aqua"]{--plBlockText:#0F4C5C}
+#channelRackView[data-block-theme="aqua"] .crStep.on,
+#playlistView[data-block-theme="aqua"] .plClip,
+#playlistView[data-block-theme="aqua"] .advClip{
+  background:linear-gradient(180deg,#EAFCFF 0%,#A9EEF7 52%,#7FDCEE 100%);
+  border-color:#6FC9DE;
+  color:#0F4C5C;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.45), 0 0 12px rgba(110,205,225,.4), 0 3px 10px rgba(96,186,208,.38);
+}
+#channelRackView[data-block-theme="aqua"] .crStep{
+  border-color:rgba(110,201,222,.55);
+}
+#channelRackView[data-block-theme="aqua"] .crStep:hover,
+#playlistView[data-block-theme="aqua"] .plClip:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 14px rgba(110,205,225,.55), 0 5px 14px rgba(96,186,208,.45);
+}
+#playlistView[data-block-theme="aqua"] .plClip span,
+#playlistView[data-block-theme="aqua"] .advClip .advHead,
+#playlistView[data-block-theme="aqua"] .advClip .advHead span{
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+#playlistView[data-block-theme="aqua"] .plClip canvas{opacity:.9}
+#playlistView[data-block-theme="aqua"] .plClip .resize{
+  background:#3FA8BE; opacity:.75;
+}
+
+/* ============================================================
+   BLOCK THEME: LIQUID GLASS — light frosted vertical gradient
+   (Aqua Theme ref structure, light-only — never black) · rack + playlist
+   ============================================================ */
+#playlistView[data-block-theme="liquid-glass"]{--plBlockText:#333D4A}
+#channelRackView[data-block-theme="liquid-glass"] .crStep,
+#playlistView[data-block-theme="liquid-glass"] .plClip,
+#playlistView[data-block-theme="liquid-glass"] .advClip{
+  background:linear-gradient(180deg,#F2F2F2 0%,#C9C9C9 52%,#A8A8A8 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);
+  backdrop-filter:blur(10px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.85);
+  color:#333D4A;
+  text-shadow:0 1px 0 rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -8px 16px rgba(255,255,255,.3), inset 0 8px 16px rgba(255,255,255,.22), 0 4px 14px rgba(130,140,150,.38);
+  border-radius:6px;
+}
+#channelRackView[data-block-theme="liquid-glass"] .crStep.on{
+  background:linear-gradient(180deg,#FFFFFF 0%,#E2E2E2 55%,#C4C4C4 100%);
+  border-color:#FFFFFF;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,.55), 0 0 14px rgba(255,255,255,.6), 0 3px 12px rgba(140,150,160,.42);
+}
+#channelRackView[data-block-theme="liquid-glass"] .crStep{
+  border-color:rgba(255,255,255,.65);
+}
+#channelRackView[data-block-theme="liquid-glass"] .crStep:hover,
+#playlistView[data-block-theme="liquid-glass"] .plClip:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1), 0 0 16px rgba(255,255,255,.6), 0 5px 14px rgba(140,150,160,.45);
+}
+#playlistView[data-block-theme="liquid-glass"] .plClip span,
+#playlistView[data-block-theme="liquid-glass"] .advClip .advHead,
+#playlistView[data-block-theme="liquid-glass"] .advClip .advHead span{
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+#playlistView[data-block-theme="liquid-glass"] .plClip canvas{opacity:.95}
+#playlistView[data-block-theme="liquid-glass"] .plClip .resize{
+  background:rgba(255,255,255,.65); opacity:.85;
+}
+/* automation labels sit on the now-light lanes — keep them legible */
+#playlistView[data-block-theme="aqua"] .advAutomation .autoLabel,
+#playlistView[data-block-theme="liquid-glass"] .advAutomation .autoLabel{
+  color:#523300; text-shadow:none;
+}
+
+/* ============================================================
+   BLOCK THEME: MATCHED (theme gradient, polished)
+   ============================================================ */
+#channelRackView[data-block-theme="matched"] .crStep.on,
+#playlistView[data-block-theme="matched"] .plClip{
+  background:linear-gradient(180deg,var(--red) 0%,var(--red2) 100%);
+  border-color:var(--red2);
+  color:var(--onInk);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 0 10px rgba(var(--hot),.45), 0 3px 10px rgba(0,0,0,.4);
+}
+
+/* ---------- block theme selector in view heads ---------- */
+.blockThemeSel{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-left:auto;
+}
+.blockThemeSel select{
+  height:22px;
+  font-size:8px;
+  letter-spacing:.08em;
+}
+
+/* ============================================================
+   LAG FINDER — bottom-left sticker over the DAW / views / dialogs
+   Slightly blurry + stretched horizontally, theme-token colors.
+   ============================================================ */
+#lagBadge{
+  position:fixed;
+  left:10px;
+  bottom:10px;
+  z-index:500; /* above views, drum machine (210), side browser (300), flTool (400) */
+  max-width:330px;
+  padding:8px 13px 9px;
+  background:var(--card);
+  color:var(--hi);
+  border:1px solid var(--line3);
+  border-radius:7px;
+  box-shadow:0 10px 26px var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+  font:700 9px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.05em;
+  filter:blur(.45px);
+  transform:scaleX(1.06);
+  transform-origin:0 100%;
+  opacity:.97;
+  display:none;
+  cursor:pointer;
+  user-select:none;
+}
+#lagBadge.show{
+  display:block;
+  animation:lagPop .18s ease-out;
+}
+@keyframes lagPop{
+  from{transform:scaleX(1.06) translateY(7px);opacity:0}
+  to{transform:scaleX(1.06) translateY(0);opacity:.97}
+}
+#lagBadge b{
+  display:block;
+  font-size:13px;
+  letter-spacing:.08em;
+  color:var(--accentTxt2);
+  margin-bottom:2px;
+  text-shadow:0 1px 0 rgba(0,0,0,.45);
+}
+#lagBadge span{
+  display:block;
+  color:var(--hi);
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+#lagBadge u{
+  display:block;
+  text-decoration:none;
+  color:var(--red);
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+#lagBadge i{
+  display:block;
+  font-style:normal;
+  font-size:7.5px;
+  letter-spacing:.08em;
+  color:var(--dim3);
+  margin-top:4px;
+  border-top:1px dashed var(--line2);
+  padding-top:4px;
+}
+
+/* ============================================================
+   TOP UI — FL Studio-style buttons (shape only, theme colors)
+   Covers every top-bar button: #coreBar (brand, transport, view
+   toggles, TOOLS/MENU, undo/redo, F8) sits inside #toolbar, and
+   the static tb-rows (slide/ghost/colors/snap/keys...) live there
+   too. Nothing outside the toolbar is touched.
+   Compact bevel + top highlight, 3px radius, hover lift,
+   pressed-in state, lit (.on) keeps the theme glow.
+   `body #toolbar ...` specificity beats the global button rules
+   and 08's injected `#app button{border-radius:4px}`.
+   ============================================================ */
+body #toolbar button{
+  border-radius:3px;
+  background-color:var(--panel2);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 46%,rgba(0,0,0,.16));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.28), 0 1px 2px rgba(0,0,0,.35);
+  transition:background .08s linear, color .08s linear, border-color .08s linear,
+             box-shadow .08s linear, transform .08s ease-out;
+}
+body #toolbar button:hover{
+  background-color:var(--btnHover);
+  color:var(--btnHoverTxt);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 0 0 1px var(--line3), 0 3px 8px rgba(0,0,0,.45);
+}
+body #toolbar button.on{
+  background-color:var(--red2);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%,rgba(0,0,0,.20));
+  box-shadow:0 0 10px rgba(var(--hot),.5), inset 0 1px 0 rgba(255,255,255,.25), inset 0 -1px 0 rgba(0,0,0,.30);
+}
+body #toolbar button.ghost-on{
+  background-color:var(--sel);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 0 0 1px var(--selLine), 0 1px 2px rgba(0,0,0,.35);
+}
+body #toolbar button.danger:hover{
+  background-color:var(--red2);
+  border-color:var(--red);
+  color:var(--onInk);
+}
+body #toolbar button:active{
+  transform:translateY(1px);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.55);
+}
+
+/* ===== FL Studio desktop workspace ===== */
+/* --- menu bar + hint bar (tb row 0) --- */
+#tbMenus{display:flex;align-items:center;gap:8px;height:25px;padding:0 6px;background:var(--panel2);border-bottom:1px solid var(--line2)}
+#menuBar{display:flex;gap:1px}
+#menuBar>button{font-size:8px;padding:3px 9px;letter-spacing:.1em;border:1px solid transparent;background:transparent;color:var(--txt);cursor:pointer}
+#menuBar>button:hover{background:var(--btnHover);color:var(--btnHoverTxt);border-color:var(--line2)}
+#menuBar>button.on{background:var(--accentSoft);color:var(--accentTxt2);border-color:var(--red)}
+#hintBar{flex:1;min-width:0;font-size:7.5px;letter-spacing:.08em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+/* --- playback scrubber (toolbar) --- */
+#scrubBar{position:relative;width:150px;height:13px;flex:0 0 auto;border:1px solid var(--line2);background:var(--field);cursor:ew-resize;overflow:hidden;border-radius:2px}
+#scrubBar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--line2) calc(12.5% - 1px) 12.5%);opacity:.6;pointer-events:none}
+#scrubPos{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--red);box-shadow:0 0 4px var(--red);pointer-events:none}
+/* --- tempo LCD + PAT/SONG pill --- */
+#bpm{background:var(--black,#0A0C10);color:var(--accentTxt2);border:1px solid var(--line3);font-family:ui-monospace,monospace;letter-spacing:.1em;text-align:right;padding-right:5px;cursor:ns-resize;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
+#trModeSeg{border-radius:999px;padding:1px 2px;gap:2px;background:var(--field);overflow:hidden}
+#trModeSeg button{border:none;border-radius:999px;height:20px;padding:0 11px}
+/* --- clip picker (playlist left) --- */
+.plBody{display:flex;align-items:flex-start;gap:0}
+#playlistView .viewHead{flex-wrap:wrap}
+#playlistView .viewHead #plToolBar{flex-wrap:wrap;row-gap:4px}
+.plBody>.plScroll{flex:1 1 auto;min-width:0}
+.plPicker{flex:0 0 166px;width:166px;max-height:calc(100vh - 135px);display:flex;flex-direction:column;border:1px solid var(--line2);background:var(--panel2);margin-right:8px}
+.plPickTabs{display:flex;gap:3px;padding:6px 6px 4px}
+.plPickTabs button{flex:1;font-size:7.5px;padding:4px 0;letter-spacing:.1em;border:1px solid var(--line2);background:var(--field);color:var(--txt);cursor:pointer}
+.plPickTabs button.on{border-color:var(--red);background:var(--accentSoft);color:var(--accentTxt2)}
+.plPickList{flex:1;min-height:0;overflow-y:auto;padding:2px 5px 6px;display:flex;flex-direction:column;gap:3px}
+.plPickList .pkItem{font-size:7.5px;letter-spacing:.05em;padding:5px 6px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plPickList .pkItem:hover{border-color:var(--red)}
+.plPickList .pkItem.on{border-color:var(--red);background:var(--accentSoft);color:var(--accentTxt2)}
+.plPickList .pkEmpty{font-size:7px;color:var(--dim3);letter-spacing:.06em;line-height:1.6;padding:4px 2px}
+.plPickHint{font-size:6.5px;letter-spacing:.06em;color:var(--dim3);padding:5px 6px;border-top:1px solid var(--line2)}
+/* --- ruler: beat ticks + loop band --- */
+.plHead div{background:var(--panel2)}
+.plHead div:not(:first-child){background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.plLoopBand{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.05);border-left:2px solid var(--red);border-right:2px solid var(--red);pointer-events:none;z-index:3}
+/* --- track headers: badge, LEDs, lock/group, resize grip --- */
+.plTrack{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:2px 4px!important;position:relative;overflow:hidden;cursor:default}
+.trRow1{display:flex;align-items:center;gap:4px;min-width:0}
+.trRow1 b{font-size:7.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.trBadge{font-size:6px;letter-spacing:.08em;padding:1px 3px;border:1px solid var(--line3);color:var(--dim);background:var(--field);flex:0 0 auto}
+.trRow2{display:flex;gap:3px}
+.trRow2 button{height:13px;padding:0 4px;font-size:6.5px;line-height:1;flex:0 0 auto}
+.trIco{opacity:.7}
+.trIco.on{background:var(--red2);color:var(--onInk);border-color:var(--red);opacity:1}
+.trGrip{position:absolute;left:0;right:0;bottom:0;height:5px;cursor:ns-resize;background:transparent}
+.trGrip:hover{background:var(--red)}
+/* --- clip states: selection + float-bar positioning --- */
+.plClip.sel{box-shadow:0 0 0 1px var(--hi),0 3px 10px rgba(0,0,0,.45);z-index:9!important}
+.plMarquee{position:absolute;border:1px solid var(--accentTxt2);background:rgba(255,255,255,.07);pointer-events:none;z-index:10}
+/* --- channel rack: height grip + knobs --- */
+.rackGrip{height:9px;cursor:ns-resize;background:var(--panel2);border:1px solid var(--line2);border-top:none;display:flex;align-items:center;justify-content:center}
+.rackGrip::after{content:"\2261";font-size:8px;color:var(--dim)}
+.rackGrip:hover{background:var(--accentSoft);color:var(--red)}
+.knobWrap{display:flex;align-items:center;gap:4px;min-width:0}
+.knobWrap input[type=range]{display:none}
+.vknob{position:relative;width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--field) 0 55%,transparent 56%),conic-gradient(from 225deg,var(--red) 0 calc(var(--p,0)*270deg),var(--line2) calc(var(--p,0)*270deg) 270deg,transparent 270deg);border:1px solid var(--line3);cursor:ns-resize;touch-action:none}
+.vknob::after{content:attr(data-v);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:6.5px;font-style:normal;font-weight:700;color:var(--hi);pointer-events:none}
+.vknob:hover{border-color:var(--red)}
+/* selection rings for audio / automation clips (matches .plClip.sel) */
+.advClip.sel,.advAutomation.sel{box-shadow:0 0 0 1px var(--hi),0 2px 10px rgba(0,0,0,.5)}
+#playlistView .plPickList .pkItem span{font-weight:400}
+#plToolBar select{height:19px;font-size:7.5px;background:var(--field);color:var(--txt);border:1px solid var(--line2);border-radius:2px}
+#plStretchBtn.on{border-color:var(--red);color:var(--accentTxt2);background:var(--accentSoft)}
+
+
+/* ==========================================================================
+   FL REMASTER · menu panels (.flMenu) — the menu-bar / playlist / clip menus
+   ========================================================================== */
+.flMenu{
+  position:fixed;z-index:1600;min-width:214px;max-width:330px;padding:4px;
+  background:var(--panel);border:1px solid var(--line2);color:var(--txt);
+  font-size:9px;letter-spacing:.06em;
+  box-shadow:0 12px 30px rgba(0,0,0,.55), inset 0 1px 0 color-mix(in srgb, var(--hi) 12%, transparent);
+}
+.flMenu.hidden{display:none}
+.flMenu .mi{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:5px 9px;cursor:pointer;color:var(--hi);white-space:nowrap;
+}
+.flMenu .mi:hover{background:var(--accentSoft);color:var(--accentTxt2)}
+.flMenu .mi[role="checkbox"]:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
+.flMenu .mi.on{color:var(--accentTxt2)}
+.flMenu .mi .k{color:var(--dim);font-size:8px;letter-spacing:.04em}
+.flMenu .mtitle{
+  padding:6px 9px 3px;font-size:8px;letter-spacing:.16em;color:var(--dim);
+  text-transform:uppercase;
+}
+.flMenu .mdiv{height:1px;background:var(--line2);margin:4px 7px}
+.flSubMenu{z-index:1700}
+
+/* ==========================================================================
+   FL REMASTER · two-row toolbar — row 1 = Main Menu & Hint + window panels
+   ========================================================================== */
+#tbMenus{height:28px}
+@media (max-width:1500px){ #brandTitle{display:none} }
+
+/* ==========================================================================
+   FL REMASTER · Transport — round Record, tempo LCD, Time Panel (bar:beat:tick)
+   (coreBar-scoped rules live in the injected 04 sheet so they keep winning
+    over same-specificity app.css rules; these are cross-file helpers)
+   ========================================================================== */
+#coreBar #trModeStat{font-size:8px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+#coreBar #trModeStat b{color:var(--hi)}
+
+/* ==========================================================================
+   Playlist ▸ Drop-down ▸ View ▸ Behind clips  (7 modes — Vanta tokens only)
+   glass / aqua = liquid glass: translucent layers, specular sheen, inner depth
+   ========================================================================== */
+#plDrop{
+  height:18px;min-width:18px;padding:0 5px;font-size:8px;line-height:1;
+  color:var(--dim);background:transparent;border:1px solid transparent;
+}
+#plDrop:hover,#plDrop.on{color:var(--hi);border-color:var(--line2);background:var(--panel2)}
+
+/* Nothing — lanes transparent, only hairline structure */
+#plGrid[data-behind="nothing"] .plRow,
+#plGrid[data-behind="nothing"] .plRow:nth-child(odd){background:transparent}
+#plGrid[data-behind="nothing"] .plCell{border-bottom-color:color-mix(in srgb, var(--line) 40%, transparent)}
+#plGrid[data-behind="nothing"] .plCell.bar{border-right-color:color-mix(in srgb, var(--line2) 70%, transparent)}
+
+/* Plain — flat lane tint, bar lines only (no cell grid) */
+#plGrid[data-behind="plain"] .plRow,
+#plGrid[data-behind="plain"] .plRow:nth-child(odd){background:color-mix(in srgb, var(--panel) 74%, transparent)}
+#plGrid[data-behind="plain"] .plCell{border-right-color:transparent;border-bottom-color:transparent}
+#plGrid[data-behind="plain"] .plCell.bar{border-right-color:color-mix(in srgb, var(--line2) 85%, transparent)}
+
+/* Cel — the classic FL cell grid (default; identical to the shipped look) */
+
+/* Glass — liquid glass lanes: translucent frosted stack + specular + depth */
+#plGrid[data-behind="glass"] .plRow,
+#plGrid[data-behind="glass"] .plRow:nth-child(odd){
+  background:
+    linear-gradient(172deg,
+      color-mix(in srgb, var(--hi) 13%, transparent) 0%,
+      color-mix(in srgb, var(--panel) 40%, transparent) 34%,
+      color-mix(in srgb, var(--panel) 56%, transparent) 67%,
+      color-mix(in srgb, var(--bg) 32%, transparent) 100%);
+  backdrop-filter:blur(7px) saturate(1.25);
+  -webkit-backdrop-filter:blur(7px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--hi) 28%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--bg) 44%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--bg) 22%, transparent);
+}
+#plGrid[data-behind="glass"] .plCell{border-right-color:color-mix(in srgb, var(--hi) 9%, transparent);border-bottom-color:color-mix(in srgb, var(--hi) 7%, transparent)}
+#plGrid[data-behind="glass"] .plCell.bar{border-right-color:color-mix(in srgb, var(--hi) 24%, transparent)}
+#plGrid[data-behind="glass"] .plCell:hover{background:color-mix(in srgb, var(--accentSoft) 75%, transparent)}
+
+/* Aqua — glass with the theme accent tint + brighter refraction */
+#plGrid[data-behind="aqua"] .plRow,
+#plGrid[data-behind="aqua"] .plRow:nth-child(odd){
+  background:
+    linear-gradient(172deg,
+      color-mix(in srgb, var(--accent) 27%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 11%, transparent) 44%,
+      color-mix(in srgb, var(--panel) 50%, transparent) 100%);
+  backdrop-filter:blur(7px) saturate(1.45);
+  -webkit-backdrop-filter:blur(7px) saturate(1.45);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent) 46%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--bg) 42%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+#plGrid[data-behind="aqua"] .plCell{border-right-color:color-mix(in srgb, var(--accent) 17%, transparent);border-bottom-color:color-mix(in srgb, var(--accent) 11%, transparent)}
+#plGrid[data-behind="aqua"] .plCell.bar{border-right-color:color-mix(in srgb, var(--accent) 42%, transparent)}
+#plGrid[data-behind="aqua"] .plCell:hover{background:color-mix(in srgb, var(--accentSoft) 75%, transparent)}
+
+/* Solid — opaque lanes */
+#plGrid[data-behind="solid"] .plRow,
+#plGrid[data-behind="solid"] .plRow:nth-child(odd){background:var(--panel)}
+#plGrid[data-behind="solid"] .plCell{border-right-color:color-mix(in srgb, var(--line2) 80%, transparent);border-bottom-color:var(--line)}
+#plGrid[data-behind="solid"] .plCell.bar{border-right-color:color-mix(in srgb, var(--hi) 55%, transparent)}
+
+/* Solid (more contrast) — alternating opaque lanes, strong separators */
+#plGrid[data-behind="solid2"] .plRow{background:var(--panel)}
+#plGrid[data-behind="solid2"] .plRow:nth-child(odd){background:var(--panel2)}
+#plGrid[data-behind="solid2"] .plCell{border-right-color:var(--line2);border-bottom-color:var(--line2)}
+#plGrid[data-behind="solid2"] .plCell.bar{border-right-color:var(--hi)}
+
+/* Optional liquid-glass track headers (View ▸ Liquid glass headers) */
+#plGrid[data-headers="glass"] .plTrack{
+  background:
+    linear-gradient(170deg,
+      color-mix(in srgb, var(--hi) 16%, transparent) 0%,
+      color-mix(in srgb, var(--panel) 60%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 46%, transparent) 100%);
+  backdrop-filter:blur(9px) saturate(1.35);
+  -webkit-backdrop-filter:blur(9px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--hi) 32%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--bg) 52%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--bg) 26%, transparent);
+  text-shadow:0 1px 2px var(--bg);
+  border-right-color:color-mix(in srgb, var(--hi) 20%, transparent)!important;
+}
+
+/* ==========================================================================
+   FL WORKSPACE REMAKE · floating window system (.vwin) · toolbar modules ·
+   pattern selector · song-data button · browser restyle
+   (Vanta tokens only — no new colors, 1px borders, ui-monospace)
+   ========================================================================== */
+
+/* ---- workspace: the windows live inside #stage -------------------------- */
+#stage{overflow:hidden}
+#stage .vwin{
+  display:none!important;
+  position:absolute;left:0;top:0;right:auto;bottom:auto;
+  flex-direction:column;
+  min-width:0;min-height:0;
+  background:var(--panel);
+  border:1px solid var(--line2);
+  border-radius:6px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.3);
+  overflow:hidden;
+  z-index:100;
+}
+#stage .vwin.vopen{display:flex!important}
+#stage .vwin#synth{max-height:none!important;overflow:hidden;
+  background:linear-gradient(180deg,var(--card),var(--tbBot));}
+#stage .vwin#drumPanel{background:var(--panel);align-items:stretch;justify-content:flex-start;backdrop-filter:none}
+#stage .vwin#drumPanel #drumBox{width:100%;max-height:none;min-width:0;min-height:0;flex:1 1 0;border:0;box-shadow:none}
+#stage .vwin#drumPanel #drumHead{flex:0 0 34px;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+#stage .vwin#drumPanel #drumBody{overflow:auto}
+#stage .vwin#drumPanel #drumHead > span[style]{display:none}
+#stage .vwin#drumPanel #drumLeft{min-width:300px;min-height:470px}
+#stage .vwin#drumPanel #padGrid{min-height:130px}
+#stage .vwin#drumPanel #stepWrap{min-height:120px}
+#stage .vwin#drumPanel #drumRight{flex:0 0 clamp(200px,38%,322px);overflow-y:auto}
+#stage .vwin .vwin-content{flex:1 1 0;min-width:0;min-height:0;overflow:auto}
+#stage .vwin#synth #synthHead{flex:0 0 34px;position:relative}
+#stage .vwin#synth .vwin-content{overflow-x:hidden}
+#stage .vwin#fxRackView .vwin-content{padding:8px}
+#stage .vwin .viewHead{flex:0 0 auto;margin-bottom:6px}
+
+/* title bar */
+.vwin-bar{
+  flex:0 0 auto;height:24px;display:flex;align-items:center;gap:8px;
+  padding:0 5px 0 9px;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--hi) 16%,var(--field)) 0%,
+    var(--field) 55%, color-mix(in srgb,var(--line2) 80%,var(--field)) 100%);
+  border-bottom:1px solid var(--line3);
+  cursor:move;user-select:none;touch-action:none;
+}
+.vwin-title{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:700 8px/1 ui-monospace,monospace;letter-spacing:.16em;
+  color:var(--hi);text-transform:uppercase;
+}
+.vwin-x{
+  width:16px;height:16px;flex:0 0 16px;padding:0;
+  display:grid;place-items:center;
+  border:1px solid var(--line2);border-radius:3px;
+  background:var(--field);color:var(--dim);
+  font:700 8px/1 ui-monospace,monospace;cursor:pointer;
+}
+.vwin-x:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* 8-direction resize handles */
+.vwin-rs{position:absolute;z-index:6;background:transparent;touch-action:none}
+.vwin-rs-n{top:0;left:10px;right:10px;height:6px;cursor:ns-resize}
+.vwin-rs-s{bottom:0;left:10px;right:10px;height:6px;cursor:ns-resize}
+.vwin-rs-e{right:0;top:10px;bottom:10px;width:6px;cursor:ew-resize}
+.vwin-rs-w{left:0;top:10px;bottom:10px;width:6px;cursor:ew-resize}
+.vwin-rs-ne{top:0;right:0;width:13px;height:13px;cursor:nesw-resize}
+.vwin-rs-nw{top:0;left:0;width:13px;height:13px;cursor:nwse-resize}
+.vwin-rs-se{bottom:0;right:0;width:13px;height:13px;cursor:nwse-resize}
+.vwin-rs-sw{bottom:0;left:0;width:13px;height:13px;cursor:nesw-resize}
+
+/* magnetic snap guides */
+.vwin-guide{position:absolute;z-index:250;pointer-events:none;display:none;
+  background:var(--hi);box-shadow:0 0 6px var(--hi);opacity:.9}
+.vwin-guide.gv{top:0;bottom:0;width:1px}
+.vwin-guide.gh{left:0;right:0;height:1px}
+
+/* viewStage is dissolved — its children are windows now */
+#viewStage{display:none!important}
+
+/* ---- per-window content fit -------------------------------------------- */
+#pianoRollView{padding-top:27px}          /* piano strip clearance (was stage) */
+#playlistView{overflow:hidden}
+#playlistView > .plBody{flex:1 1 auto;min-height:90px;align-items:stretch}
+#playlistView .plScroll{flex:1 1 auto;min-width:0;min-height:0;max-height:none;overflow:auto}
+#playlistView .advTools,#playlistView .advAudioPanel{flex:0 0 auto}
+#playlistView .plPicker{max-height:none}
+#stage .vwin > .vwin-bar{order:-1}
+#plToolBar,#playlistView .advTools{flex-wrap:wrap;row-gap:4px;max-width:100%}
+#mixerView{overflow:hidden}
+#mixerView .mixLayout{grid-template-columns:1fr;min-height:0;flex:1 1 auto;min-height:0}
+#mixerView .mixStrips{overflow-x:auto;overflow-y:hidden}
+#channelRackView{overflow:hidden}
+#trackEQView{overflow:hidden;padding:0}
+#trackEQView .mixInserts{border:none;padding:0}
+#fxRackView{overflow:hidden;padding:0}
+#noteProps{z-index:40}
+
+/* ---- FL main toolbar: two rows of modules ------------------------------- */
+#toolbar{gap:5px}
+.tb-row{gap:5px}
+.tbMod{
+  display:flex;align-items:center;gap:5px;
+  padding:2px 8px;height:26px;
+  border:1px solid var(--line2);border-radius:5px;
+  background:color-mix(in srgb,var(--field) 62%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent);
+}
+.tbMod .sep{display:none}
+.tbMod.tempo .tbLbl,.tbMod.time .tbLbl{font-size:7px}
+#brandTitle{
+  display:flex;align-items:center;height:26px;padding:0 10px;
+  border:1px solid var(--line2);border-radius:5px;
+  background:color-mix(in srgb,var(--hi) 10%,var(--field));
+}
+#toolbar #coreBar{gap:5px}
+#toolbar #tbMenus{gap:5px}
+#viewToggles{gap:3px;padding:2px 7px;height:26px;border:1px solid var(--line2);
+  border-radius:5px;background:color-mix(in srgb,var(--field) 62%,transparent)}
+#viewToggles button{height:17px;padding:0 6px;font-size:7px;letter-spacing:.08em}
+
+/* pattern selector (FL pattern module) */
+#patternPanel{
+  display:flex;align-items:center;gap:5px;height:22px;padding:0 7px;
+  border:1px solid var(--line2);border-radius:4px;
+  background:color-mix(in srgb,var(--field) 75%,transparent);
+  font:700 8px/1 ui-monospace,monospace;letter-spacing:.1em;
+  color:var(--hi);cursor:pointer;white-space:nowrap;
+}
+#patternPanel:hover{border-color:var(--hi)}
+#patternPanel .pnum{color:var(--red)}
+#patternPanel .parrow{color:var(--dim);font-size:7px}
+
+/* song-data button (BeepBox-style one-string export) */
+#btnSongData{
+  height:19px;padding:0 7px;font-size:7.5px;letter-spacing:.1em;
+  border-color:var(--line2);border-radius:3px;
+}
+#btnSongData:hover{border-color:var(--hi);color:var(--hi)}
+
+/* ---- Browser restyle (FL tree / tabs — same features) ------------------- */
+#flBrowser{
+  background:var(--panel);border-right:1px solid var(--line2);
+  font-family:ui-monospace,monospace;
+}
+#flBrowser .flbHead{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:5px 8px;border-bottom:1px solid var(--line2);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hi) 12%,var(--field)),var(--field));
+}
+#flBrowser .flbHead strong{
+  font-size:8px;letter-spacing:.2em;color:var(--hi);font-weight:700;
+}
+#flbSearch{
+  margin:6px 7px 0;height:20px;padding:0 7px;font-size:8px;
+  border:1px solid var(--line2);border-radius:3px;
+  background:var(--field);color:var(--txt);
+}
+.flbTabs{display:flex;gap:2px;padding:6px 7px 0}
+.flbTabs button{
+  flex:1;height:17px;padding:0;font-size:7px;letter-spacing:.1em;
+  border:1px solid var(--line2);border-bottom:none;border-radius:4px 4px 0 0;
+  background:color-mix(in srgb,var(--field) 70%,transparent);color:var(--dim);
+}
+.flbTabs button.on{
+  background:var(--field);color:var(--hi);border-color:var(--line3);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hi) 25%,transparent);
+}
+#kitBar{padding:5px 7px;gap:4px}
+#kitBar button{height:18px;font-size:7.5px}
+#kitTree,#flbList{font-size:8px}
+#flBrowser .knode,#flBrowser .frow{min-height:17px}
+
+/* ---- Vanta Synth: FL-style oscillator knob rows ------------------------- */
+#oscBank .oscKnobs{display:flex;gap:9px;flex-wrap:wrap;padding-top:3px}
+#oscBank .ctlKnob{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  width:46px;min-width:0;
+}
+#oscBank .ctlKnob .ctlTop{flex-direction:column;align-items:center;gap:1px;text-align:center}
+#oscBank .ctlKnob .lbl{font-size:6.5px;letter-spacing:.1em;color:var(--dim)}
+#oscBank .ctlKnob .v{font-size:7px;color:var(--hi)}
+#oscBank .ctlKnob input[type=range]{display:none}
+#oscBank .vknob{width:30px;height:30px;flex:0 0 30px}
+#oscBank .vknob::after{font-size:7.5px}
+.oscCol{display:flex;flex-direction:column;gap:5px;min-width:0}
+.oscCol .waveRow{display:flex;gap:4px;flex-wrap:wrap}
+
+/* ---- preset category tabs (Vanta Synth preset menu) --------------------- */
+#presetMenu .preTabs{
+  position:sticky;top:0;z-index:2;
+  display:flex;flex-wrap:wrap;gap:3px;
+  padding:5px 6px;margin-bottom:2px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line2);
+}
+#presetMenu .preTab{
+  height:16px;padding:0 7px;font-size:7px;letter-spacing:.1em;
+  border:1px solid var(--line2);border-radius:8px;
+  background:var(--field);color:var(--dim);cursor:pointer;
+}
+#presetMenu .preTab.on{border-color:var(--hi);color:var(--hi);
+  background:color-mix(in srgb,var(--hi) 14%,var(--field))}
+#presetMenu{max-height:min(60vh,460px);overflow-y:auto}
+#presetMenu .preActions{
+  display:flex;gap:4px;padding:5px 6px;
+  border-bottom:1px solid var(--line2);background:var(--panel);
+}
+#presetMenu .preActions button{
+  flex:1 1 0;height:18px;padding:0 4px;font-size:7px;letter-spacing:.08em;
+  border:1px solid var(--line2);border-radius:3px;background:var(--field);color:var(--hi);
+}
+#presetMenu .preActions button:disabled{opacity:.38;cursor:default}
+#modPanel .modRow{display:flex;gap:5px;margin-bottom:7px}
+#modPanel .modRow select{
+  flex:1 1 0;min-width:0;height:19px;font-size:7.5px;padding:0 3px;
+  background:var(--field);color:var(--fieldTxt);border:1px solid var(--line2);
+}
+#modPanel #modLfoOn{flex:0 0 42px;height:19px;font-size:7.5px}
+#modPanel #modLfoOn.on{background:var(--red2);border-color:var(--red);color:var(--onInk)}
+.tbMod #brandTitle{border:none;background:transparent;box-shadow:none;height:auto;padding:0}
+
+/* ==========================================================================
+   TEXTURE · subtle film grain (request: film grain, very subtle ~3%)
+   Static SVG feTurbulence tile — zero deps, no animation, no repaint cost.
+   pointer-events:none so it never intercepts clicks; z 2500 sits above the
+   whole UI (menus 1600/1700) for one uniform, tactile surface.
+   ========================================================================== */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:2500;
+  pointer-events:none;
+  opacity:.035;                       /* the chosen ~3% band */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+  background-repeat:repeat;
+}
+
+/* Vanta Synth: essential controls first; advanced controls remain on the same layer. */
+#synthNav{display:flex;align-items:center;gap:5px;padding:7px 10px;border-bottom:1px solid var(--line2);background:var(--panel)}
+#synthNav button{height:24px;padding:0 11px;font-size:9px;letter-spacing:.1em}
+#synthNav button.on{background:var(--sel);border-color:var(--red);color:var(--hi)}
+#synthNavHint{font-size:8px;letter-spacing:.1em;color:var(--dim);margin-left:7px}
+#synthNav #synthFx{margin-left:auto;white-space:nowrap}
+#synthBody{flex-wrap:nowrap;align-items:stretch}
+#synthLeft{flex:1 1 0;min-width:0}
+#synthRight{flex:0 0 300px;gap:7px;padding:8px}
+#synthBody:not(.advanced) #modPanel,#synthBody:not(.advanced) #synthVoice,
+#synthBody:not(.advanced) .oscAdvanced{display:none}
+#synthBody.advanced #synthFilter,#synthBody.advanced #synthAmp{display:none}
+#synthBody.advanced #scopeBank{display:none}
+#oscBank .oscCol{padding:10px 8px;gap:8px}
+#oscBank .oscKnobs{gap:8px;justify-content:center}
+#oscBank .ctlKnob{position:relative;width:54px;gap:4px}
+#oscBank .ctlKnob .lbl{font-size:8px}
+#oscBank .ctlKnob .v{font-size:8px}
+#oscBank .vknob{width:36px;height:36px;flex-basis:36px;cursor:ns-resize}
+/* The actual range stays keyboard-accessible while the rotary face handles drag. */
+#oscBank .ctlKnob input[type=range]{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+#oscBank .ctlKnob:focus-within .vknob{outline:2px solid var(--hi);outline-offset:2px}
+#synthRight .panelT{font-size:9px;color:var(--hi)}
+#synthRight .ctlTop .lbl{font-size:9px}
+#scopeBank{min-height:78px;flex:0 0 auto}
+#scopeBank .scopeCol canvas{height:52px}
+@media (max-width: 1000px){#synthNavHint{display:none}}
+#stage .vwin#synth #synthHead .brand,#stage .vwin#synth #synthHead .tag{display:none}
+#oscBank .oscCol .waveRow{flex-wrap:nowrap}
+#oscBank .wbtn{min-width:0}
+#oscBank .wbtn svg{width:18px;max-width:80%}
+
+/* Vanta Debug Fix: a scrollable picker and an isolated interactive copy. */
+#debugLab{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:5000;display:flex;flex-direction:column;background:var(--black);color:var(--hi);font-family:ui-monospace,monospace}
+#debugLab [hidden]{display:none!important}
+#debugHeader{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line2);background:var(--panel)}
+#debugHeader>div:first-child{display:flex;align-items:baseline;gap:16px;min-width:0;flex:1}
+#debugHeader strong{font-size:12px;letter-spacing:.14em;white-space:nowrap}
+#debugCurrent{font-size:9px;letter-spacing:.1em;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#debugActions{display:flex;gap:5px}
+#debugLab button{font-family:inherit;cursor:pointer}
+#debugActions button,#debugBack{height:30px;padding:0 11px;font-size:9px;letter-spacing:.08em;white-space:nowrap}
+#debugBack{border:1px solid var(--line3);color:var(--hi);background:var(--field)}
+#debugBack:disabled{opacity:.42;cursor:default}
+#debugPicker{flex:1;min-height:0;display:flex;flex-direction:column;width:min(620px,calc(100% - 36px));margin:0 auto;padding:28px 0 20px}
+.debugPickerIntro{flex:0 0 auto;padding:0 2px 16px}
+.debugPickerIntro>span,.debugGroup{font-size:9px;letter-spacing:.14em;color:var(--accentTxt2);font-weight:bold}
+.debugPickerIntro h2{font-size:20px;letter-spacing:.05em;margin:9px 0;color:var(--hi)}
+.debugPickerIntro p,#debugStatus{font-size:10px;line-height:1.5;color:var(--dim);margin:0}
+#debugOptions{overflow-y:scroll;min-height:0;flex:1 1 auto;border:1px solid var(--line2);background:var(--panel);overscroll-behavior:contain;scrollbar-color:var(--line3) var(--field);scrollbar-width:thin}
+.debugGroup{padding:15px 14px 8px;background:var(--panel);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+#debugLab .debugOption{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--hi);text-align:left;font-size:10px;letter-spacing:.08em}
+#debugLab .debugOption:hover,#debugLab .debugOption:focus-visible{background:var(--sel);outline:1px solid var(--red);outline-offset:-1px}
+.debugOption span{color:var(--accentTxt2);font-size:18px}
+#debugStatus{padding:10px 2px 0;flex:0 0 auto}
+#debugFrameHost{flex:1;min-height:0;min-width:0}
+#debugFrameHost iframe{display:block;width:100%;height:100%;border:0;background:var(--black)}
+body.debug-isolated #toolbar,body.debug-isolated #flBar{display:none!important}
+body.debug-isolated #stage{padding:0!important}
+body.debug-isolated #stage .vwin>.vwin-bar,body.debug-isolated #stage .vwin>.vwin-rs{display:none!important}
+body.debug-isolated #synthHead #sClose{display:none}
+/* For an effect choice show its real slot and controls, not the rest of the rack. */
+body.debug-effect #insertSlots>.insertSlot:not(:first-child),
+body.debug-effect #insertSlots>.advFxPanel:not(:nth-child(2)),
+body.debug-effect #trackEQView #eqPanel,body.debug-effect #trackEQView #fxExtra{display:none}
+body.debug-ambient #mixerView>.viewHead,body.debug-ambient #mixerView>.mixLayout{display:none}
+.debugFxEmpty{font-size:10px;color:var(--dim);padding:7px}
+/* Ambient panel starts closed; its toggle uses the existing hidden class. */
+#ambientPanel.hidden{display:none}
+
+/* Modern FL-inspired toolbar layout. Existing controls stay live; only their
+   arrangement changes. Theme tokens and compact 1px borders remain Vanta's. */
+body #toolbar #flToolbarDeck{
+  display:grid;grid-template-columns:310px minmax(0,1fr);min-height:72px;
+  background:var(--tbTop);border-bottom:1px solid var(--line2);
+}
+body #toolbar #tbMenus{
+  height:auto;min-width:0;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:stretch;gap:0;padding:0;border:0;border-right:1px solid var(--line2);
+  background:var(--panel2);overflow:hidden;
+}
+body #toolbar #menuBar{display:flex;gap:0;align-items:center;min-height:34px;padding:2px 4px;border-bottom:1px solid var(--line2)}
+body #toolbar #menuBar>button{
+  min-width:0;height:25px;padding:0 4px;border:1px solid transparent;border-radius:0;
+  font-size:8px;letter-spacing:.02em;color:var(--hi);background:transparent;box-shadow:none;transform:none;
+}
+body #toolbar #menuBar>button:hover,body #toolbar #menuBar>button.on{
+  color:var(--accentTxt2);background:var(--accentSoft);border-color:var(--line2);box-shadow:none;
+}
+#flHintRow{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:17px 15px;align-items:center;min-width:0;padding:1px 6px;gap:0 8px}
+body #toolbar #brandTitle{height:auto;grid-column:1;grid-row:1/3;padding:0 8px 0 0;border:0;border-right:1px solid var(--line2);border-radius:0;background:none;color:var(--accentTxt2);font-size:8px;letter-spacing:.10em}
+body #toolbar #trModeStat,body #toolbar #hintBar{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;
+  font-size:8px;letter-spacing:.04em;color:var(--dim);line-height:1.2;
+}
+body #toolbar #trModeStat b{color:var(--hi)}
+#flToolbarRacks{min-width:0;display:grid;grid-template-rows:36px 35px}
+#flTransportRow,#flShortcutRow{display:flex;align-items:center;gap:5px;min-width:0;padding:3px 7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#flTransportRow{border-bottom:1px solid var(--line2)}
+#flTransportRow::-webkit-scrollbar,#flShortcutRow::-webkit-scrollbar,body #toolbar #coreBar::-webkit-scrollbar{height:4px}
+#flTransport,#flTempo,#flTime,#flOutput,#flBars{display:flex;align-items:center;flex:0 0 auto;gap:4px}
+#flTransport{gap:2px;padding-right:5px;border-right:1px solid var(--line2)}
+body #toolbar #trModeSeg{display:flex;flex-direction:column;gap:0;height:30px;padding:0;border:1px solid var(--line2);border-radius:2px;background:var(--field)}
+body #toolbar #trModeSeg button{height:14px;min-height:14px;padding:0 5px;border:0;border-radius:0;box-shadow:none;font-size:7px;letter-spacing:.04em}
+body #toolbar #flTransport button:not(#trModeSeg button){height:30px;min-width:28px;padding:0 7px}
+body #toolbar #btnPlay{min-width:54px}
+body #toolbar #btnRec{min-width:27px;width:27px;color:var(--red);font-size:12px}
+.flRackLabel{font:700 8px/1 ui-monospace,monospace;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+body #toolbar #flTempo{padding:0 5px;border-right:1px solid var(--line2)}
+body #toolbar #bpm{width:59px;height:28px;font-size:12px}
+body #toolbar #timePanel{display:flex;align-items:center;gap:5px}
+body #toolbar #timeReadout{font-size:17px;letter-spacing:.04em;min-width:111px;line-height:23px;padding:2px 6px;color:var(--hi)}
+body #toolbar #scrubBar{width:clamp(60px,8vw,120px);height:14px}
+body #toolbar #flOutput{min-width:45px;flex:1 1 100px;justify-content:flex-end;overflow:hidden}
+body #toolbar #miniVis{width:min(100%,118px);height:25px;min-width:40px}
+body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{height:25px;padding:0 7px;font-size:8px;letter-spacing:.04em}
+body #toolbar #viewToggles{display:flex;gap:2px;height:auto;padding:0;border:0;border-radius:0;background:none}
+body #toolbar #viewToggles button.active{border-color:var(--red);color:var(--accentTxt2);background-color:var(--accentSoft)}
+body #toolbar #patternPanel{height:25px;padding:0 6px;gap:5px;border-radius:2px}
+body #toolbar #patternPanel .parrow{font-size:10px;min-width:10px;text-align:center}
+body #toolbar #coreBar{
+  min-height:29px;height:29px;display:flex;align-items:center;gap:5px;padding:2px 7px;
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;background:var(--tbBot);
+}
+body #toolbar #coreBar>button{height:22px;font-size:8px;padding:0 7px}
+body #toolbar #coreBar #layerBox{height:22px;flex:0 0 auto}
+body #toolbar #coreBar #layerBox button{height:20px}
+body #toolbar #coreBar #bars{height:22px;width:45px}
+body #toolbar #coreBar #toolsDock{display:none}
+body #toolbar button:focus-visible,body #toolbar input:focus-visible,body #toolbar select:focus-visible{
+  outline:2px solid var(--accentTxt2);outline-offset:1px;
+}
+@media(max-width:1100px){
+  body #toolbar #flToolbarDeck{grid-template-columns:300px minmax(0,1fr)}
+  body #toolbar #flTransportRow,body #toolbar #flShortcutRow{gap:3px;padding-left:4px;padding-right:4px}
+  body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{padding:0 4px;font-size:7.5px}
+  body #toolbar #scrubBar{width:60px}
+}
+/* Keep the dock legible while leaving genuine free space for the workspace. */
+body #toolbar #menuBar>button{font-size:9px}
+body #toolbar #trModeStat,body #toolbar #hintBar{font-size:8.5px}
+body #toolbar #trModeSeg button{font-size:8px}
+body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{font-size:9px}
+body #toolbar #flOutput{flex:0 0 auto;justify-content:flex-start}
+@media(max-width:1100px){body #toolbar #flShortcutRow>button,body #toolbar #flShortcutRow #viewToggles button{font-size:8.5px}}
+/* Give the two stacked mode buttons a little more room without losing the
+   compact two-rack arrangement. */
+body #toolbar #flToolbarDeck{min-height:78px}
+body #toolbar #menuBar{min-height:40px}
+#flToolbarRacks{grid-template-rows:42px 35px}
+body #toolbar #trModeSeg{height:36px}
+body #toolbar #trModeSeg button{height:17px;min-height:17px}
+body #toolbar #flTransport button:not(#trModeSeg button){height:34px}
+@media(max-width:1100px){body #toolbar #flToolbarDeck{grid-template-columns:310px minmax(0,1fr)}}
+
+/* Fit the former Vanta row into the FL racks; overflow stays interactive. */
+body #toolbar #coreBar[data-mods="1"]{display:none!important}
+body #toolbar #flToolbarDeck{position:relative}
+body #toolbar #flTransportRow.has-vanta-overflow{width:calc(100% - 76px)}
+body #toolbar #flTransportRow>#layerBox,
+body #toolbar #flTransportRow>#btnSynth,
+body #toolbar #flTransportRow>#btnDrum,
+body #toolbar #flShortcutRow>#btnKeys,
+body #toolbar #flShortcutRow>#btnFx,
+body #toolbar #flShortcutRow>#btnNew,
+body #toolbar #flShortcutRow>#flBars,
+body #toolbar #flShortcutRow>#visMode{flex:0 0 auto}
+body #toolbar #layerBox{height:25px;flex:0 0 auto}
+body #toolbar #layerBox button{height:23px;padding:0 6px}
+body #toolbar #layerLabel{width:155px;min-width:155px;max-width:155px;justify-content:flex-start}
+body #toolbar #layerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body #toolbar #flBars{height:25px;gap:4px}
+body #toolbar #flBars #bars{height:23px;width:45px}
+body #toolbar #vantaOverflowButton{
+  position:absolute;z-index:3;right:6px;top:6px;height:28px;padding:0 8px;
+  font-size:9px;letter-spacing:.06em;
+}
+body #toolbar #vantaOverflowButton[hidden],body #vantaOverflowPanel[hidden]{display:none!important}
+body #vantaOverflowPanel{
+  position:fixed;z-index:1700;width:min(355px,calc(100vw - 12px));
+  padding:7px;border:1px solid var(--line3);background:var(--panel);
+  box-shadow:0 10px 25px var(--shadow);color:var(--hi);
+}
+#vantaOverflowPanel .vantaOverflowTitle{color:var(--dim);font-size:9px;letter-spacing:.12em;padding:3px 1px 7px;border-bottom:1px solid var(--line2)}
+#vantaOverflowContents{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:8px}
+body #vantaOverflowContents>button{height:25px;padding:0 8px;font-size:9px}
+body #vantaOverflowContents #layerBox{max-width:100%}
+@media(max-width:1100px){body #toolbar #miniVis{width:65px}}
+
+/* The overflow is attached to the document so floating windows cannot cover it. */
+body #vantaOverflowPanel #layerBox{height:25px;flex:0 0 auto}
+body #vantaOverflowPanel #layerBox button{height:23px;padding:0 6px}
+body #vantaOverflowPanel #layerLabel{width:155px;min-width:155px;max-width:155px;justify-content:flex-start}
+body #vantaOverflowPanel #layerText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body #vantaOverflowPanel #flBars{height:25px;gap:4px}
+body #vantaOverflowPanel #bars{height:23px;width:45px}
+body #vantaOverflowPanel button:focus-visible,body #vantaOverflowPanel select:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}
+
+/* Shared window actions: collapse keeps only the draggable title bar. */
+.vwin-min,.vwin-max{
+  width:16px;height:16px;flex:0 0 16px;padding:0;display:grid;place-items:center;
+  border:1px solid var(--line2);border-radius:3px;background:var(--field);color:var(--hi);
+  font:700 11px/1 ui-monospace,monospace;cursor:pointer;
+}
+.vwin-min:hover,.vwin-max:hover{border-color:var(--line3);background:var(--sel);color:var(--btnHoverTxt)}
+.vwin-bar button:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}
+#stage .vwin.vminimized{padding:0!important}
+#stage .vwin.vminimized>:not(.vwin-bar),#stage .vwin.vmaximized>.vwin-rs{display:none!important}
+#stage .vwin.vmaximized>.vwin-bar{cursor:default}
+/* Leave the top-right corner free for its resize handle, not over Close. */
+#stage .vwin-bar{padding-right:14px}
+
+/* Add instruments without horizontally scrolling the Channel Rack grid. */
+#channelRackView #channelRows{flex:1 1 auto;min-height:0}
+#rackAddBar{flex:0 0 26px;display:flex;align-items:center;gap:7px;padding:2px 0;color:var(--dim);font:700 8px/1 ui-monospace,monospace;letter-spacing:.1em}
+#rackAddBar #rackAdd{width:24px;height:21px;padding:0;font:700 15px/1 ui-monospace,monospace;color:var(--hi);border:1px solid var(--line3);background:var(--field)}
+#rackAddBar #rackAdd:hover{background:var(--sel);color:var(--btnHoverTxt)}
+#rackAddMenu[hidden]{display:none!important}
+#rackAddMenu{position:fixed;z-index:1700;min-width:190px;padding:5px;background:var(--panel);border:1px solid var(--line3);box-shadow:0 10px 25px var(--shadow);color:var(--hi)}
+#rackAddMenu .rackAddTitle{padding:5px 6px;color:var(--dim);font:700 8px/1 ui-monospace,monospace;letter-spacing:.12em}
+#rackAddMenu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:auto;min-height:37px;padding:6px;text-align:left;border:1px solid transparent;background:transparent;color:var(--hi);font:inherit;cursor:pointer}
+#rackAddMenu button b{font-size:9px;letter-spacing:.08em}
+#rackAddMenu button span{margin-top:3px;color:var(--dim);font-size:8px}
+#rackAddMenu button:hover,#rackAddMenu button:focus-visible{background:var(--sel);border-color:var(--line3);color:var(--btnHoverTxt)}
+#rackAdd:focus-visible,#rackAddMenu button:focus-visible{outline:2px solid var(--accentTxt2);outline-offset:1px}
+
+/* Local, non-modal diagnostic: leave transport and editing accessible. */
+#audioDiagnostics{position:fixed;z-index:1400;right:16px;top:92px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 108px);overflow:auto;padding:12px;background:var(--panel);color:var(--txt);border:1px solid var(--line3);box-shadow:0 8px 28px var(--shadow);font:11px/1.5 ui-monospace,monospace}
+#audioDiagnostics[hidden]{display:none}
+#audioDiagnostics header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line2);padding-bottom:6px}
+#audioDiagnostics h2{font:700 12px ui-monospace,monospace;letter-spacing:.08em;color:var(--hi);margin:0}
+#audioDiagnostics p{margin:8px 0}
+#audioDiagnostics .audioDiagPrivacy{color:var(--dim)}
+#audioDiagnostics .audioDiagButtons{display:flex;gap:5px;flex-wrap:wrap}
+#audioDiagnostics button{min-height:28px;font:700 10px ui-monospace,monospace}
+#audioDiagnostics label{display:block;color:var(--dim);font-size:10px;margin:8px 0 4px}
+#audioDiagReport{display:block;width:100%;height:130px;resize:vertical;background:var(--field);color:var(--txt);border:1px solid var(--line2);font:10px/1.4 ui-monospace,monospace}
+
+/* Non-modal, draggable chord explorer. Ghosts are painted in the piano roll. */
+#chordGenerator{position:fixed;z-index:1350;right:14px;top:90px;width:min(290px,calc(100vw - 28px));max-height:calc(100dvh - 104px);overflow:auto;background:var(--panel);color:var(--txt);border:1px solid var(--line3);box-shadow:0 8px 24px var(--shadow);padding:10px;font:11px/1.4 ui-monospace,monospace}
+#chordGenerator[hidden],#chordGenerator [hidden]{display:none}
+#chordGenerator header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line2);padding-bottom:6px;cursor:move;touch-action:none}
+#chordGenerator h2{margin:0;color:var(--hi);font:700 12px ui-monospace,monospace;letter-spacing:.08em}
+#chordGenerator #cgClose{min-width:28px;min-height:26px;cursor:pointer}
+#chordGenerator .cgHint{margin:8px 0;color:var(--txt)}
+#chordGenerator label,#chordGenerator .cgListLabel{display:block;margin:7px 0 3px;color:var(--hi);font-size:10px;letter-spacing:.04em}
+#chordGenerator select{display:block;box-sizing:border-box;width:100%;min-height:27px;background:var(--field);color:var(--hi);border:1px solid var(--line3);font:11px ui-monospace,monospace}
+#cgChoices{display:flex;flex-direction:column;max-height:116px;overflow:auto;gap:2px;padding:2px;border:1px solid var(--line2);background:var(--field)}
+#cgChoices button{text-align:left;min-height:26px;padding:4px 6px;color:var(--hi);background:var(--panel);border:1px solid var(--line2);font:10px ui-monospace,monospace}
+#cgChoices button[aria-pressed="true"]{background:var(--accentSoft);color:var(--accentTxt2);border-color:var(--red)}
+#cgChoices button:disabled{opacity:.5}
+#chordGenerator :is(button,select):focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+#chordGenerator #cgStatus{min-height:2.8em;margin:7px 0;color:var(--txt)}
+#chordGenerator .cgActions{display:flex;gap:4px}
+#chordGenerator .cgActions button{flex:1;min-height:29px;font:700 10px ui-monospace,monospace}
+
+/* Compact tap tempo stays beside the existing BPM control. */
+body #toolbar #tapTempo{min-width:30px;padding:0 4px;font:700 9px ui-monospace,monospace}
+body #toolbar #tapTempo:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+#playlistView .advClip.audio .trim-left{position:absolute;left:0;top:0;bottom:0;width:7px;z-index:5;background:currentColor;opacity:.45;cursor:ew-resize}
+
+/* MIDI browser: a local, non-destructive preview beside the file list. */
+#kitBar[hidden],#midiBrowser[hidden]{display:none!important}
+#midiBrowser{display:flex;flex-direction:column;flex:1;min-height:0;padding:7px;gap:6px;color:var(--txt);font:10px/1.4 ui-monospace,monospace}
+#midiBrowser button{font:700 10px ui-monospace,monospace;min-height:27px}
+#midiBrowser button:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
+#midiBrowser .midiToolbar,#midiBrowser .midiActions{display:flex;gap:4px}
+#midiBrowser .midiToolbar button,#midiBrowser .midiActions button{flex:1}
+#midiBrowser .midiFileList{overflow:auto;min-height:58px;flex:1;border:1px solid var(--line2);background:var(--field)}
+#midiBrowser .midiFile{display:block;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;color:var(--txt);border:0;border-bottom:1px solid var(--line);padding:4px 6px;cursor:grab}
+#midiBrowser .midiFile[aria-pressed="true"]{background:var(--accentSoft);color:var(--hi);box-shadow:inset 2px 0 var(--red)}
+#midiBrowser .midiEmpty{padding:10px;color:var(--txt)}
+#midiBrowser .midiName{color:var(--hi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#midiBrowser canvas{width:100%;height:100px;border:1px solid var(--line3);background:var(--field);box-sizing:border-box}
+#midiBrowser .midiHint,#midiBrowser .midiStatus{margin:0;color:var(--txt);font-size:10px;min-height:1.4em}
+#midiBrowser .midiStatus{min-height:2.8em}
+
+/* Vanta Fuse and Soft Clip: compact, independent mixer insert interfaces. */
+#insertSlots .colorFx{display:block;overflow:hidden;margin:0 0 5px;border:1px solid #394349;border-radius:7px;background:linear-gradient(145deg,#1b262a,#101417);color:#ebf3ef;box-shadow:inset 0 1px #ffffff13;font:10px ui-monospace,monospace}
+#insertSlots .colorFx--clip{border-color:#594335;background:linear-gradient(145deg,#2a201c,#151312)}
+.colorFx__head{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #ffffff14}.colorFx__mark{display:grid;place-items:center;flex:0 0 29px;height:29px;border:1px solid #6ae1d477;border-radius:7px;color:#6ae1d4;font-size:17px}.colorFx--clip .colorFx__mark{color:#ffb763;border-color:#ffb76377}.colorFx__head strong,.colorFx__head small{display:block}.colorFx__head strong{font-size:10px;letter-spacing:.12em}.colorFx__head small{margin-top:3px;color:#9baaa8;font-size:7px;letter-spacing:.08em}.colorFx__badge{margin-left:auto;color:#879694;font-size:7px;white-space:nowrap}
+.colorFx__body{display:grid;grid-template-columns:minmax(86px, .8fr) minmax(148px, 1.4fr);align-items:center;gap:10px;padding:10px}.colorFx__body canvas{display:block;width:100%;height:70px;border:1px solid #344047;border-radius:4px}.colorFx__controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.colorFx__control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;color:#cbd7d3;font-size:8px;letter-spacing:.06em}.colorFx__control input[type=range]{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0;accent-color:#6ae1d4}.colorFx--clip .colorFx__control input[type=range]{accent-color:#ffb763}.colorFx__control output{color:#a2b7b0;font-size:8px}.colorFx__foot{padding:0 10px 9px;color:#899a95;font-size:7px;letter-spacing:.08em}
+@media(max-width:450px){.colorFx__body{grid-template-columns:1fr}.colorFx__body canvas{height:50px}}
+
+/* Local face-cam insert: every surface and accent follows the active theme. */
+#insertSlots .faceCam{display:block;overflow:hidden;margin:0 0 6px;border:1px solid var(--line3);border-radius:7px;background:var(--panel2);color:var(--txt);font:10px ui-monospace,monospace;box-shadow:0 4px 16px var(--shadow)}
+.faceCam__head{display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid var(--line2)}.faceCam__mark{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border:1px solid var(--red);border-radius:5px;background:var(--accentSoft);color:var(--accentTxt2);font-size:18px}.faceCam__head strong,.faceCam__head small{display:block}.faceCam__head strong{color:var(--hi);font-size:10px;letter-spacing:.1em}.faceCam__head small{color:var(--dim);font-size:7px;letter-spacing:.08em;margin-top:3px}.faceCam__live{margin-left:auto;color:var(--accentTxt2);font-size:8px;font-weight:700;white-space:nowrap}.faceCam__live[hidden]{display:none}
+.faceCam__screen{position:relative;box-sizing:border-box;width:min(calc(100% - 18px),293px);aspect-ratio:4/3;margin:9px auto;background:var(--field);border:1px solid var(--line3);overflow:hidden}.faceCam__screen canvas{display:block;width:100%;height:100%;image-rendering:pixelated;object-fit:contain}.faceCam__empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--field);color:var(--dim);font-size:8px;letter-spacing:.12em;text-align:center}.faceCam__empty[hidden]{display:none}.faceCam__empty b{color:var(--accentTxt2);font-size:28px}
+.faceCam__bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px}.faceCam__status{min-width:0;color:var(--hiDim);font-size:8px;line-height:1.4}.faceCam__toggle{flex:none;min-height:25px;padding:4px 8px;background:var(--accentSoft);border:1px solid var(--red);color:var(--accentTxt2);font:700 8px ui-monospace,monospace;cursor:pointer}.faceCam__toggle:hover:not(:disabled){background:var(--red);color:var(--onInk)}.faceCam__toggle:focus-visible{outline:2px solid var(--hi);outline-offset:2px}.faceCam__toggle:disabled{opacity:.5;cursor:not-allowed}.faceCam__privacy{margin:8px 9px 10px;color:var(--dim);font:8px/1.5 ui-monospace,monospace}
+
+/* Mixer console: compact channel strips that grow with the window. */
+#stage #mixerView{padding:6px;background:var(--ink)}
+#stage #mixerView>.viewHead{gap:6px;min-width:0;overflow-x:auto;white-space:nowrap;color:var(--dim);margin:3px 2px 6px;letter-spacing:.06em}
+#stage #mixerView>.viewHead strong{font-size:10px;letter-spacing:.14em}
+#stage #mixerView>.viewHead .mixSummary{font-size:8px}
+#stage #mixerView #btnTrackEq{margin-left:auto;flex:0 0 auto}
+#stage #mixerView #sidechainRoute{flex:0 0 auto;margin-left:0!important}
+#stage #mixerView #openAmbient{flex:0 0 auto}
+#stage #mixerView .mixLayout{display:flex;flex:1 1 0;min-height:0;min-width:0}
+#stage #mixerView .mixStrips{display:flex;flex:1 1 0;min-width:0;min-height:0;gap:2px;padding:3px 3px 6px;overflow-x:auto;overflow-y:hidden;align-items:stretch;border:1px solid var(--line2);background:var(--field);scrollbar-color:var(--line3) var(--field);scrollbar-width:thin}
+#stage #mixerView .mixStrip{box-sizing:border-box;position:relative;display:grid;grid-template-rows:20px 30px minmax(32px,1fr) 15px 20px;grid-template-columns:minmax(0,1fr);gap:2px;flex:0 0 76px;width:76px;min-width:76px;padding:3px 4px 4px;color:var(--txt);border:1px solid var(--line2);border-radius:3px;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:inset 0 1px color-mix(in srgb,var(--hi) 12%,transparent)}
+#stage #mixerView .mixStrip.sel{border-color:var(--red);background:linear-gradient(180deg,var(--accentSoft),var(--panel));box-shadow:inset 0 2px var(--red)}
+#stage #mixerView .mixStrip.mixMaster{border-right:2px solid var(--line3)}
+#stage #mixerView .mixStrip h4{grid-row:1;align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;cursor:pointer;color:var(--hi);font-size:8px;letter-spacing:.03em}
+#stage #mixerView .mixStrip h4:focus-visible{outline:1px solid var(--red);outline-offset:2px}
+#stage #mixerView .mixPan{grid-row:2;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:12px 12px;gap:0 3px;align-items:center;color:var(--dim);font:7px ui-monospace,monospace}
+#stage #mixerView .mixPan span{grid-column:1;grid-row:1}
+#stage #mixerView .mixStrip .mixPan input.pan{grid-column:2;grid-row:1;writing-mode:horizontal-tb;direction:ltr;appearance:auto;width:100%;height:12px;margin:0;accent-color:var(--red)}
+#stage #mixerView .mixPan small{grid-column:1/-1;grid-row:2;text-align:center;color:var(--dim);font-size:7px}
+#stage #mixerView .mixFaderBay{grid-row:3;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:3px;padding:2px 4px;background:var(--field);border:1px solid var(--line);border-radius:2px}
+#stage #mixerView .mixFaderScale{width:5px;flex:0 0 5px;background:repeating-linear-gradient(to bottom,var(--line3) 0 1px,transparent 1px 12.5%)}
+#stage #mixerView .mixStrip .mixFaderBay input{writing-mode:vertical-lr;direction:rtl;flex:1 1 auto;min-height:0;width:20px;height:100%;margin:0;accent-color:var(--red);cursor:ns-resize}
+#stage #mixerView .mixStrip .meter{position:relative;flex:0 0 9px;width:9px;height:auto;min-height:0;overflow:hidden;border:1px solid var(--line2);background:var(--ink)}
+#stage #mixerView .mixStrip .meter i{position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(to top,var(--red),var(--accentTxt2));box-shadow:0 0 4px var(--red)}
+#stage #mixerView .mixStrip .meter u{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--hi);text-decoration:none}
+#stage #mixerView .mixGain{grid-row:4;text-align:center;align-self:center;color:var(--dim);white-space:nowrap;font-size:8px}
+#stage #mixerView .mixSwitches{grid-row:5;display:flex;gap:2px;justify-content:center}
+#stage #mixerView .mixSwitches button{flex:1 1 0;min-width:0;height:19px;padding:0;font-size:8px;line-height:1;color:var(--dim);background:var(--field);border:1px solid var(--line2)}
+#stage #mixerView .mixSwitches button.on{color:var(--onInk);background:var(--red);border-color:var(--red)}
+#stage #mixerView .mixStrip{align-items:stretch}
+#stage #mixerView .mixFaderBay input[type=range],#stage #mixerView .mixPan input[type=range]{appearance:none;-webkit-appearance:none;background:transparent}
+#stage #mixerView .mixFaderBay input[type=range]::-webkit-slider-runnable-track{width:4px;background:var(--line3);border-radius:3px}
+#stage #mixerView .mixFaderBay input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:12px;border:1px solid var(--line3);border-radius:2px;background:linear-gradient(180deg,var(--hi),var(--metal) 48%,var(--line3) 49%,var(--metal) 58%,var(--hi));box-shadow:0 1px 3px var(--shadow)}
+#stage #mixerView .mixFaderBay input[type=range]::-moz-range-track{width:4px;background:var(--line3);border-radius:3px}
+#stage #mixerView .mixFaderBay input[type=range]::-moz-range-thumb{width:20px;height:10px;border:1px solid var(--line3);border-radius:2px;background:linear-gradient(180deg,var(--hi),var(--metal) 48%,var(--line3) 49%,var(--metal) 58%,var(--hi));box-shadow:0 1px 3px var(--shadow)}
+#stage #mixerView .mixPan input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line3);border-radius:3px}
+#stage #mixerView .mixPan input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-3.5px;border:1px solid var(--red);border-radius:50%;background:var(--red)}
+#stage #mixerView .mixPan input[type=range]::-moz-range-track{height:3px;background:var(--line3);border-radius:3px}
+#stage #mixerView .mixPan input[type=range]::-moz-range-thumb{width:8px;height:8px;border:1px solid var(--red);border-radius:50%;background:var(--red)}
+#stage #mixerView input[type=range]:focus-visible{outline:1px solid var(--red);outline-offset:1px}
+
+/* The floating Track/EQ rack becomes the mixer's inspector when maximized. */
+#stage #mixerView #mixDock[hidden]{display:none}
+#stage #mixerView #mixDock{flex:0 0 clamp(250px,25%,340px);min-width:0;min-height:0;display:flex;overflow:hidden;border:1px solid var(--line2);background:var(--panel);border-radius:3px}
+#stage #mixerView #mixDock .vwin-content{display:flex;flex:1 1 auto;flex-direction:column;gap:2px;padding:8px;overflow:auto;min-width:0}
+#stage #mixerView #mixDock #eqPanel{order:-1;margin:0 0 8px;flex:none}
+#stage #mixerView #mixDock #insertTitle{margin:3px 0 5px;color:var(--hi);font-size:10px;letter-spacing:.08em}
+#stage #mixerView #mixDock #insertSlots,#stage #mixerView #mixDock #fxExtra{flex:none}
+/* Shared token-colored rotary dial; native range remains keyboard accessible. */
+.vantaKnob{display:inline-block;position:relative;box-sizing:border-box;width:36px;height:36px;flex:0 0 36px;cursor:ns-resize;touch-action:none;user-select:none;background:none;border:0;border-radius:50%}
+.vantaKnob::after{content:none}
+.vantaKnob svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.vantaKnob .vk-track,.vantaKnob .vk-arc{fill:none;stroke:var(--line3);stroke-width:3;stroke-linecap:round}
+.vantaKnob .vk-arc{stroke:var(--red)}
+.vantaKnob .vk-body{fill:var(--panel2);stroke:var(--line3);stroke-width:1.5}
+.vantaKnob .vk-pointer,.vantaKnob .vk-notch{fill:none;stroke:var(--hi);stroke-width:2;stroke-linecap:round}
+.vantaKnob .vk-notch{stroke:var(--dim);stroke-width:1.5}
+.vantaKnobInput{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;clip-path:inset(50%);overflow:hidden}
+.vantaKnob:has(+ input:focus-visible),.vantaKnobInput:focus-visible~.vantaKnob{outline:2px solid var(--hi);outline-offset:2px}
+/* Fader stays vertical; pan uses the same compact rotary control as the rack. */
+#stage #mixerView .mixStrip{grid-template-rows:20px 42px minmax(25px,1fr) 15px 20px}
+#stage #mixerView .mixPan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative}
+#stage #mixerView .mixPan span:not(.vantaKnob){display:none}
+#stage #mixerView .mixPan .vantaKnob{width:27px;height:27px;flex:0 0 27px}
+#stage #mixerView .mixPan small{font-size:7px;line-height:10px}
+#fxUnits .fxParams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 4px;padding:5px 0}
+#fxUnits .fxParams .ctl{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+#fxUnits .fxParams .ctlTop{order:2;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;max-width:100%;font-size:8px}
+#fxUnits .fxParams .vantaKnob{order:1}
+#fxUnits .fxParams .ctlTop span{max-width:100%;overflow-wrap:anywhere}
+#synthRight .synthRotary{position:relative;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+#synthRight .synthRotary .ctlTop{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:2px}
+#synthRight .synthRotary .vantaKnob{width:31px;height:31px;flex:0 0 31px}
+#stage .flKnobDial.vantaKnob{background:none;border:0;box-shadow:none}
+#stage .flKnobDial.vantaKnob::after{content:none!important}
+#stage .dc.flKnob input.vantaKnobInput{display:block!important}
+/* The backing range remains keyboard-focusable in the Channel Rack too. */
+.knobWrap input.vantaKnobInput{display:block!important}

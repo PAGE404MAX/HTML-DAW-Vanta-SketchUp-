@@ -120,6 +120,13 @@
       window.__lowCpuSynthDrive = !window.__lowCpuSynthDrive;
       toast(window.__lowCpuSynthDrive ? "LOW-CPU SYNTH DRIVE ON · NEXT NOTES" : "LOW-CPU SYNTH DRIVE OFF · NEXT NOTES");
     }, function () { return !!window.__lowCpuSynthDrive; }]);
+    if (!window.__isDebugCopy) {
+      items.push(["Preview next update", function () {
+        if (confirm("Switch versions? Save your current project as JSON first. The preview and current version use separate browser storage.")) {
+          location.href = "./next-update/";
+        }
+      }, function () { return false; }, "preview"]);
+    }
     items.push(["Typing keyboard to piano", function () { click("btnKeys"); }]);
     items.push(["Metronome", function () { click("btnMetro"); }]);
     items.push(["-"]);
@@ -202,7 +209,7 @@
           mi.setAttribute("role", "checkbox");
           mi.setAttribute("aria-checked", it[2]() ? "true" : "false");
           mi.textContent += it[2]() ? " · ON" : " · OFF";
-          mi.title = "Reduces synth drive oversampling for new live notes. May change sound; WAV export remains full quality.";
+          mi.title = it[3] === "preview" ? "Switch between the current site and the unfinished update. Save your project first." : "Reduces synth drive oversampling for new live notes. May change sound; WAV export remains full quality.";
           mi.addEventListener("keydown", function (e) {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); mi.click(); anchor.focus(); }
             else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePanel(); anchor.focus(); }

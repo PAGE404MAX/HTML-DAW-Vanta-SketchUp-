@@ -8,7 +8,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const context=await browser.createBrowserContext(), page=await context.newPage(), errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.setViewport({width,height:800});
-    await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});
+    await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});
     await page.waitForFunction(()=>window.__vwinBooted && document.querySelector('#flToolbarDeck') && document.querySelector('#coreBar[data-mods="1"][data-extras-ready="1"]'));
     return {context,page,errors};
   }

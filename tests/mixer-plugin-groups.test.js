@@ -11,7 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
     page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
     await page.setViewport({width:1600,height:1000});
-    await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});
+    await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8000/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone,{timeout:10000});
     await page.waitForFunction(()=>window.__vwinBooted);
     async function click(selector) {
       const el=await page.$(selector);assert(el,selector);await el.scrollIntoView();const r=await el.boundingBox();assert(r,selector+' hidden');
@@ -26,8 +26,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       empty:el.options[0].value, font:getComputedStyle(el).fontSize
     })));
     assert.equal(details.length,10); const expected={
-      DISTORTION:['DISTORTION','VANTA CLIP','VANTA LAGGIFY'], EQ:['PARAMETRIC EQ'],
-      EFFECTS:['VANTA SIDECHAIN','VANTA GROSS','VANTA GOODIZER','VANTA REVERB 2','VANTA VISUALIZER','CHORUS','PHASER','DELAY','REVERB','COMPRESSOR']};
+      DISTORTION:['DISTORTION','VANTA CLIP','VANTA LAGGIFY','VANTA FUSE','VANTA SOFT CLIP'], EQ:['PARAMETRIC EQ'],
+      EFFECTS:['VANTA SIDECHAIN','VANTA GROSS','VANTA GOODIZER','VANTA REVERB 2','VANTA VISUALIZER','VANTA FACE CAM','CHORUS','PHASER','DELAY','REVERB','COMPRESSOR']};
     details.forEach((d,i)=>{assert.equal(d.aria,'Effect for slot '+(i+1));assert.equal(d.empty,'');assert.equal(d.font,'10px');assert.deepEqual(d.groups.map(g=>g.name),Object.keys(expected));d.groups.forEach(g=>assert.deepEqual(g.items,expected[g.name]))});
     // Open the actual native picker with the mouse; use keyboard navigation to
     // select inside it (Chromium's OS popup is not hit-testable by CDP mouse).
@@ -36,7 +36,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.keyboard.press('Home');for(let i=0;i<2;i++)await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await wait(100);
     assert.equal(await page.evaluate(()=>__mixTracks[1].slots[0].fx),'VANTA CLIP');
     assert(await page.$('#insertSlots .advFxPanel input[data-effect-param="amount"]'));
-    for (const [index,name] of [[4,'PARAMETRIC EQ'],[12,'DELAY'],[0,'']]) {
+    for (const [index,name] of [[6,'PARAMETRIC EQ'],[15,'DELAY'],[0,'']]) {
       await click(selector);await page.keyboard.press('Home');
       for(let i=0;i<index;i++)await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');await wait(80);
