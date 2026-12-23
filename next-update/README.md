@@ -27,7 +27,7 @@ Shared theme-colored rotary controls are used for the Channel Rack, swing, mixer
 
 ## Mixer plugin editors (preview)
 
-Select an effect in an insert slot, then press **OPEN** for its movable plugin editor. The editor uses the slot's actual controls and follows the current theme. Its title bar can be dragged or moved with the arrow keys; Escape closes it. The Parametric EQ insert now has frequency, width and gain controls with its own response graph; this is separate from the master EQ.
+Select an effect in an insert slot, then press **OPEN** for its own movable plugin window inside the DAW. You can open multiple slots at once, switch mixer tracks without closing them, and click a window to bring it forward. Each editor uses its own slot's actual controls and follows the current theme. Drag its title bar (or use the arrow keys) to move it; Escape or × closes only the focused editor. Windows close if their slot is replaced or reordered, or a project is loaded, to avoid editing stale settings. The Parametric EQ insert now has frequency, width and gain controls with its own response graph; this is separate from the master EQ.
 
 Chorus, Phaser and Compressor now expose controls for their real audio processing; Delay includes feedback. The master insert rack also processes the master signal in live playback and WAV export. Because master effects were previously bypassed, opening an older project that has effects assigned to the master may sound different in this preview.
 

@@ -403,7 +403,7 @@ function renderFaceCam(row,slot){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.pause();video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);
   empty.hidden=false;badge.hidden=true;button.textContent='START CAMERA';button.disabled=!slot.on;status.textContent=message||(!slot.on?'ENABLE SLOT TO START':'CAMERA OFF');
  }
- const view={panel,slot,stop,destroy(){if(disposed)return;disposed=true;stop();if(windowObserver)windowObserver.disconnect();faceCamViews.delete(view)}};
+ const view={panel,slot,stop,destroy(){if(disposed)return;disposed=true;stop();if(windowObserver)windowObserver.disconnect();faceCamViews.delete(view)}};panel.__stopFaceCam=()=>view.stop('CAMERA OFF · START AGAIN TO VIEW');
  function draw(now){
   if(disposed||!stream||!panel.isConnected||!slot.on||!faceCamVisible()){stop('CAMERA OFF · START AGAIN TO VIEW');return}
   const perf=window.__uiPerformance,delay=perf&&perf.light?(perf.critical?250:160):100;
