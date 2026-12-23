@@ -17,7 +17,7 @@ const assert=require('node:assert/strict'),puppeteer=require('puppeteer-core');
   await t.page.screenshot({path:'/tmp/vanta-real-loading.png'});release();await navigation;
   await t.page.waitForFunction(()=>!document.querySelector('#vantaDiagnostic').hidden,{timeout:7000});
   assert(await t.page.$eval('#vantaLoading',e=>e.hidden),'loading screen finishes before diagnostic');
-  assert.deepEqual(await t.page.evaluate(()=>__vantaBootModules),{loaded:25,total:25,failed:0});assert.equal(await t.page.$eval('#bootProgress',e=>e.value),100);
+  assert.deepEqual(await t.page.evaluate(()=>__vantaBootModules),{loaded:26,total:26,failed:0});assert.equal(await t.page.$eval('#bootProgress',e=>e.value),100);
   const modal=await t.page.evaluate(()=>({inert:document.querySelector('#app').inert,focus:document.activeElement.id,role:document.querySelector('#vantaDiagnostic [role=dialog]').getAttribute('aria-modal'),blur:getComputedStyle(document.querySelector('#vantaDiagnostic')).backdropFilter}));
   assert(modal.inert&&modal.focus==='diagSkip'&&modal.role==='true');assert(modal.blur.includes('blur'),'blurred DAW behind popup');
   await t.page.screenshot({path:'/tmp/vanta-diagnostic.png'});

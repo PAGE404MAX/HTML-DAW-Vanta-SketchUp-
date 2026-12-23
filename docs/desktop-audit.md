@@ -34,3 +34,7 @@ The `tests/shared-knob.test.js` browser test exercises real pointer/keyboard ope
 - All seven Behind Clips modes, automation clip stretching, sample fallback, complete contrast/accessibility and zero-clipping claims require additional targeted testing.
 
 Layout reference: [Image-Line Channel Rack](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/channelrack.htm) and [Image-Line Mixer](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm). Vanta uses its own styling and existing processing semantics.
+
+## Mixer plugin editor preview — partial
+
+The opt-in preview has a movable, theme-aware floating editor for each existing mixer insert, using the original live controls. The insert Parametric EQ now provides functional single-band frequency, width and gain controls with an insert-specific response graph; previous saved settings remain compatible. Existing Gross and Laggify behavior has not been merged or replaced, and chorus, phaser and compressor still have no adjustable parameters. The requested complete Gross Beat-inspired processor and complete individually designed, fully adjustable plugin set remain outstanding.

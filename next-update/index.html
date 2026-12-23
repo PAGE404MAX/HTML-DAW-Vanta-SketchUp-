@@ -27,7 +27,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vanta SketchUp — Music Studio</title>
 <script src="./js/00-debug-isolation.js"></script>
-<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/app.css?v=plugin-editors-1">
   <!-- critical layout fix kept inline: F5 revalidates this document even when
        heuristic cache holds old app.css/js — placed blocks size to their row -->
   <style>
@@ -87,7 +87,7 @@
 // Deferred scripts preserve their order and let the splash paint during loading.
 // This bar reflects module loading; the separate diagnostic has its own progress.
 window.__vantaBootStarted = performance.now();
-window.__vantaBootModules = {loaded:0, total:25, failed:0};
+window.__vantaBootModules = {loaded:0, total:26, failed:0};
 window.__vantaBootModule = function(ok) {
   var m=window.__vantaBootModules; m.loaded++; if(!ok)m.failed++;
   var p=document.getElementById('bootProgress'), n=document.getElementById('bootPercent');
@@ -710,7 +710,7 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
 <script defer src="./js/04-ui-upgrade.js?v=eq-spectrum-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/05-themes-upgrade.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/07-mobile.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
-<script defer src="./js/08-advanced-playlist.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
+<script defer src="./js/08-advanced-playlist.js?v=plugin-editors-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/09-fl-features.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/10-side-browser.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/11-lag-finder.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
@@ -725,6 +725,7 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
 <script defer src="./js/20-slicer.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/21-master-visualizer.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/22-chipbox.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
+<script defer src="./js/24-mixer-plugin-windows.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/23-startup-check.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 </body>
 </html>

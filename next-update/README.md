@@ -25,6 +25,12 @@ Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **VANTA SYN
 
 Shared theme-colored rotary controls are used for the Channel Rack, swing, mixer pan, synthesizer oscillator and envelope/filter controls, six-unit FX rack, and sampler/drum inspector controls. Drag vertically, hold **Shift** while dragging for finer adjustment, use the mouse wheel for small steps, or double-click (or Alt/Ctrl-click) to reset. The hint bar shows the current value. The backing range inputs remain available to keyboard users. The [desktop audit](docs/desktop-audit.md) records remaining gaps and verification limits.
 
+## Mixer plugin editors (preview)
+
+Select an effect in an insert slot, then press **OPEN** for its movable plugin editor. The editor uses the slot's actual controls and follows the current theme. Its title bar can be dragged or moved with the arrow keys; Escape closes it. The Parametric EQ insert now has frequency, width and gain controls with its own response graph; this is separate from the master EQ.
+
+This is a first pass: the existing effects are not all fully adjustable yet. In particular, chorus, phaser and compressor still have no editable parameters, and the requested Gross Beat-inspired merger of Vanta Gross and Laggify has not been implemented. Their existing behavior and project names are preserved until that work is complete.
+
 ## Master EQ spectrum
 
 The master EQ graph displays a live, post-EQ frequency spectrum behind its response curve whenever its panel is visible. It follows audio playback and live notes, uses the current theme, and stays idle when the EQ is hidden. It is a master-output display, not a per-insert analyser. The spectrum does not change the audio or WAV export.
