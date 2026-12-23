@@ -120,6 +120,21 @@ rollCv.addEventListener("pointerdown", function(e) {
     return;
   }
 
+  if (window.__pianoSlice && e.button === 0 && !e.altKey && !e.shiftKey && !mod) {
+    tapDownPos = null; lastTap = null;
+    if (!n) return;
+    const cut = state.snap ? snapVal(xToBeats(p.x)) : xToBeats(p.x);
+    const end = n.start + n.len;
+    if (cut <= n.start + 0.009 || cut >= end - 0.009) { toast("SLICE INSIDE THE NOTE"); return; }
+    pushHistory("slice note");
+    const right = Object.assign({}, n, { id: uid(), start: cut, len: end - cut });
+    n.len = cut - n.start; layer().notes.push(right);
+    sel.set([n.id, right.id]);
+    if (isDrumLayer(layer())) syncPatternFromRoll();
+    commitHistory(); requestDraw(); requestLaneDraw(); toast("NOTE SLICED");
+    return;
+  }
+
   if (n) {
     // alt+click toggles slide
     if (e.altKey) {
@@ -188,6 +203,7 @@ rollCv.addEventListener("pointerdown", function(e) {
   const dur = state.slideMode ? Math.max(state.snap || 0.25, lastTouched.len || 0.5) : (lastTouched.len || 0.5);
   const stamp = (window.__stamp && window.__stamp.length) ? window.__stamp : null;
   const made = [];
+  let newSlideHostId = null;
   if (stamp) {
     stamp.forEach(function(off) {
       const np = clamp(pitch + off, PITCH_MIN, PITCH_MAX);
@@ -204,7 +220,9 @@ rollCv.addEventListener("pointerdown", function(e) {
     });
     layer().notes.push(nn);
     if (nn.slide) {
+      const before = layer().notes.length;
       const target = ensureSlideTarget(nn, lastTouched.pitch !== pitch ? lastTouched.pitch : undefined);
+      if (target && layer().notes.length > before) newSlideHostId = target.id;
       if (target) toast("SLIDE ON " + noteName(target.pitch));
     }
     made.push(nn);
@@ -218,7 +236,7 @@ rollCv.addEventListener("pointerdown", function(e) {
     if (isDrumLayer(layer())) syncPatternFromRoll();
     drag = null;
   } else {
-    drag = { mode: "draw", noteId: made[0].id, startX: p.x, startBeat: beat, startLen: made[0].len };
+    drag = { mode: "draw", noteId: made[0].id, startX: p.x, startBeat: beat, startLen: made[0].len, autoHostId: newSlideHostId };
   }
   rollCv.setPointerCapture(e.pointerId);
   requestDraw(); requestLaneDraw();
@@ -321,6 +339,10 @@ rollCv.addEventListener("pointermove", function(e) {
       if (state.snap) l = Math.max(state.snap, Math.round(l / state.snap) * state.snap);
       l = Math.max(0.02, Math.min(l, totalBeats() - drag.startBeat));
       nt.len = l;
+      if (drag.autoHostId) {
+        const base = byId(drag.autoHostId), step = state.snap > 0 ? state.snap : 0.25;
+        if (base) base.len = Math.max(step, Math.min(totalBeats(), nt.start + l + step) - base.start);
+      }
       lastTouched.len = l;
       requestDraw(); requestLaneDraw();
       break;
@@ -331,6 +353,7 @@ rollCv.addEventListener("pointermove", function(e) {
 function updateCursor(p) {
   if (p.x < PR.x0) { rollCv.style.cursor = p.y > PR.gutterTop ? "pointer" : "default"; return; }
   if (p.y <= PR.gutterTop) { rollCv.style.cursor = "col-resize"; return; }
+  if (window.__pianoSlice) { rollCv.style.cursor = "crosshair"; return; }
   const n = noteAt(p.x, p.y);
   if (!n) { rollCv.style.cursor = "crosshair"; return; }
   rollCv.style.cursor = nearRightEdge(n, p.x) ? "ew-resize" : "move";
@@ -624,7 +647,7 @@ function pasteClipboard() {
   const minStart = Math.min.apply(null, state.clipboard.map(function(n) { return n.start; }));
   const ids = [];
   state.clipboard.forEach(function(n) {
-    const nn = makeNote(n.pitch, n.start - minStart + base, n.len, n.vel, { slide: n.slide, slideType: n.slideType, slideSemis: n.slideSemis, color: n.color, pan: n.pan });
+    const nn = makeNote(n.pitch, n.start - minStart + base, n.len, n.vel, { slide: n.slide, slideType: n.slideType, slideSemis: n.slideSemis, autoSlideKey: n.autoSlideKey || null, color: n.color, pan: n.pan });
     layer().notes.push(nn); ids.push(nn.id);
   });
   sel.set(ids);
@@ -640,7 +663,7 @@ function duplicateSelection() {
   const shift = Math.max(state.snap || 0.25, end - startMin);
   const ids = [];
   s.forEach(function(n) {
-    const nn = makeNote(n.pitch, n.start + shift, n.len, n.vel, { slide: n.slide, slideType: n.slideType, slideSemis: n.slideSemis, color: n.color, pan: n.pan });
+    const nn = makeNote(n.pitch, n.start + shift, n.len, n.vel, { slide: n.slide, slideType: n.slideType, slideSemis: n.slideSemis, autoSlideKey: n.autoSlideKey || null, color: n.color, pan: n.pan });
     layer().notes.push(nn); ids.push(nn.id);
   });
   sel.set(ids);
@@ -693,24 +716,25 @@ function toolLegato() {
   toast("LEGATO");
 }
 function toolChop() {
-  const s = sel.count() ? sel.notes() : activeNotes();
-  if (!s.length) { toast("NO NOTES"); return; }
-  const step = state.snap || 0.25;
+  const notes = (sel.count() ? sel.notes() : activeNotes()).slice();
+  if (!notes.length) { toast("NO NOTES"); return; }
+  const step = state.snap || 0.25, created = [];
+  if (!notes.some(n => n.len > step + 0.009)) { toast("NOTES ARE SHORTER THAN THE SNAP"); return; }
   pushHistory("chop");
   const L = layer();
-  s.forEach(function(n) {
-    if (n.len <= step * 1.5) return;
-    const count = Math.max(2, Math.round(n.len / step));
-    const sub = n.len / count;
-    const idx = L.notes.indexOf(n);
-    n.len = sub;
-    for (let i = 1; i < count; i++) {
-      const c = makeNote(n.pitch, n.start + sub * i, sub, n.vel, { slide: n.slide, slideType: n.slideType, slideSemis: n.slideSemis, color: n.color, pan: n.pan });
-      L.notes.push(c);
+  notes.forEach(function(n) {
+    const original = Object.assign({}, n), end = n.start + n.len;
+    if (n.len <= step + 0.009) { created.push(n.id); return; }
+    n.len = Math.min(step, original.len); created.push(n.id);
+    for (let start = original.start + step; start < end - 0.009; start += step) {
+      const c = Object.assign({}, original, { id: uid(), start: start, len: Math.min(step, end - start) });
+      L.notes.push(c); created.push(c.id);
     }
   });
-  requestDraw(); requestLaneDraw();
-  toast("CHOPPED");
+  sel.set(created);
+  if (isDrumLayer(L)) syncPatternFromRoll();
+  commitHistory(); requestDraw(); requestLaneDraw();
+  toast("CHOPPED · " + created.length + " NOTES");
 }
 function toolStrum() {
   const L = layer();

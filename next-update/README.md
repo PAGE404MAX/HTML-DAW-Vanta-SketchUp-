@@ -25,6 +25,14 @@ Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **VANTA SYN
 
 Shared theme-colored rotary controls are used for the Channel Rack, swing, mixer pan, synthesizer oscillator and envelope/filter controls, six-unit FX rack, and sampler/drum inspector controls. Drag vertically, hold **Shift** while dragging for finer adjustment, use the mouse wheel for small steps, or double-click (or Alt/Ctrl-click) to reset. The hint bar shows the current value. The backing range inputs remain available to keyboard users. The [desktop audit](../docs/desktop-audit.md) records remaining gaps and verification limits.
 
+## Audio clips and drum samples (preview)
+
+Audio clips show a full-height waveform combining both stereo channels. Instances of the same clip share their decoded audio and waveform data, and waveform analysis yields periodically so long files do not monopolize the interface. Periodic autosave waits until playback stops to avoid serializing large embedded audio files during playback; save JSON manually as a backup. Browser storage has a size limit and autosave is best effort.
+
+Drop or choose multiple audio files for the drum machine and they fill the selected pad and following pads. The import is one undoable action; valid samples are embedded in project JSON and included in WAV exports. Large samples make project files larger. Older projects without embedded drum samples still use the built-in fallback; reload those samples if needed. Drum pattern round-trips preserve piano-roll timing, length, velocity and pan. The current drum machine remains a fixed ten-pad, 32-step design, not a full FL Studio Channel Rack replacement.
+
+In the Piano Roll, turn on **SLICE** and click a note to split it at the selected snap position; turn it off to return to normal editing. Chop uses the current snap interval and keeps any final remainder. A slide drawn at the start of a pattern now has an audible auto-created base note, and that base follows the initial drag length. Playlist audio slicing remains available from its own SLICE tool; the separate Playlist pattern-clip slicer is still bar-based and can restart the pattern content.
+
 ## Mixer plugin editors (preview)
 
 Select an effect in an insert slot, then press **OPEN** for its own movable plugin window inside the DAW. You can open multiple slots at once, switch mixer tracks without closing them, and click a window to bring it forward. Each editor uses its own slot's actual controls and follows the current theme. Drag its title bar (or use the arrow keys) to move it; Escape or × closes only the focused editor. Windows close if their slot is replaced or reordered, or a project is loaded, to avoid editing stale settings. The Parametric EQ insert now has frequency, width and gain controls with its own response graph; this is separate from the master EQ.

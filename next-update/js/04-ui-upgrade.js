@@ -92,6 +92,7 @@
     const preset=document.getElementById('presetDd'), sh=document.getElementById('synthHead');if(preset&&sh){const close=document.getElementById('sClose');sh.insertBefore(preset,close)}
     const strip=document.createElement('div');strip.id='pianoStrip';strip.innerHTML='<span class="lbl">NOTE</span>';const color=document.getElementById('colorSeg');if(color)strip.appendChild(color);
     ['btnSlide','btnGhost'].forEach(id=>{const e=document.getElementById(id);if(e)strip.appendChild(e)});
+    const noteSlice=document.createElement('button');noteSlice.id='btnNoteSlice';noteSlice.type='button';noteSlice.textContent='SLICE';noteSlice.title='Slice a piano-roll note at the snapped click position';noteSlice.setAttribute('aria-pressed','false');noteSlice.onclick=()=>{window.__pianoSlice=!window.__pianoSlice;noteSlice.classList.toggle('on',!!window.__pianoSlice);noteSlice.setAttribute('aria-pressed',String(!!window.__pianoSlice));toast(window.__pianoSlice?'NOTE SLICE · CLICK A NOTE':'NOTE SLICE OFF')};strip.appendChild(noteSlice);
     const snapLab=document.createElement('span');snapLab.className='lbl';snapLab.textContent='SNAP';strip.appendChild(snapLab);takeInto('snap',strip);
     ['zoomOut','zoomV','zoomIn','zoomReset'].forEach(id=>takeInto(id,strip));
     ['btnVelMode','modeBadge'].forEach(id=>takeInto(id,strip));

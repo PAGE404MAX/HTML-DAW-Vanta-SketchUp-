@@ -1,0 +1,23 @@
+/* Drum sample batch import, history, project reload and actual sound. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),puppeteer=require('puppeteer-core');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tone(file,hz){const sr=44100,count=sr/4,b=Buffer.alloc(44+2*count);b.write('RIFF',0);b.writeUInt32LE(36+count*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(count*2,40);for(let i=0;i<count;i++)b.writeInt16LE(Math.round(16000*Math.sin(2*Math.PI*hz*i/sr)),44+i*2);fs.writeFileSync(file,b)}
+(async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vanta-drums-')),a=path.join(dir,'kick.wav'),b=path.join(dir,'hat.aiff');tone(a,330);tone(b,880);
+ const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});try{
+ const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewport({width:1600,height:1000});await page.goto(process.env.VANTA_URL||'http://127.0.0.1:8011/vanta/next-update/',{waitUntil:'networkidle2'});await page.waitForFunction(()=>window.__startupCheckDone&&window.__vwinBooted);await page.evaluate(()=>__vwin.open('drum'));await wait(200);
+ await page.evaluate(()=>{sampleBrowser.target=0});await (await page.$('#sampleInput')).uploadFile(a,b);await page.waitForFunction(()=>state.drums[0]?.src==='FILE'&&state.drums[1]?.src==='FILE');
+ const inspect=()=>page.evaluate(()=>state.drums.slice(0,2).map(d=>({name:d.name,src:d.src,file:d.fileName,duration:d.buffer?.duration||0})));
+ let pads=await inspect();assert.equal(pads[0].file,'kick.wav');assert.equal(pads[1].file,'hat.aiff');assert(pads.every(x=>x.duration>.24));
+ async function frequency(index){return page.evaluate(async i=>{const c=new OfflineAudioContext(1,44100,44100);playDrumVoice(c,c.destination,i,0,120,{});const b=await c.startRendering(),x=b.getChannelData(0);let crossings=0;for(let j=1;j<11025;j++)if(x[j-1]<=0&&x[j]>0)crossings++;return crossings*4},index)}
+ assert(Math.abs(await frequency(0)-330)<12);assert(Math.abs(await frequency(1)-880)<12);
+ await page.evaluate(()=>undo());await wait(150);assert((await inspect()).every(x=>x.src==='SYNTH'),'one undo restores both pads');
+ await page.evaluate(()=>redo());await wait(150);assert((await inspect()).every(x=>x.src==='FILE'&&x.duration>.24),'redo restores decoded samples');
+ const project=await page.evaluate(()=>JSON.stringify(projectData())),parsed=JSON.parse(project);assert(parsed.drums.slice(0,2).every(d=>d.sampleData?.startsWith('data:')),'project embeds imported samples');const file=path.join(dir,'song.json');fs.writeFileSync(file,project);
+ await page.click('#drumReset');assert((await inspect()).every(x=>x.src==='SYNTH'));await page.evaluate(()=>undo());assert((await inspect()).every(x=>x.src==='FILE'),'reset is undoable');
+ await (await page.$('#fileInput')).uploadFile(file);await page.waitForFunction(()=>state.drums[0]?.src==='FILE'&&state.drums[0]?.buffer&&state.drums[1]?.buffer);assert(Math.abs(await frequency(0)-330)<12);assert(Math.abs(await frequency(1)-880)<12);
+ // The real WAV export must wait for embedded samples and use the restored sound.
+ const bounce=await page.evaluate(async()=>{state.layers.forEach(l=>l.muted=!isDrumLayer(l));state.active=drumLayerIndex();state.transportMode='pattern';state.loopStart=0;state.loopEnd=8;drumLayer().notes=[makeDrumNote(0,0,120)];capturePattern(state.drumSong.current);window.__drumBounce=null;downloadBlob=b=>{window.__drumBounce=b};await exportWav();const out=await actx.decodeAudioData(await __drumBounce.arrayBuffer()),x=out.getChannelData(0);let crossings=0;for(let i=1;i<8820;i++)if(x[i-1]<=0&&x[i]>0)crossings++;return crossings*5});assert(Math.abs(bounce-330)<20,'actual WAV export must contain the embedded drum sample: '+bounce);
+ // Older projects without embedded data retain a safe built-in fallback.
+ delete parsed.drums[0].sampleData;fs.writeFileSync(file,JSON.stringify(parsed));await (await page.$('#fileInput')).uploadFile(file);await page.waitForFunction(()=>state.drums[0]?.error?.includes('MISSING'));assert.equal((await inspect())[0].src,'SYNTH');
+ assert.deepEqual(errors,[]);console.log('Drum samples: multi-file import, undo/redo, reset, embedded project reload, sound and legacy fallback passed');
+ }finally{await browser.close();fs.rmSync(dir,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exit(1)});

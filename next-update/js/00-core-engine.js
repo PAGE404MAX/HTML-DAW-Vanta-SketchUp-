@@ -981,7 +981,8 @@ function hostFor(notes, n) {
   for (let i = 0; i < notes.length; i++) {
     const b = notes[i];
     if (b === n || b.slide) continue;
-    if (b.start < n.start - 1e-6 && b.start + b.len > n.start + 1e-6) {
+    const sameAutoStart = n.autoSlideKey && b.autoSlideKey === n.autoSlideKey && Math.abs(b.start - n.start) < 1e-6;
+    if ((b.start < n.start - 1e-6 || sameAutoStart) && b.start + b.len > n.start + 1e-6) {
       if (!host || b.start > host.start) host = b;   // the most recent one wins
     }
   }
@@ -1036,6 +1037,10 @@ function ensureSlideTarget(note, basePitchHint) {
     color: note.color,
     pan: note.pan || 0
   });
+  // A newly drawn slide at beat zero cannot have an earlier host. Link only
+  // a matching auto-created simultaneous pair; ordinary simultaneous notes
+  // retain the previous slide semantics.
+  note.autoSlideKey = uid(); base.autoSlideKey = note.autoSlideKey;
   L.notes.push(base);
   return base;
 }
@@ -1165,7 +1170,8 @@ function capturePattern(index) {
     const pad = PITCH_MAX - n.pitch;
     let step = Math.round(n.start / STEP_RES);
     if (step < 0 || step >= STEP_COUNT) step = ((step % STEP_COUNT) + STEP_COUNT) % STEP_COUNT;
-    (blocks[pad] = blocks[pad] || []).push([step, n.vel]);
+    const position = ((n.start % PATTERN_LEN) + PATTERN_LEN) % PATTERN_LEN;
+    (blocks[pad] = blocks[pad] || []).push([step, n.vel, position, n.len, n.pan || 0]);
   });
   p.blocks = blocks;
 }
@@ -1177,7 +1183,11 @@ function applyPatternBlocks(blocks, atBeat) {
   Object.keys(blocks).forEach(function(k) {
     const pad = +k;
     blocks[k].forEach(function(hit) {
-      L.notes.push(makeDrumNote(pad, atBeat + hit[0] * STEP_RES, hit[1]));
+      const position = Number.isFinite(hit[2]) ? hit[2] : hit[0] * STEP_RES;
+      const note = makeDrumNote(pad, atBeat + position, hit[1]);
+      if (Number.isFinite(hit[3])) note.len = Math.max(0.01, hit[3]);
+      if (Number.isFinite(hit[4])) note.pan = clamp(hit[4], -100, 100);
+      L.notes.push(note);
     });
   });
 }
@@ -1514,9 +1524,10 @@ function applyDrumEnv(g, d, dur, t) {
     }
   } catch (e) { /* automation rejected — dry voice still plays */ }
 }
+const drumSynthAudioCache = new WeakMap();
 function playDrumVoice(ctx, out, padIndex, when, velocity, opts) {
   const d = state.drums[padIndex];
-  if (!d || d.muted) return null;
+  if (!d || d.muted || (d.src === "FILE" && !d.buffer)) return null;
   if (d.mixerInsert && window.__mixerOutput) out = window.__mixerOutput(ctx, d.mixerInsert, out);
   opts = opts || {};
   const t = Math.max(when || ctx.currentTime, ctx.currentTime);
@@ -1536,53 +1547,105 @@ function playDrumVoice(ctx, out, padIndex, when, velocity, opts) {
   } else {
     const sb = d.synth || (state.drums[0] && state.drums[0].synth);
     if (!sb) return null;
-    const nb = ctx.createBuffer(1, sb.data.length, sb.sr);
-    nb.getChannelData(0).set(sb.data);
+    let perContext = drumSynthAudioCache.get(sb);
+    if (!perContext) { perContext = new WeakMap(); drumSynthAudioCache.set(sb, perContext); }
+    let nb = perContext.get(ctx);
+    if (!nb) { nb = ctx.createBuffer(1, sb.data.length, sb.sr); nb.getChannelData(0).set(sb.data); perContext.set(ctx, nb); }
     node = ctx.createBufferSource();
     node.buffer = nb;
     node.playbackRate.value = Math.pow(2, (d.pitch || 0) / 12);
   }
   node.connect(g);
-  applyDrumEnv(g, d, node.buffer ? node.buffer.duration : 0, t);
-  try { node.start(t); } catch (e) { return null; }
-  return { stopNow: function(w) { try { node.stop(w || ctx.currentTime); } catch (e) {} }, stopAt: t + (node.buffer ? node.buffer.duration : 1) };
+  const duration = node.buffer ? node.buffer.duration / node.playbackRate.value : 1;
+  applyDrumEnv(g, d, duration, t);
+  node.onended = function() { try { node.disconnect(); g.disconnect(); if (pn) pn.disconnect(); } catch (e) {} };
+  try { node.start(t); } catch (e) { try { node.disconnect(); g.disconnect(); if (pn) pn.disconnect(); } catch (_) {} return null; }
+  return { stopNow: function(w) { try { node.stop(w == null ? ctx.currentTime : w); } catch (e) {} }, stopAt: t + duration };
 }
 
-/* ---------- decode a user file into a pad ---------- */
-function loadDrumFile(padIndex, file) {
-  const ctx = ac();
-  const rd = new FileReader();
-  rd.onload = function() {
-    ctx.decodeAudioData(rd.result.slice(0), function(buffer) {
-      const d = state.drums[padIndex];
-      d.name = file.name.replace(/\.[^.]+$/, "").slice(0, 22).toUpperCase();
-      d.fileName = file.name;
-      d.buffer = buffer;
-      d.src = "FILE";
-      d.error = null;
-      pushHistory("load sample");
-      commitHistory();
-      if (state.drumOpen) renderDrumPanel();
-      toast("PAD " + (padIndex + 1) + " \u2190 " + file.name);
-      playDrumVoice(ac(), masterChain(ac()), padIndex, ac().currentTime, 120, {});
-    }, function() {
-      state.drums[padIndex].error = "DECODE FAILED";
-      if (state.drumOpen) renderDrumPanel();
-      toast("CANNOT DECODE " + file.name);
-    });
-  };
-  rd.readAsArrayBuffer(file);
-}
-/* batch import: load N files onto the selected pad and the following pads */
-function loadDrumFiles(padIndex, files) {
-  let i = padIndex;
-  Array.prototype.slice.call(files).forEach(function(f) {
-    if (i >= state.drums.length) return;
-    if (/^audio\//.test(f.type) || /\.(wav|mp3|ogg|m4a|aac|flac|opus|webm)$/i.test(f.name)) {
-      loadDrumFile(i, f);
-      i++;
-    }
+/* Drum sample assets live outside undo snapshots so large WAV data is not
+   copied into every history entry. Project JSON embeds the original file. */
+const drumSampleAssets = new Map();
+let drumImportToken = 0;
+function drumFileData(file) {
+  return new Promise(function(resolve, reject) {
+    const reader = new FileReader();
+    reader.onload = function() { resolve(reader.result); };
+    reader.onerror = function() { reject(reader.error || new Error("file read failed")); };
+    reader.readAsDataURL(file);
   });
+}
+async function decodeDrumAsset(data) {
+  const bytes = await (await fetch(data)).arrayBuffer();
+  return await ac().decodeAudioData(bytes);
+}
+function registerDrumAsset(data, buffer) {
+  const id = uid();
+  drumSampleAssets.set(id, { data: data, buffer: buffer, pending: null });
+  return id;
+}
+function restoreDrumAsset(pad, index, data) {
+  if (typeof data !== "string" || !/^data:[^,]*;base64,/i.test(data)) return false;
+  const id = registerDrumAsset(data, null), asset = drumSampleAssets.get(id);
+  pad.sampleId = id; pad.src = "FILE"; pad.buffer = null;
+  asset.pending = decodeDrumAsset(data).then(function(buffer) {
+    asset.buffer = buffer;
+    if (state.drums[index] === pad && pad.sampleId === id) { pad.buffer = buffer; pad.error = null; if (state.drumOpen) renderDrumPanel(); }
+    return buffer;
+  }).catch(function() {
+    if (state.drums[index] === pad && pad.sampleId === id) { pad.src = "SYNTH"; pad.buffer = null; pad.error = "SAMPLE DECODE FAILED"; if (state.drumOpen) renderDrumPanel(); toast("DRUM SAMPLE COULD NOT BE DECODED · " + (pad.fileName || pad.name)); }
+    return null;
+  });
+  return true;
+}
+window.__drumSampleData = function(d) { const a = d && drumSampleAssets.get(d.sampleId); return a ? a.data : null; };
+window.__restoreDrumSamples = function(saved) {
+  state.drums.forEach(function(d, i) {
+    const src = saved[i] || {};
+    if (src.src === "FILE" && !restoreDrumAsset(d, i, src.sampleData)) d.error = "SAMPLE MISSING · RELOAD FILE";
+  });
+};
+window.__prepareDrumSamples = async function() {
+  await Promise.all(state.drums.map(function(d) { const a = drumSampleAssets.get(d.sampleId); return a && a.pending ? a.pending : Promise.resolve(); }));
+};
+function loadDrumFile(padIndex, file) { return loadDrumFiles(padIndex, [file]); }
+/* A multi-file import is one undoable operation, and decoding finishes before
+   replacing any pads. A later import/reset/project load wins over older reads. */
+async function loadDrumFiles(padIndex, files) {
+  const audio = Array.prototype.slice.call(files || []).filter(function(f) {
+    return /^audio\//.test(f.type) || /\.(wav|mp3|ogg|oga|m4a|aac|flac|opus|webm|aiff?)$/i.test(f.name);
+  });
+  const available = Math.max(0, state.drums.length - padIndex), accepted = audio.slice(0, available);
+  if (!accepted.length) { toast(available ? "NO AUDIO FILES" : "NO FREE PADS AFTER THIS PAD"); return; }
+  const targets = accepted.map(function(file, n) {
+    const pad = state.drums[padIndex+n], token = ++drumImportToken;
+    pad._drumImportToken = token;
+    return { file: file, index: padIndex+n, pad: pad, token: token };
+  });
+  const decoded = [];
+  // Decode one at a time so dropping a large kit cannot flood the audio decoder
+  // and stall an otherwise playing project.
+  for (const t of targets) {
+    if (state.drums[t.index] !== t.pad || t.pad._drumImportToken !== t.token) continue;
+    try { t.data = await drumFileData(t.file); t.buffer = await decodeDrumAsset(t.data); }
+    catch (e) { t.failed = true; }
+    decoded.push(t);
+  }
+  const valid = decoded.filter(function(t) { return !t.failed && state.drums[t.index] === t.pad && t.pad._drumImportToken === t.token; });
+  const failed = decoded.filter(function(t) { return t.failed && state.drums[t.index] === t.pad && t.pad._drumImportToken === t.token; });
+  if (valid.length) {
+    pushHistory("load drum samples");
+    valid.forEach(function(t) {
+      const d = t.pad; d.name = t.file.name.replace(/\.[^.]+$/, "").slice(0,22).toUpperCase();
+      d.fileName = t.file.name; d.buffer = t.buffer; d.src = "FILE"; d.error = null;
+      d.sampleId = registerDrumAsset(t.data, t.buffer);
+    });
+    commitHistory();
+  }
+  failed.forEach(function(t) { t.pad.error = "DECODE FAILED"; });
+  if (state.drumOpen) renderDrumPanel();
+  if (valid.length === 1 && accepted.length === 1) playDrumVoice(ac(), masterChain(ac()), valid[0].index, ac().currentTime, 120, {});
+  if (valid.length || failed.length) toast("LOADED " + valid.length + " DRUM SAMPLE" + (valid.length === 1 ? "" : "S") + (failed.length ? " · " + failed.length + " FAILED" : "") + (audio.length > available ? " · " + (audio.length-available) + " DID NOT FIT" : ""));
 }
 
 const layer = () => state.layers[state.active];
@@ -2878,7 +2941,7 @@ function snapshot() {
     mixer: window.__mixTracks ? window.__mixTracks.map(function(t) { return { vol:t.vol, pan:t.pan, mute:t.mute, solo:t.solo, phase:t.phase, sidechainTo:t.sidechainTo||0, slots:(t.slots||[]).map(function(s) { return { fx:s.fx, on:s.on, params:s.params }; }) }; }) : null,
     drumSong: { mode: S.mode, current: S.current, patterns: S.patterns, arrangement: S.arrangement },
     advanced: window.__snapshotAdvanced ? window.__snapshotAdvanced() : null,
-    drums: state.drums.map(function(d) { return { name: d.name, src: d.src, gain: d.gain, pan: d.pan, pitch: d.pitch, muted: d.muted, fileName: d.fileName, mixerInsert: d.mixerInsert || 0 }; })
+    drums: state.drums.map(function(d) { return { name: d.name, src: d.src, gain: d.gain, pan: d.pan, pitch: d.pitch, muted: d.muted, fileName: d.fileName, sampleId: d.sampleId || null, mixerInsert: d.mixerInsert || 0, group: d.group || "", env: d.env || null }; })
   }, function(key, value) {
     if (key === "data" && typeof value === "string" && Array.isArray(this.slices) && window.__slicerHistoryEncode) return window.__slicerHistoryEncode(value);
     return value;
@@ -2938,8 +3001,11 @@ function restore(s) {
       if (!t) return;
       t.name = src.name; t.gain = src.gain; t.pan = src.pan;
       t.pitch = src.pitch; t.muted = src.muted;
-      t.fileName = src.fileName;
-      if (src.src !== "FILE") { t.src = "SYNTH"; t.buffer = null; }
+      t.fileName = src.fileName; t.group = src.group || ""; t.env = src.env || null; t.mixerInsert = src.mixerInsert || 0;
+      t._drumImportToken = ++drumImportToken;
+      const asset = src.sampleId && drumSampleAssets.get(src.sampleId);
+      if (src.src === "FILE" && asset) { t.src = "FILE"; t.sampleId = src.sampleId; t.buffer = asset.buffer; }
+      else { t.src = "SYNTH"; t.sampleId = null; t.buffer = null; }
     });
   }
   // re-ensure ids

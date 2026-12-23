@@ -674,10 +674,10 @@ function openDrums(force) {
 function padLabel(i) {
   const d = state.drums[i];
   if (!d) return "";
-  const tag = d.src === "FILE" ? "WAV" : "SYNTH";
+  const tag = d.src === "FILE" ? "SAMPLE" : "SYNTH";
   return '<div class="pn">PAD ' + (i + 1) + ' &middot; ' + tag + '</div>' +
     '<div class="pname">' + escapeHtml(d.name) + '</div>' +
-    '<div class="ps">' + (d.fileName ? escapeHtml(d.fileName) : (d.error ? "DECODE ERROR" : "BUILT-IN")) + '</div>';
+    '<div class="ps">' + (d.error ? escapeHtml(d.error) : (d.fileName ? escapeHtml(d.fileName) : "BUILT-IN")) + '</div>';
 }
 function escapeHtml(t) {
   return String(t == null ? "" : t).replace(/[&<>"']/g, function(c) {
@@ -949,7 +949,7 @@ setInterval(function() {
 function renderInspector() {
   const d = state.drums[drumUI.sel];
   if (!d) return;
-  $("#inspName").textContent = d.name + (d.src === "FILE" ? " \u00b7 WAV" : " \u00b7 SYNTH");
+  $("#inspName").textContent = d.name + (d.src === "FILE" ? " \u00b7 SAMPLE" : " \u00b7 SYNTH");
   $("#inspGain").value = Math.round((d.gain == null ? 0.9 : d.gain) * 100);
   $("#inspGainV").textContent = Math.round((d.gain == null ? 0.9 : d.gain) * 100) + "%";
   $("#inspPan").value = d.pan || 0;
@@ -983,7 +983,8 @@ const kit = {
   sel: -1,              // highlighted row index in `flat`
   cache: new WeakMap(), // File -> AudioBuffer
   preview: null,        // currently sounding preview node
-  previewGain: null
+  previewGain: null,
+  previewToken: 0
 };
 
 const AUDIO_EXT = /\.(wav|mp3|ogg|oga|flac|m4a|aac|opus|aif|aiff)$/i;
@@ -1148,6 +1149,7 @@ function previewKitSample(rowIndex) {
   const n = kit.flat[rowIndex];
   if (!n || n.type !== "sample") return;
   stopKitPreview();
+  const token = kit.previewToken;
   const ctx = ac();
   const out = masterChain(ctx);
   const g = ctx.createGain();
@@ -1155,12 +1157,13 @@ function previewKitSample(rowIndex) {
   g.connect(out);
   kit.previewGain = g;
   const play = function(buf) {
+    if (token !== kit.previewToken || kit.previewGain !== g) return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.connect(g);
     src.start(0);
     kit.preview = src;
-    src.onended = function() { if (kit.preview === src) { kit.preview = null; } };
+    src.onended = function() { if (kit.preview === src) { kit.preview = null; if (kit.previewGain === g) { try { g.disconnect(); } catch (e) {} kit.previewGain = null; } } };
     const nm = $("#previewName");
     if (nm) nm.textContent = n.name;
   };
@@ -1171,11 +1174,12 @@ function previewKitSample(rowIndex) {
     ctx.decodeAudioData(rd.result.slice(0), function(buf) {
       kit.cache.set(n.file, buf);
       play(buf);
-    }, function() { toast("DECODE FAILED \u00b7 " + n.name); });
+    }, function() { if (token === kit.previewToken) toast("DECODE FAILED \u00b7 " + n.name); });
   };
   rd.readAsArrayBuffer(n.file);
 }
 function stopKitPreview() {
+  kit.previewToken++;
   if (kit.preview) {
     try { kit.preview.stop(); } catch (e) {}
     kit.preview = null;
@@ -1370,8 +1374,9 @@ function wirePadEvents() {
 function clearPadNotes(pad) {
   const L = drumLayer();
   if (!L) return;
-  pushHistory("clear pad"); commitHistory();
+  pushHistory("clear pad");
   L.notes = L.notes.filter(function(n) { return PITCH_MAX - n.pitch !== pad; });
+  commitHistory();
   requestDraw(); requestLaneDraw();
   renderDrumPanel();
   toast("PAD " + (pad + 1) + " CLEARED");
@@ -1447,12 +1452,14 @@ function wireDrumUI() {
     e.target.value = "";
   });
   $("#drumReset").addEventListener("click", function() {
+    pushHistory("reset drum samples");
     state.drums.forEach(function(d, i) {
-      d.src = "SYNTH"; d.buffer = null; d.fileName = null; d.error = null;
+      d._drumImportToken = ++drumImportToken; d.sampleId = null; d.src = "SYNTH"; d.buffer = null; d.fileName = null; d.error = null;
       d.name = DRUM_NAMES[i];
       d.gain = 0.9; d.pan = 0; d.pitch = 0; d.muted = false;
     });
     synthFallbackDrums();
+    commitHistory();
     renderDrumPanel();
     toast("RACK RESET TO SYNTH");
   });
@@ -1908,7 +1915,7 @@ function projectData() {
     customPresets: (typeof getCustomPresets === "function" ? getCustomPresets() : []),
     layers: state.layers,
     drums: state.drums.map(function(d) {
-      return { id: d.id, name: d.name, src: d.src, gain: d.gain, pan: d.pan, pitch: d.pitch, muted: d.muted, fileName: d.fileName, mixerInsert: d.mixerInsert || 0, group: d.group || "", env: d.env || null };
+      return { id: d.id, name: d.name, src: d.src, gain: d.gain, pan: d.pan, pitch: d.pitch, muted: d.muted, fileName: d.fileName, sampleData: window.__drumSampleData ? window.__drumSampleData(d) : null, mixerInsert: d.mixerInsert || 0, group: d.group || "", env: d.env || null };
     }),
     drumSong: (function() {
       const S = state.drumSong;
@@ -2133,6 +2140,7 @@ function loadProject(e) {
               { slide: !!n.slide,
                 slideType: SLIDE_TYPES.indexOf(n.slideType) >= 0 ? n.slideType : "pitch",
                 slideSemis: clamp(Math.round(+n.slideSemis || 0), -24, 24),
+                autoSlideKey: typeof n.autoSlideKey === "string" ? n.autoSlideKey : null,
                 color: COLORS.indexOf(n.color) >= 0 ? n.color : null,
                 pan: clamp(+n.pan || 0, -100, 100) });
           })
@@ -2149,7 +2157,7 @@ function loadProject(e) {
       });
       if (window.__restoreSamplerData) window.__restoreSamplerData();
       if (window.__prepareSlicer) window.__prepareSlicer().then(function () { if (window.__syncSlicerUI) window.__syncSlicerUI(); }).catch(function () { toast("SLICER SAMPLE COULD NOT BE DECODED"); });
-      // drum rack (sample files cannot be embedded; users re-load them)
+      // Embedded samples are decoded asynchronously; legacy files fall back to synth pads.
       state.drums = [];
       const saved = Array.isArray(d.drums) ? d.drums : [];
       for (let i = 0; i < DRUM_NAMES.length; i++) {
@@ -2166,6 +2174,7 @@ function loadProject(e) {
         }));
       }
       synthFallbackDrums();
+      if (window.__restoreDrumSamples) window.__restoreDrumSamples(saved);
       // rebuild the pattern bank: unknown patterns are captured from the roll
       const ds = d.drumSong;
       state.drumSong.mode = ds && ds.mode === "song" ? "song" : "pattern";
@@ -2184,7 +2193,7 @@ function loadProject(e) {
         L2.notes.forEach(function(n) {
           const pad = PITCH_MAX - n.pitch;
           const step = Math.round((n.start - (setupLoopStart || 0)) / STEP_RES);
-          (blocks[pad] = blocks[pad] || []).push([((step % STEP_COUNT) + STEP_COUNT) % STEP_COUNT, n.vel]);
+          (blocks[pad] = blocks[pad] || []).push([((step % STEP_COUNT) + STEP_COUNT) % STEP_COUNT, n.vel, (((n.start - (setupLoopStart || 0)) % PATTERN_LEN) + PATTERN_LEN) % PATTERN_LEN, n.len, n.pan || 0]);
         });
         state.drumSong.patterns.push(makePattern("PATTERN A", blocks));
       }
@@ -2214,7 +2223,8 @@ function loadProject(e) {
       if (state.drumOpen) renderDrumPanel();
       syncDrumModeButton();
       updateTransportUI();
-      toast("PROJECT LOADED");
+      const missingDrums = state.drums.filter(d => d.error === "SAMPLE MISSING · RELOAD FILE").length;
+      toast(missingDrums ? "PROJECT LOADED · " + missingDrums + " DRUM SAMPLE" + (missingDrums === 1 ? "" : "S") + " MISSING" : "PROJECT LOADED");
     } catch (err) {
       toast("INVALID PROJECT FILE");
     }
@@ -2268,6 +2278,8 @@ async function exportWav() {
   await new Promise(function(r) { setTimeout(r, 30); });
   try {
     if (window.__prepareSlicer) await window.__prepareSlicer();
+    if (window.__prepareDrumSamples) await window.__prepareDrumSamples();
+    if (window.__preparePlaylistAudio) await window.__preparePlaylistAudio();
     const sr = 44100;
     const spb = 60 / state.bpm;
     // SONG bounces the whole project from bar 1, PATTERN bounces the working section
