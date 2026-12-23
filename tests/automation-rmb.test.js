@@ -31,7 +31,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(await page.$eval(mix,e=>e.value),'30','effect UI shows actual default');
     await click(mix,'right');list=await clips();assert.equal(list[2].param,'fxParam');
     assert.equal(list[2].target,1);assert.equal(list[2].effect.slot,0);assert.equal(list[2].effect.key,'mix');assert.equal(list[2].points[0].y,.3);
-    await page.evaluate(()=>__vwin.open('trackeq'));await click('#insertSlots .advFxPanel input[data-effect-param="space"]','right');
+    await page.evaluate(()=>__vwin.open('trackeq'));await click('#insertSlots .advFxPanel input[data-effect-param="delayFeedback"]','right');
     assert.equal((await clips()).length,3,'unsupported controls do not create inert clips');
     await page.evaluate(()=>__vwin.open('synth'));await click('#synthFilter .ctl:has(#cut) .vantaKnob','right');list=await clips();assert.equal(list[3].param,'filterCutoff');
     assert.equal(new Set(list.map(c=>c.track)).size,4,'new clips must not overlap one another');

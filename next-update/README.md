@@ -23,13 +23,15 @@ Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **VANTA SYN
 
 ## Rotary controls
 
-Shared theme-colored rotary controls are used for the Channel Rack, swing, mixer pan, synthesizer oscillator and envelope/filter controls, six-unit FX rack, and sampler/drum inspector controls. Drag vertically, hold **Shift** while dragging for finer adjustment, use the mouse wheel for small steps, or double-click (or Alt/Ctrl-click) to reset. The hint bar shows the current value. The backing range inputs remain available to keyboard users. The [desktop audit](docs/desktop-audit.md) records remaining gaps and verification limits.
+Shared theme-colored rotary controls are used for the Channel Rack, swing, mixer pan, synthesizer oscillator and envelope/filter controls, six-unit FX rack, and sampler/drum inspector controls. Drag vertically, hold **Shift** while dragging for finer adjustment, use the mouse wheel for small steps, or double-click (or Alt/Ctrl-click) to reset. The hint bar shows the current value. The backing range inputs remain available to keyboard users. The [desktop audit](../docs/desktop-audit.md) records remaining gaps and verification limits.
 
 ## Mixer plugin editors (preview)
 
 Select an effect in an insert slot, then press **OPEN** for its movable plugin editor. The editor uses the slot's actual controls and follows the current theme. Its title bar can be dragged or moved with the arrow keys; Escape closes it. The Parametric EQ insert now has frequency, width and gain controls with its own response graph; this is separate from the master EQ.
 
-This is a first pass: the existing effects are not all fully adjustable yet. In particular, chorus, phaser and compressor still have no editable parameters, and the requested Gross Beat-inspired merger of Vanta Gross and Laggify has not been implemented. Their existing behavior and project names are preserved until that work is complete.
+Chorus, Phaser and Compressor now expose controls for their real audio processing; Delay includes feedback. The master insert rack also processes the master signal in live playback and WAV export. Because master effects were previously bypassed, opening an older project that has effects assigned to the master may sound different in this preview.
+
+**Vanta Gross** is the single new time-and-volume effect: it has independent 16-step, one-bar envelopes, a wet/dry mix and pass, gate, stutter, reverse-slice and half-speed presets. It is inspired by Gross Beat, not a complete reproduction of it. Existing projects with the previous Vanta Gross or Vanta Laggify keep their legacy sound and can be explicitly upgraded from their effect panel; the old Laggify option is hidden from new selections. Upgrading may change the sound and old effect automation. Some mixer plugin parameters do not yet support automation, and the insert Parametric EQ is a single band.
 
 ## Master EQ spectrum
 

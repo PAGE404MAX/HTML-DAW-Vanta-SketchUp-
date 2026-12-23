@@ -50,7 +50,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await mouse(await child.$('#insertSlots .insertSlot:first-child button:first-of-type'),child);
     await child.select('#insertSlots .insertSlot:first-child select','CHORUS');
     assert.equal(await page.$eval('#debugCurrent',e=>e.textContent),'CHORUS');
-    assert((await child.$eval('.advFxPanel',e=>e.textContent)).includes('No additional controls'));
+    assert(await child.$('.advFxPanel input[data-effect-param="chorusDepth"]'),'chorus controls are available');
     await child.select('#insertSlots .insertSlot:first-child select','VANTA REVERB 2');
     await mouse(await page.$('#debugActions button:first-child'));await wait(850);
     const audio=await child.evaluate(()=>{const data=new Float32Array(masterAnalyser.fftSize);masterAnalyser.getFloatTimeDomainData(data);return {rms:Math.sqrt(data.reduce((s,x)=>s+x*x,0)/data.length),ctx:actx.state,playing:state.playing,buses:__mixerBusList.map(b=>b.insert),insert:state.layers[0].patch.mixerInsert,eq:__masterEQ.nodes.get(actx).length}});
@@ -61,7 +61,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       const handle=await page.evaluateHandle(name=>Array.from(document.querySelectorAll('#debugOptions [data-effect]')).find(e=>e.dataset.effect===name),fx);
       await mouse(handle);await wait(80);assert.equal(await child.evaluate(()=>__mixTracks[1].slots[0].fx),fx);
       assert.equal(await page.$eval('#debugCurrent',e=>e.textContent),fx);
-      if (fx==='CHORUS') assert((await child.$eval('.advFxPanel',e=>e.textContent)).includes('No additional controls'));
+      if (fx==='CHORUS') assert(await child.$('.advFxPanel input[data-effect-param="chorusDepth"]'),'chorus controls are available');
       await back();
     }
     // Effect processing remains real, not a visual mock-up.

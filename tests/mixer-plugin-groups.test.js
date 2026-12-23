@@ -36,7 +36,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.keyboard.press('Home');for(let i=0;i<2;i++)await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await wait(100);
     assert.equal(await page.evaluate(()=>__mixTracks[1].slots[0].fx),'VANTA CLIP');
     assert(await page.$('#insertSlots .advFxPanel input[data-effect-param="amount"]'));
-    for (const [index,name] of [[6,'PARAMETRIC EQ'],[15,'DELAY'],[0,'']]) {
+    for (const [index,name] of [[5,'PARAMETRIC EQ'],[14,'DELAY'],[0,'']]) {
       await click(selector);await page.keyboard.press('Home');
       for(let i=0;i<index;i++)await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');await wait(80);

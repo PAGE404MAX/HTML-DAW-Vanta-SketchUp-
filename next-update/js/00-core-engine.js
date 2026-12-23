@@ -1678,7 +1678,14 @@ function masterChain(ctx) {
   masterGain.connect(masterPhase);
   masterPhase.connect(masterPanner);
   masterPanner.connect(masterComp);
-  if (typeof buildMasterEQ === "function") buildMasterEQ(ctx, masterComp, masterAnalyser); else masterComp.connect(masterAnalyser);
+  // Master insert slots process the actual master signal before the master EQ.
+  // Use the same mixer chain as numbered inserts; no slots is transparent.
+  let masterFxOut = masterComp;
+  if (window.__mixerEffectChain && window.__mixTracks && window.__mixTracks[0]) {
+    masterFxOut = ctx.createGain();
+    window.__mixerEffectChain(ctx, masterComp, masterFxOut, window.__mixTracks[0], 0);
+  }
+  if (typeof buildMasterEQ === "function") buildMasterEQ(ctx, masterFxOut, masterAnalyser); else masterFxOut.connect(masterAnalyser);
   masterAnalyser.connect(ctx.destination);
   return masterGain;
 }

@@ -17,6 +17,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const before=await page.$eval('.pluginFloating',e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y}));const bar=await page.$('.pluginFloating__bar'),b=await bar.boundingBox();
  await page.mouse.move(b.x+150,b.y+10);await page.mouse.down();await page.mouse.move(b.x+200,b.y+40,{steps:4});await page.mouse.up();const after=await page.$eval('.pluginFloating',e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y}));assert(after.x>before.x+30&&after.y>before.y+15,'editor can be dragged');
  if(process.env.PLUGIN_SCREENSHOT)await page.screenshot({path:process.env.PLUGIN_SCREENSHOT});
+ const themes=await page.evaluate(async()=>{const output=[];for(const t of THEMES){applyTheme(t.id);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const panel=document.querySelector('.pluginFloating');output.push({theme:document.body.dataset.theme,exists:!!panel,color:panel&&getComputedStyle(panel).backgroundColor})}applyTheme('vanta');return output});assert.equal(themes.length,10);assert(themes.every(t=>t.exists&&t.color),'editor stays visible through all themes');
  await page.click('.pluginFloating__close');assert(!(await page.$('.pluginFloating')));assert(await page.$('#insertSlots .colorFx input[data-effect-param="drive"]'),'close restores real control to rack');
  // Every listed effect can open its own editor; existing parameters are retained.
  const names=await page.$$eval(select+' option',els=>els.map(e=>e.value).filter(Boolean));

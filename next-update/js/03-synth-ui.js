@@ -2285,7 +2285,7 @@ async function exportWav() {
     const comp = off.createDynamicsCompressor();
     comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 8;
     comp.attack.value = 0.002; comp.release.value = 0.12;
-    const mphase=off.createGain(),mpan=off.createStereoPanner?off.createStereoPanner():off.createGain();mphase.gain.value=window.__mixerMasterPhase?-1:1;if(mpan.pan)mpan.pan.value=(window.__mixerMasterPan||0)/100;master.connect(mphase);mphase.connect(mpan);mpan.connect(comp);if (typeof buildMasterEQ === "function") buildMasterEQ(off, comp, off.destination); else comp.connect(off.destination);
+    const mphase=off.createGain(),mpan=off.createStereoPanner?off.createStereoPanner():off.createGain();mphase.gain.value=window.__mixerMasterPhase?-1:1;if(mpan.pan)mpan.pan.value=(window.__mixerMasterPan||0)/100;master.connect(mphase);mphase.connect(mpan);mpan.connect(comp);let masterFxOut=comp;if(window.__mixerEffectChain&&window.__mixTracks&&window.__mixTracks[0]){masterFxOut=off.createGain();window.__mixerEffectChain(off,comp,masterFxOut,window.__mixTracks[0],0)}if (typeof buildMasterEQ === "function") buildMasterEQ(off, masterFxOut, off.destination); else masterFxOut.connect(off.destination);
 
     // same scheduling code as live playback, rendered offline
     const sB = window.__swingBeat || function(b) { return b; };

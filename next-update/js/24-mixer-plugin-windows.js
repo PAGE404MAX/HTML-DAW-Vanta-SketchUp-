@@ -6,7 +6,7 @@
     'DISTORTION':'WAVESHAPER · HARMONIC DRIVE', 'VANTA CLIP':'PEAK SHAPING',
     'VANTA LAGGIFY':'DELAY · STUTTER · GRIT', 'VANTA FUSE':'SATURATION · COLOR',
     'VANTA SOFT CLIP':'SOFT KNEE · PEAK CONTROL', 'PARAMETRIC EQ':'SINGLE BAND · FREQUENCY / WIDTH / GAIN',
-    'VANTA SIDECHAIN':'PUMP · TRIGGER ROUTING', 'VANTA GROSS':'RHYTHMIC GATE',
+    'VANTA SIDECHAIN':'PUMP · TRIGGER ROUTING', 'VANTA GROSS':'TIME + VOLUME ENVELOPES',
     'VANTA GOODIZER':'DYNAMICS · SATURATION', 'VANTA REVERB 2':'ROOM · SPACE',
     'VANTA VISUALIZER':'INSERT SPECTRUM · ANALYSIS ONLY', 'VANTA FACE CAM':'LOCAL CAMERA · VISUAL ONLY',
     'CHORUS':'MODULATION', 'PHASER':'PHASE FILTER', 'DELAY':'ECHO · TIME',
@@ -52,9 +52,9 @@
     host.append(header,body,foot);document.body.appendChild(host);
     current={row,select,name,host,panel,placeholder,button};
     // Preserve the existing range input and its history/audio handlers.
-    panel.querySelectorAll('input[type=range]').forEach(input=>{
+    panel.querySelectorAll('input[type=range]:not([data-gross-step])').forEach(input=>{
       const label=input.getAttribute('aria-label')||name+' '+(input.parentElement.textContent||'').trim().split(/\s+/).slice(0,2).join(' ');
-      if(window.VantaKnob)window.VantaKnob.attach(input,{label});
+      if(window.VantaKnob)window.VantaKnob.attach(input,{label,format:()=>input.parentElement.querySelector('output,b')?.textContent||input.value});
     });
     function move(left,top){const r=host.getBoundingClientRect();host.style.left=Math.max(0,Math.min(innerWidth-r.width,left))+'px';host.style.top=Math.max(0,Math.min(innerHeight-40,top))+'px'}
     const r=host.getBoundingClientRect();move((innerWidth-r.width)/2,(innerHeight-r.height)/2);

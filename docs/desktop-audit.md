@@ -35,6 +35,8 @@ The `tests/shared-knob.test.js` browser test exercises real pointer/keyboard ope
 
 Layout reference: [Image-Line Channel Rack](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/channelrack.htm) and [Image-Line Mixer](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/mixer.htm). Vanta uses its own styling and existing processing semantics.
 
-## Mixer plugin editor preview — partial
+## Mixer plugin editor preview
 
-The opt-in preview has a movable, theme-aware floating editor for each existing mixer insert, using the original live controls. The insert Parametric EQ now provides functional single-band frequency, width and gain controls with an insert-specific response graph; previous saved settings remain compatible. Existing Gross and Laggify behavior has not been merged or replaced, and chorus, phaser and compressor still have no adjustable parameters. The requested complete Gross Beat-inspired processor and complete individually designed, fully adjustable plugin set remain outstanding.
+The opt-in preview has a movable, theme-aware floating editor for every mixer effect. Chorus, Phaser and Compressor now have real controls and effect-specific illustrations; Delay has functional feedback. The insert Parametric EQ remains a single band with frequency, width and gain controls and an insert-specific response graph. Master-slot effects now process the master output in both live audio and WAV export; old projects containing previously ineffective master effects can therefore sound different in the preview.
+
+Vanta Gross now offers a 16-step time-delay envelope and separate volume envelope, with pass, gate, stutter, reverse-slice and half-speed presets. It is Gross Beat-inspired, not a complete clone. Laggify is hidden from new selections; legacy Gross and Laggify projects retain their previous processing until the user explicitly upgrades a slot, since upgrade can alter sound and legacy automation. Not every new plugin parameter supports automation. The rest of the desktop-audit gaps above remain open.
