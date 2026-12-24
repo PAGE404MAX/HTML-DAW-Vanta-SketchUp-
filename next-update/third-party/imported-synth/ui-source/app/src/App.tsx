@@ -1,4 +1,5 @@
 // Modified by Vanta, 2026-12-12; see ui-source/README.txt.
+import { useState } from 'react'
 import { ComputerKeyboard } from './engine/ComputerKeyboard'
 import { EngineProvider, useEngine } from './engine/EngineContext'
 import { EngineSync } from './engine/EngineSync'
@@ -10,6 +11,18 @@ import './sim/synthSim.css'
 // click or key press (see EngineContext).
 
 export function App() {
+  // Direct visits must see the import and GPL notice too. The host has already
+  // shown it before it creates the iframe.
+  const [notified, setNotified] = useState(() => window.parent !== window)
+  if (!notified) return (
+    <main className="app import-notice">
+      <h1>THIS IS AN IMPORT</h1>
+      <p>This separate eight-voice test includes an adaptation of the open-source Vital synthesizer, including code by Matt Tytel and other contributors. It is not endorsed by or affiliated with the original authors.</p>
+      <p>It is distributed under GNU GPL version 3, without warranty. See the <a href="../../../../LICENSE.txt">license</a>, <a href="../../NOTICE.txt">third-party notices</a> and <a href="../../../../preview-source.zip">corresponding source</a>.</p>
+      <p>This editor is a standalone test, not a Vanta channel, and can use over 180 MiB of WebAssembly memory.</p>
+      <button type="button" className="app-btn" onClick={() => setNotified(true)}>Continue to the test</button>
+    </main>
+  )
   return (
     <EngineProvider>
       <main className="app">

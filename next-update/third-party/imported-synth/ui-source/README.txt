@@ -9,7 +9,7 @@ original notices remain in this directory. Upstream's default open-source skin
 and its tuning files and the browser port's own skins are included; no
 upstream free-version preset pack or service connections are included.
 
-Vanta changes dated 2026-12-12: use the neutral Vanta test name; remove unused package scripts/dependencies and the manual, embed entry and
+Vanta changes dated 2026-12-12: use the neutral Vanta test name and show an import/license notice on direct visits; remove unused package scripts/dependencies and the manual, embed entry and
 skin download/footer from the shipped app; use monospace text without bundled
 fonts; resolve runtime files relative to this directory for GitHub Pages;
 show and clamp an eight-voice maximum, including imported presets; limit non-finite/out-of-range output and apply output headroom; clean up the AudioContext and worker
