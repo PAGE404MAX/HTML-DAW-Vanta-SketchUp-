@@ -97,6 +97,13 @@
   };
 
   if (!window.__isDebugCopy) {
+    MENUS.HELP.push(["Test imported synth (lite)", function () {
+      var dialog = document.getElementById("importSynthStatus");
+      if (!dialog) return;
+      var help = document.querySelector('#menuBar button[title="HELP menu"]');
+      if (help) help.focus();
+      if (!dialog.open) dialog.showModal();
+    }, null, "import-synth-status"]);
     MENUS.HELP.push(["Preview next update", function () {
       if (confirm("Switch versions? Save your current project as JSON first. The preview and current version use separate browser storage.")) {
         location.href = "../";
@@ -143,6 +150,12 @@
   function buildMenuBar() {
     var tb = document.getElementById("toolbar");
     if (!tb || document.getElementById("menuBar")) return;
+    var importStatus = document.getElementById("importSynthStatus");
+    if (importStatus) {
+      // Keep DAW shortcuts and keyboard notes from firing behind the modal.
+      importStatus.addEventListener("keydown", function (event) { event.stopPropagation(); });
+      importStatus.addEventListener("keyup", function (event) { event.stopPropagation(); });
+    }
 
     var row = document.createElement("div");
     row.id = "tbMenus";
@@ -155,6 +168,8 @@
     var panel = document.createElement("div");
     panel.className = "flMenu hidden";
     panel.id = "menuPanel";
+    // Let Tab navigate focusable menu items instead of triggering DAW shortcuts.
+    panel.addEventListener("keydown", function (event) { if (event.key === "Tab") event.stopPropagation(); });
     var openName = null;
 
     function closePanel() {
@@ -199,7 +214,7 @@
         var mi = document.createElement("div");
         mi.className = "mi";
         mi.textContent = it[0];
-        if (it[3] === "chordgen" || it[3] === "mastervis") {
+        if (it[3] === "chordgen" || it[3] === "mastervis" || it[3] === "import-synth-status") {
           mi.tabIndex = 0; mi.setAttribute("role", "button"); mi.dataset.menuAction = it[3];
           mi.addEventListener("keydown", function (e) {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); anchor.focus(); mi.click(); }

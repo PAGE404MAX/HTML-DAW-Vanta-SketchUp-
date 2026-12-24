@@ -27,7 +27,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vanta SketchUp — Music Studio</title>
 <script src="./js/00-debug-isolation.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=clip-drum-1">
+<link rel="stylesheet" href="./css/app.css?v=import-status-1">
   <!-- critical layout fix kept inline: F5 revalidates this document even when
        heuristic cache holds old app.css/js — placed blocks size to their row -->
   <style>
@@ -697,6 +697,12 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
 
   <div id="toast"></div>
 </div>
+<dialog id="importSynthStatus" aria-labelledby="importSynthStatusTitle" aria-describedby="importSynthStatusDescription">
+  <h2 id="importSynthStatusTitle">Test imported synth (lite)</h2>
+  <p id="importSynthStatusDescription"><strong>Not available yet.</strong> The browser import has not been built or added. This button does not load or test a synth yet.</p>
+  <p>When it is ready, the import will include the applicable license and attribution notices.</p>
+  <form method="dialog"><button type="submit" autofocus>Close</button></form>
+</dialog>
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
 <input type="file" id="midiInput" accept=".mid,.midi,audio/midi,audio/x-midi" style="display:none">
 <input type="file" id="kitInput" webkitdirectory directory multiple style="display:none">
@@ -714,7 +720,7 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
 <script defer src="./js/09-fl-features.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/10-side-browser.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/11-lag-finder.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
-<script defer src="./js/12-menubar.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
+<script defer src="./js/12-menubar.js?v=import-status-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/13-playlist-menu.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/14-window-manager.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/15-song-data.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>

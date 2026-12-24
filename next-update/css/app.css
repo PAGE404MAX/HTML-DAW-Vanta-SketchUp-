@@ -1213,6 +1213,8 @@ body #toolbar button:active{
 
 /* Cel — the classic FL cell grid (default; identical to the shipped look) */
 
+/* t; identical to the shipped look) */
+
 /* Glass — liquid glass lanes: translucent frosted stack + specular + depth */
 #plGrid[data-behind="glass"] .plRow,
 #plGrid[data-behind="glass"] .plRow:nth-child(odd){
@@ -1543,7 +1545,7 @@ body::after{
 #oscBank .ctlKnob .v{font-size:8px}
 #oscBank .vknob{width:36px;height:36px;flex-basis:36px;cursor:ns-resize}
 /* The actual range stays keyboard-accessible while the rotary face handles drag. */
-#oscBank .ctlKnob input[type=range]{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+#y:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
 #oscBank .ctlKnob:focus-within .vknob{outline:2px solid var(--hi);outline-offset:2px}
 #synthRight .panelT{font-size:9px;color:var(--hi)}
 #synthRight .ctlTop .lbl{font-size:9px}
@@ -1554,6 +1556,14 @@ body::after{
 #oscBank .oscCol .waveRow{flex-wrap:nowrap}
 #oscBank .wbtn{min-width:0}
 #oscBank .wbtn svg{width:18px;max-width:80%}
+
+/* Preview-only import status; no engine is loaded by this dialog. */
+#importSynthStatus{width:min(460px,calc(100vw - 32px));max-width:none;padding:18px;border:1px solid var(--line3);background:var(--panel);color:var(--txt);font:12px/1.55 ui-monospace,monospace;box-shadow:0 12px 36px var(--shadow)}
+#importSynthStatus::backdrop{background:var(--veil)}
+#importSynthStatus h2{margin:0 0 12px;color:var(--hi);font-size:14px}
+#importSynthStatus p{margin:0 0 12px}
+#importSynthStatus button{padding:7px 14px;border:1px solid var(--line3);background:var(--field);color:var(--hi);font:inherit;cursor:pointer}
+#importSynthStatus button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 
 /* Vanta Debug Fix: a scrollable picker and an isolated interactive copy. */
 #debugLab{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:5000;display:flex;flex-direction:column;background:var(--black);color:var(--hi);font-family:ui-monospace,monospace}
