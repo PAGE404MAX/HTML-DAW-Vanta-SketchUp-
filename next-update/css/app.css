@@ -1563,7 +1563,18 @@ body::after{
 #importSynthStatus h2{margin:0 0 12px;color:var(--hi);font-size:14px}
 #importSynthStatus p{margin:0 0 12px}
 #importSynthStatus button{padding:7px 14px;border:1px solid var(--line3);background:var(--field);color:var(--hi);font:inherit;cursor:pointer}
-#importSynthStatus button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#importSynthStatus button:focus-visible,#importSynthStatus input:focus-visible,#importSynthStatus select:focus-visible,#importSynthStatus a:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#importSynthStatus [hidden]{display:none!important}
+#importSynthStatus a{color:var(--hi);text-decoration:underline}
+#importSynthWarning{color:var(--accentTxt2)}
+.importSynthActions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.importSynthControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.importSynthControls label{display:flex;flex-direction:column;gap:4px;color:var(--hi)}
+.importSynthControls input,.importSynthControls select{width:100%;accent-color:var(--red)}
+.importSynthControls select{background:var(--field);color:var(--fieldTxt);border:1px solid var(--line3);padding:4px;font:inherit}
+.importSynthKeys{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 8px}
+#importSynthStatus .importSynthKeys button{min-width:45px;min-height:62px;touch-action:none}
+#importSynthStatus .importSynthKeys button.on{background:var(--accentSoft);border-color:var(--red);color:var(--accentTxt2)}
 
 /* Vanta Debug Fix: a scrollable picker and an isolated interactive copy. */
 #debugLab{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:5000;display:flex;flex-direction:column;background:var(--black);color:var(--hi);font-family:ui-monospace,monospace}
@@ -1900,7 +1911,7 @@ body #toolbar #tapTempo:focus-visible{outline:2px solid var(--hi);outline-offset
 #stage .flKnobDial.vantaKnob::after{content:none!important}
 #stage .dc.flKnob input.vantaKnobInput{display:block!important}
 /* The backing range remains keyboard-focusable in the Channel Rack too. */
-.knobWrap input.vantaKnobInput{display:block!important}
+.knobWrap input.vantaKnobInput,#oscBank .ctlKnob input.vantaKnobInput{display:block!important}
 
 /* Floating mixer plugin editor. The controls inside are the original slot UI. */
 .pluginFloating{position:fixed;z-index:1900;left:20%;top:20%;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line3);border-radius:6px;background:var(--panel);color:var(--txt);box-shadow:0 18px 60px var(--shadow);font:10px ui-monospace,monospace}

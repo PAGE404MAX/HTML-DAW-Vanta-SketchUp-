@@ -1,0 +1,15 @@
+IMPORTED SYNTH TEST — THIRD-PARTY NOTICES
+
+This test includes adapted code from Vital, copyright 2013–2019 Matt Tytel as indicated in upstream source headers, and from the GPLv3 web-wavetable-synth port by its contributors. The project is not endorsed by or affiliated with the original authors.
+
+Vital source: https://github.com/mtytel/vital at 636ca0ef517a4db087a6a08a6a8a5e704e21f836
+Browser-port source: https://github.com/danielrdehaan/web-wavetable-synth at b368d106b5298201a9144e9105929e0243285efc
+
+The engine and browser-port code are licensed under the GNU General Public License, version 3, with later versions permitted where individual source files state that option. See LICENSE and the original notices in the corresponding source. This software comes WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Included third-party dependencies:
+- nlohmann/json 3.1.2, copyright 2013–2018 Niels Lohmann, MIT license. The full license is in source/vital-src/third_party/json/json.h.
+- KISS FFT, copyright 2003–2010 Mark Borgerding, BSD 3-Clause license. See source/vital-src/third_party/kissfft/COPYING and LICENSES/BSD-3-Clause.
+- Emscripten 6.0.9 and runtime components including musl, compiler-rt, libc++, libc++abi, libunwind and dlmalloc: see licenses/emscripten/ for the included license and copyright texts. Corresponding Emscripten sources are at https://github.com/emscripten-core/emscripten/tree/6.0.9. The exact runtime dependency inventory has not been independently audited.
+
+Changes and build information: see source/README.txt. No Vital free-version preset pack, upstream service integration, JUCE UI, font or skin is intentionally included. The test uses the engine's generated initial sound. The provenance review is not exhaustive.

@@ -17,6 +17,12 @@ Or use any static server. The app uses strictly relative paths (`./css/...`, `./
 
 The FL-inspired toolbar groups menus and hints at the left, transport and time above pattern and window shortcuts, with Vanta's layer, synth, drum, keyboard and FX controls fitted into the same two rows. When space is tight, the VANTA button opens the remaining controls; at very narrow desktop widths the main racks can also scroll horizontally. Existing actions and keyboard shortcuts are unchanged. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/toolbar-layout.test.js`.
 
+## Imported synth lite test (local preview only)
+
+**Help → Test imported synth (lite)** opens an attribution notice, then a separate eight-voice sound test with a small set of controls. Stop DAW playback before starting it: initializing the engine may briefly interrupt audio. This is not a DAW channel; it does not play project notes or participate in project saves or WAV exports. Closing the test releases its separate audio context. It is loaded only on request.
+
+The preview is distributed under [GPLv3](./LICENSE.txt); see the [third-party notices](./third-party/imported-synth/NOTICE.txt), [complete preview source archive](./preview-source.zip), and [engine build instructions](./third-party/imported-synth/source/README.txt). Original third-party copyright and license notices remain in the source. The modified engine is about 1.6 MB uncompressed and used about 92 MiB of WebAssembly memory after initialization in one local measurement; actual browser memory and performance vary. The test's build requires Emscripten, although the built website itself remains static. The stable site outside this preview is not relicensed by this notice.
+
 ## Add instruments
 
 Use **+ ADD CHANNEL** at the bottom of the Channel Rack to add a new **VANTA SYNTH**, **SAMPLER**, **SLICER**, or **CHIPBOX** layer. The new layer opens for editing and is available in the rack and project; an empty new sampler is silent until you load a sample. The add button stays outside the horizontally scrolling step grid. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/add-instrument.test.js`.
