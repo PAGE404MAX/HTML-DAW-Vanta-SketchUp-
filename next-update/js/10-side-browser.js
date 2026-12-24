@@ -141,7 +141,7 @@ var sideDB = null;
 function sideIdbOpen(cb) {
   if (sideDB) { cb(sideDB); return; }
   var req;
-  try { req = indexedDB.open("vanta-next-update-side-browser", 1); } catch (e) { cb(null); return; }
+  try { req = indexedDB.open(new URLSearchParams(location.search).get("preview-data") === "1" ? "vanta-next-update-side-browser" : "vanta-main-v2-side-browser", 1); } catch (e) { cb(null); return; }
   req.onupgradeneeded = function() {
     var db = req.result;
     if (!db.objectStoreNames.contains("kit")) db.createObjectStore("kit", { keyPath: "id" });

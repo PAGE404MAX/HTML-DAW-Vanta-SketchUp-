@@ -104,11 +104,19 @@
       if (help) help.focus();
       if (!dialog.open) dialog.showModal();
     }, null, "import-synth-status"]);
-    MENUS.HELP.push(["Preview next update", function () {
-      if (confirm("Switch versions? Save your current project as JSON first. The preview and current version use separate browser storage.")) {
-        location.href = "../";
+    MENUS.HELP.push(["Open previous version", function () {
+      if (confirm("Open the previous Vanta? Save your current project as JSON or Song Data first. Each version keeps separate browser storage.")) {
+        location.href = "../legacy.html";
       }
-    }, function () { return true; }, "preview"]);
+    }, null, "previous-version"]);
+    MENUS.HELP.push(["Open earlier preview data", function () {
+      if (confirm("Open the earlier preview's saved data? Save this project first. The two versions use separate browser storage.")) {
+        location.href = "?preview-data=1";
+      }
+    }, null, "earlier-preview"]);
+    if (new URLSearchParams(location.search).get("preview-data") === "1") {
+      MENUS.HELP.push(["Return to current Vanta", function () { location.href = "./"; }]);
+    }
   }
 
   /* Options = the 10 Vanta themes with their 1–0 keycaps + quick toggles */

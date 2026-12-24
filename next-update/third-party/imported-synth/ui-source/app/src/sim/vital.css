@@ -1,0 +1,242 @@
+/* Modified by Vanta, 2026-12-12; see ui-source/README.txt. */
+/* Vital 1.5.5 (VitalSim.tsx, vital/*), drawn from the skin (vital/skin.tsx): every colour is a skin
+   colour, `var(--sk-<key>)`, set on the window for the globals and on each element marked
+   data-skin="<section>" for that section's overrides, so a rule written with the generic key takes the
+   section's value (Widget Primary 1 is purple in an oscillator, orange in a filter). Where the capture's
+   colour is a skin colour seen through thin text or over a body, the rule mixes the key into the
+   colour under it, so the default skin draws what was captured. Radii follow the skin's roundings, scaled so
+   the default ones give the captured sizes. A section that's off is drawn under its Background
+   (SynthSection's off overlay is Background at 80 %; the capture's is darker and more see-through, 77 % toward
+   black at 70 %, which this keeps). The fake title bar and the parts views' flow diagram are not Vital's
+   and keep their own colours. This build uses the Vanta monospace face instead of bundled fonts.
+   Effects, matrix and advanced pages style themselves
+   (vital/effects.css, matrix.css, advanced.css). */
+
+
+.vt { font-family: ui-monospace, monospace; color: var(--sk-body-text); }
+/* A section's own Body Text for its text (colour inherits as a value, so each override sets it again). */
+:where(.vt [data-skin]) { color: var(--sk-body-text); }
+/* Skin layers for the components Vital parents to the whole window whatever they sit over here: the
+   ModulationManager's (Modulation Drag Drop: depth rings, drop targets) and the PopupDisplay's (Popup
+   Browser: value popups). The globals here; DragGhost's SkinLayers puts each section's overrides over
+   them. */
+.vt {
+  --vt-mdd-rotary-arc: var(--sk-rotary-arc); --vt-mdd-widget-background: var(--sk-widget-background);
+  --vt-mdd-lighten-screen: var(--sk-lighten-screen); --vt-mdd-modulation-meter-control: var(--sk-modulation-meter-control);
+  --vt-mdd-label-rounding: var(--sk-label-rounding);
+  --vt-pb-body: var(--sk-body); --vt-pb-border: var(--sk-border); --vt-pb-body-text: var(--sk-body-text); --vt-pb-body-rounding: var(--sk-body-rounding);
+}
+.vt-root { position: absolute; inset: 0; background: color-mix(in srgb, var(--sk-background) 87%, black); border-radius: 9px; overflow: hidden; font-size: 9px; letter-spacing: 0.01em; }
+.vt-root * { box-sizing: border-box; }
+.vt-b { position: absolute; }
+.vt-dragging, .vt-dragging * { cursor: grabbing !important; }
+
+/* Header (the title bar is this build's own, not Vital's: literal colours) */
+.vt-title { position: absolute; left: 0; top: 0; right: 0; height: 19px; background: #3c3c3e; display: flex; align-items: center; gap: 4px; padding-left: 7px; }
+.vt-title i { width: 7px; height: 7px; border-radius: 50%; background: #ec6a5e; } .vt-title i:nth-child(2) { background: #f4bf4f; } .vt-title i:nth-child(3) { background: #61c554; }
+.vt-title span { position: absolute; left: 0; right: 0; text-align: center; font-size: 9px; font-weight: 700; color: #cfcfcf; }
+.vt-header { background: var(--sk-background); }
+.vt-headerskin, .vt-skinwrap { display: contents; }
+.vt-logo { position: absolute; }
+/* TabSelector: a Lighten Screen strip (seen brighter in the capture), Widget Primary 1 under the tab. */
+.vt-tabtrack { background: rgb(from var(--sk-lighten-screen) r g b / calc(alpha * 2.2)); }
+.vt-tabmark { background: var(--sk-widget-primary-1); transition: left 0.12s; }
+.vt-tab { position: absolute; height: 18px; background: none; border: none; padding: 0; color: color-mix(in srgb, var(--sk-text-component-text) 90%, var(--sk-background)); font: inherit; font-size: 10.5px; letter-spacing: 0.04em; cursor: pointer; border-radius: 0; }
+.vt-tab.on { color: var(--sk-widget-primary-1); }
+.vt-tabregion { position: static; }
+.vt-preset { background: var(--sk-popup-selector-background); border-radius: calc(var(--sk-body-rounding) * 1.5px); display: flex; justify-content: space-between; align-items: center; padding: 0 9px; font-size: 11px; color: var(--sk-preset-text); }
+.vt-preset .arr { color: color-mix(in srgb, var(--sk-preset-text) 78%, var(--sk-popup-selector-background)); font-size: 13px; }
+.vt-preset .nm { cursor: pointer; }
+/* The header's icon buttons: Icon Button Off (brightened, as captured; the disabled ones toward Background). */
+.vt-tools { display: flex; justify-content: space-between; align-items: center; color: color-mix(in srgb, var(--sk-icon-button-off) 60%, white); font-size: 11px; }
+.vt-tools span { cursor: pointer; }
+.vt-tools .dim { color: color-mix(in srgb, var(--sk-icon-button-off) 72%, var(--sk-background)); cursor: default; }
+.vt-meter { touch-action: none; }
+/* The header's displays: Widget Background half-way to Background, as the peak meters' backing. */
+.vt-scope { background: color-mix(in srgb, var(--sk-widget-background) 50%, var(--sk-background)); border-radius: calc(var(--sk-body-rounding) * 1px); }
+
+/* Macro column */
+.vt-macros { position: absolute; }
+.vt-macrotop { background: var(--sk-body); border-radius: calc(var(--sk-body-rounding) * 1px) calc(var(--sk-body-rounding) * 1px) 0 0; }
+.vt-macrobot { background: var(--sk-modulation-button-unselected); border-radius: 0 0 calc(var(--sk-body-rounding) * 1px) calc(var(--sk-body-rounding) * 1px); }
+.vt-slot { position: absolute; left: 1px; top: 4px; bottom: 4px; width: 5px; background: var(--sk-widget-background); border-radius: 3px; }
+.vt-slot.used { box-shadow: inset 0 0 0 1px var(--sk-modulation-meter-control); }
+/* The live source meter (Modulation Meter colour). */
+.vt-slotmeter { position: absolute; left: 1px; right: 1px; background: var(--sk-modulation-meter); border-radius: 3px; }
+.vt .drag { cursor: grab; touch-action: none; }
+.vt-pen { position: absolute; color: var(--sk-icon-button-off); font-size: 10px; cursor: pointer; z-index: 2; }
+.vt-mlabel { position: absolute; text-align: center; font-size: 8px; color: color-mix(in srgb, var(--sk-text-component-text) 95%, var(--sk-modulation-button-unselected)); pointer-events: none; }
+.vt-mlabel.top { left: 0; right: 0; top: 4px; }
+.vt-mname { position: absolute; height: 12px; font: inherit; font-size: 8px; text-align: center; background: var(--sk-text-editor-background); color: var(--sk-text-component-text); border: 1px solid var(--sk-ui-button); border-radius: 3px; padding: 0; z-index: 5; }
+.vt-wheels { border-radius: 4px; }
+.vt-wheels .w { position: absolute; top: 6px; width: 13px; height: 37px; border-radius: 2px; cursor: ns-resize; touch-action: none; }
+
+/* Sections on the VOICE page */
+.vt-osc, .vt-filter { position: absolute; background: var(--sk-body); border-radius: calc(var(--sk-body-rounding) * 1px); }
+.vt-osc:not(.on)::after, .vt-filter:not(.on)::after { content: ''; position: absolute; inset: 0; border-radius: calc(var(--sk-body-rounding) * 1px); background: color-mix(in srgb, color-mix(in srgb, var(--sk-background) 77%, black) 70%, transparent); pointer-events: none; z-index: 3; }
+.vt-strip { background: var(--sk-body-heading-background); border-radius: calc(var(--sk-body-rounding) * 1px) 0 0 calc(var(--sk-body-rounding) * 1px); }
+.vt-dot { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--sk-icon-button-off); cursor: pointer; z-index: 4; }
+.vt-osc:not(.on) .vt-dot, .vt-filter:not(.on) .vt-dot { background: var(--sk-power-button-off); }
+.vt .vt-dot.on { background: var(--sk-power-button-on); }
+.vt-vlabel { position: absolute; transform: translate(-50%, -50%) rotate(-90deg); font-size: 9.5px; color: color-mix(in srgb, var(--sk-heading-text) 45%, var(--sk-body-heading-background)); letter-spacing: 0.06em; white-space: nowrap; }
+/* Text components (Text Component Background, Label Rounding) and their labels (Label Background). */
+.vt-chip { background: var(--sk-text-component-background); border-radius: calc(var(--sk-label-rounding) * 2px / 3); }
+.vt-chip .l, .vt-chip .r { position: absolute; top: 9px; font-size: 10px; color: var(--sk-text-component-text); } .vt-chip .l { left: 8px; } .vt-chip .r { right: 8px; }
+.vt-chip .t { position: absolute; left: 50%; top: 0; transform: translateX(-50%); background: var(--sk-label-background); border-radius: 0 0 calc(var(--sk-label-rounding) * 2px / 3) calc(var(--sk-label-rounding) * 2px / 3); padding: 1px 7px 2px; font-size: 8.5px; pointer-events: none; }
+.vt-chip.flat { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.vt-chip .pen { color: color-mix(in srgb, var(--sk-text-component-text) 75%, var(--sk-text-component-background)); font-size: 9px; cursor: pointer; } .vt-chip .pen.on { color: var(--sk-icon-button-on); }
+.vt-chip .mini { width: 40px; height: 8px; cursor: pointer; } .vt-chip .c { font-size: 8.5px; }
+.vt-grid-n { cursor: pointer; min-width: 9px; text-align: center; }
+.vt-pill { background: var(--sk-label-background); border-radius: calc(var(--sk-label-rounding) * 2px / 3); display: flex; align-items: center; justify-content: center; font-size: 8.5px; color: var(--sk-body-text); }
+.vt-pill.dim { color: color-mix(in srgb, var(--sk-body-text) 50%, var(--sk-label-background)); }
+.vt-toggle.vt-pill { color: color-mix(in srgb, var(--sk-body-text) 50%, var(--sk-label-background)); }
+.vt-toggle.vt-pill.on { color: var(--sk-text-component-text); }
+.vt-sel { background: var(--sk-text-component-background); border-radius: calc(var(--sk-label-rounding) * 2px / 3); display: flex; justify-content: space-between; align-items: center; padding: 0 6px; font-size: 8.5px; color: var(--sk-text-component-text); }
+.vt-sel .arr { color: color-mix(in srgb, var(--sk-text-component-text) 65%, var(--sk-text-component-background)); font-size: 10px; cursor: pointer; padding: 0 2px; }
+.vt-sel .nm { cursor: pointer; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; }
+.vt-sel.big { font-size: 10.5px; }
+.vt-sel.dim { color: color-mix(in srgb, var(--sk-text-component-text) 25%, var(--sk-text-component-background)); }
+.vt-screen { background: var(--sk-widget-background); border-radius: calc(var(--sk-widget-rounded-corner) * 2px / 3); overflow: hidden; }
+.vt-screen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vt-tname { position: absolute; left: 6px; right: 6px; top: 3px; display: flex; justify-content: space-between; font-size: 10px; color: var(--sk-preset-text); z-index: 1; }
+.vt-tname .arr { color: color-mix(in srgb, var(--sk-preset-text) 70%, var(--sk-widget-background)); cursor: pointer; padding: 0 2px; }
+.vt-tname .nm { cursor: pointer; }
+.vt-wavesvg { top: 16px !important; height: calc(100% - 16px) !important; }
+.vt-2d { position: absolute; left: 9px; bottom: 6px; font-size: 10px; color: color-mix(in srgb, var(--sk-body-text) 40%, var(--sk-widget-background)); cursor: pointer; }
+.vt-pencil { position: absolute; right: 8px; bottom: 5px; color: var(--sk-icon-button-off); font-size: 11px; }
+.vt-vscroll { background: var(--sk-linear-slider); border-radius: 5px; }
+.vt-vscroll i { position: absolute; left: 0; right: 0; background: var(--sk-linear-slider-thumb); border-radius: 5px; }
+.vt-smpicons { background: var(--sk-text-component-background); border-radius: calc(var(--sk-label-rounding) * 2px / 3); }
+.vt-smpicon { position: absolute; cursor: pointer; overflow: visible; color: var(--sk-icon-button-off); transition: color 83ms linear; }
+.vt-smpicon:hover { color: var(--sk-icon-button-off-hover); } .vt-smpicon.down { color: var(--sk-icon-button-off-pressed); transition: none; }
+.vt-smpicon.on { color: var(--sk-icon-button-on); } .vt-smpicon.on:hover { color: var(--sk-icon-button-on-hover); } .vt-smpicon.on.down { color: var(--sk-icon-button-on-pressed); }
+.vt-smpdrop { position: absolute; inset: 0; background: var(--sk-overlay-screen); pointer-events: none; border-radius: inherit; }
+
+.vt-fname { position: absolute; font-size: 11.5px; color: color-mix(in srgb, var(--sk-heading-text) 38%, var(--sk-body)); letter-spacing: 0.02em; }
+.vt-fic { position: absolute; width: 7px; height: 4px; }
+.vt-hslide { background: var(--sk-linear-slider-unselected); border-radius: 4px; }
+.vt-hslide .fill { position: absolute; top: 0; bottom: 0; background: var(--sk-linear-slider); border-radius: 4px; }
+.vt-hslide .h { position: absolute; top: 0; bottom: 0; width: 15px; background: var(--sk-linear-slider-thumb); border-radius: 4px; }
+.vt-fscreen { cursor: crosshair; touch-action: none; }
+.vt-fsrc { position: absolute; }
+.vt-fin { background: var(--sk-text-component-background); border-radius: calc(var(--sk-label-rounding) * 8px / 9); display: flex; align-items: center; justify-content: center; font-size: 8.5px; color: color-mix(in srgb, var(--sk-body-text) 58%, var(--sk-text-component-background)); }
+.vt-fin.on { color: var(--sk-icon-button-on); }
+
+/* Modulator column */
+.vt-mod, .vt-midi { position: absolute; }
+.vt-sidetabs { background: var(--sk-modulation-button-unselected); border-radius: calc(var(--sk-body-rounding) * 1px) 0 0 calc(var(--sk-body-rounding) * 1px); overflow: hidden; }
+.vt-sidetabs > .vt-sidetab { padding-left: 8px; display: flex; justify-content: center; padding-top: 6px; font-size: 8.5px; color: color-mix(in srgb, var(--sk-text-component-text) 95%, var(--sk-modulation-button-unselected)); background: var(--sk-modulation-button-unselected); }
+.vt-sidetabs > .vt-sidetab.sel { background: var(--sk-modulation-button-selected); }
+.vt-modbody { background: var(--sk-body); border-radius: 0 calc(var(--sk-body-rounding) * 1px) calc(var(--sk-body-rounding) * 1px) 0; }
+.vt-voice { border-radius: calc(var(--sk-body-rounding) * 1px); }
+.vt-mag { position: absolute; right: 6px; top: 3px; color: color-mix(in srgb, var(--sk-text-component-text) 75%, var(--sk-widget-background)); font-size: 13px; cursor: pointer; z-index: 2; }
+.vt-curve { position: absolute; width: 10px; height: 10px; color: color-mix(in srgb, var(--sk-icon-button-off) 60%, var(--sk-body)); cursor: pointer; }
+.vt-curve.on { color: var(--sk-icon-button-on); }
+.vt-curve svg { width: 100%; height: 100%; }
+.vt-valbox { background: var(--sk-text-component-background); border-radius: calc(var(--sk-label-rounding) * 2px / 3); overflow: hidden; cursor: pointer; }
+.vt-valbox b { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-weight: 400; font-size: 10.5px; color: var(--sk-text-component-text); display: flex; justify-content: center; align-items: center; gap: 6px; }
+.vt-valbox > span { position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: var(--sk-label-background); text-align: center; font-size: 8.5px; line-height: 13px; }
+.vt-tempo { cursor: default; }
+.vt-sep { display: inline-block; width: 1px; height: 14px; background: var(--sk-icon-button-off); }
+.vt-noteicon { font-size: 12px; color: var(--sk-icon-button-off); cursor: pointer; min-width: 10px; }
+.vt-midline { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: color-mix(in srgb, var(--sk-body-text) 40%, var(--sk-widget-background)); }
+.vt-midicell { background: var(--sk-modulation-button-unselected); border-radius: calc(var(--sk-body-rounding) * 1px); display: flex; justify-content: center; padding-top: 6px; font-size: 7.6px; letter-spacing: 0; white-space: nowrap; color: color-mix(in srgb, var(--sk-text-component-text) 95%, var(--sk-modulation-button-unselected)); }
+.vt-num { background: var(--sk-text-component-background); border-radius: calc(var(--sk-label-rounding) * 2px / 3) calc(var(--sk-label-rounding) * 2px / 3) 0 0; display: flex; align-items: center; justify-content: center; font-size: 10.5px; color: var(--sk-text-component-text); }
+.vt-num.slope { cursor: ns-resize; touch-action: none; }
+.vt-num.slope svg { width: 100%; height: 100%; }
+.vt-note { width: 12px; height: 11px; margin-left: 6px; vertical-align: -1px; }
+
+/* Keyboard */
+.vt-keyboard { touch-action: none; cursor: pointer; }
+/* MidiKeyboard (Keyboard skin): Widget Secondary 1 / 2 keys, Widget Accent 2 hover, Widget Primary 1 down. */
+.vt-keyboard .wk { position: absolute; top: 0; bottom: 0; background: var(--sk-widget-secondary-1); border-radius: 0 0 calc(var(--sk-widget-rounded-corner) * 0.5px) calc(var(--sk-widget-rounded-corner) * 0.5px); }
+.vt-keyboard .bk { position: absolute; top: 0; height: 70%; background: var(--sk-widget-secondary-2); border-radius: 0 0 calc(var(--sk-widget-rounded-corner) * 0.5px) calc(var(--sk-widget-rounded-corner) * 0.5px); z-index: 1; }
+.vt-keyboard .wk.hover, .vt-keyboard .bk.hover { box-shadow: inset 0 0 0 100px var(--sk-widget-accent-2); }
+.vt-keyboard .on { background: var(--sk-widget-primary-1); }
+
+/* Pages share the centre */
+.vt-page { position: absolute; }
+
+/* Controls (vital/controls.tsx) */
+.vt-knob { position: absolute; cursor: ns-resize; touch-action: none; }
+.vt-knob svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vt-hslide { cursor: ew-resize; touch-action: none; }
+.vt-hslide .mod { position: absolute; top: -3px; bottom: -3px; border-top: 1px solid var(--sk-modulation-meter); border-bottom: 1px solid var(--sk-modulation-meter); pointer-events: none; }
+.vt-vscroll { cursor: ns-resize; touch-action: none; }
+.vt-tv { cursor: ns-resize; touch-action: none; }
+.vt-toggle { cursor: pointer; }
+/* PopupDisplay: the Popup Browser skin's Body, Border and Body Text (--vt-pb-*, DragGhost's SkinLayers). */
+.vt-bubble { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); background: var(--vt-pb-body); border: 1px solid var(--vt-pb-border); border-radius: calc(var(--vt-pb-body-rounding) * 1.25px); padding: 2px 7px; font-size: 9.5px; line-height: 12px; color: var(--vt-pb-body-text); white-space: nowrap; z-index: 40; pointer-events: none; }
+.vt-bubble.below { top: calc(100% + 4px); bottom: auto; }
+/* ModulationAmountKnob as the 1.5.5 capture draws it: a 24 pt Widget Background disc, the amount an arc
+   band from 46 % to 94 % of the radius in the ring's colour, the band growing inward to 27 % while the
+   ring is hovered or dragged (Vital's thickness 1 → 1.8). The rings are the ModulationManager's, so they
+   take the Modulation Drag Drop skin (--vt-mdd-*, DragGhost's SkinLayers) wherever they sit. */
+.vt-ring { position: absolute; width: 16.67px; height: 16.67px; z-index: 6; cursor: ns-resize; touch-action: none; }
+.vt-ring .vt-ringdot { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 0 0.5px var(--vt-mdd-widget-background); }
+.vt-ring .vt-ringdot::before { content: ''; position: absolute; inset: 3%; border-radius: 50%; box-shadow: 0 0 0 0.6px var(--vt-mdd-widget-background); }
+.vt-ring .vt-ringdot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--vt-mdd-widget-background); }
+.vt-ring.bypass { opacity: 0.45; }
+/* A drop target while a source is dragged: ModulationDestination's Lighten Screen (Modulation Drag Drop). */
+.vt .target::after { content: ''; position: absolute; inset: -2px; border-radius: calc(var(--vt-mdd-label-rounding) * 1.5px); background: var(--vt-mdd-lighten-screen); pointer-events: none; z-index: 4; }
+/* PopupMenu (the global popup colours): Popup Background, Body Text, Lighten Screen under the hovered
+   item, Widget Primary 1 (darkened) under the selected one. */
+.vt-menu { position: absolute; z-index: 60; display: flex; background: var(--sk-popup-background); border: 1px solid var(--sk-body); border-radius: calc(var(--sk-body-rounding) * 1.25px); padding: 4px 0; box-shadow: 0 6px 18px var(--sk-shadow); }
+.vt-menucol + .vt-menucol { border-left: 1px solid var(--sk-body-heading-background); }
+.vt-menuitem { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 0; color: var(--sk-body-text); font: inherit; font-size: 10px; height: 21px; padding: 0 8px; cursor: pointer; white-space: nowrap; }
+.vt-menuitem:hover { background: var(--sk-lighten-screen); }
+.vt-menuitem.on { background: color-mix(in srgb, var(--sk-widget-primary-1) 90%, black); color: var(--sk-text-component-text); }
+.vt-menuitem.dim { color: color-mix(in srgb, var(--sk-body-text) 40%, var(--sk-popup-background)); cursor: default; }
+.vt-menusep { display: block; height: 1px; margin: 4px 8px; background: var(--sk-body); }
+
+/* The live modulation meter (engine running, a voice playing): from the set value to the modulated one. */
+.vt-hslide .mod.live { top: auto; bottom: -4px; height: 2px; border: 0; background: var(--sk-modulation-meter-control); }
+
+/* Popup placements (SynthSlider popup placement) and inline value entry. */
+.vt-bubble.right { left: calc(100% + 4px); top: 50%; bottom: auto; transform: translateY(-50%); }
+.vt-bubble.left { left: auto; right: calc(100% + 4px); top: 50%; bottom: auto; transform: translateY(-50%); }
+.vt-entry { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52px; z-index: 60; background: var(--sk-text-editor-background);
+  border: 1px solid var(--sk-text-component-text); border-radius: calc(var(--sk-body-rounding) * 1px); color: var(--sk-text-component-text); font: inherit; font-size: 10px; text-align: center; padding: 1px 3px; }
+.vt-tv .vt-entry { width: 44px; }
+/* Hover thickens bars as OpenGlSlider::redoImage does knob arcs. */
+.vt-hslide.hover .h { box-shadow: 0 0 0 0.6px color-mix(in srgb, var(--sk-linear-slider-thumb) 60%, transparent); }
+.vt-vscroll.hover > i { box-shadow: 0 0 0 0.6px color-mix(in srgb, var(--sk-linear-slider-thumb) 60%, transparent); }
+.vt-vscroll .mod { position: absolute; left: -3px; right: -3px; border-left: 1px solid var(--sk-modulation-meter); border-right: 1px solid var(--sk-modulation-meter); pointer-events: none; }
+.vt-vscroll .mod.live { left: auto; right: -4px; width: 2px; border: 0; background: var(--sk-modulation-meter-control); }
+/* A depth ring thickens on hover (1.0 → 1.8). */
+.vt-ring.hot .vt-ringdot::after, .vt-ring:active .vt-ringdot::after { width: 27%; height: 27%; }
+
+/* Modulation source buttons (modulation_button.cpp / ModulationManager). The current modulator gets a
+   Modulation Meter Control border, 1 pt at rest and 2.6 pt while it's being dragged. */
+.vt-srcbtn.current { box-shadow: inset 0 0 0 0.7px var(--sk-modulation-meter-control); }
+.vt-srcbtn.current.dragging { box-shadow: inset 0 0 0 1.8px var(--sk-modulation-meter-control); }
+.vt-draghandle { position: absolute; fill: var(--sk-lighten-screen); opacity: 0; transition: opacity 0.11s linear; pointer-events: none; }
+.vt-draghandle.on { opacity: 1; }
+.vt-srcbtn:active .vt-draghandle.on { fill: rgb(from var(--sk-lighten-screen) r g b / calc(alpha * 2)); }
+.vt-srcexpand { position: absolute; border-radius: 3px; cursor: pointer; }
+.vt-srcexpand:hover, .vt-srcexpand.on { background: var(--sk-lighten-screen); }
+.vt-srccallout { position: absolute; z-index: 40; background: var(--sk-modulation-button-unselected); border: 1px solid var(--sk-body); border-radius: calc(var(--sk-body-rounding) * 1px); }
+.vt-dragghost { position: absolute; z-index: 50; border-radius: 50%; border-style: solid; border-color: var(--sk-modulation-meter-control); box-sizing: border-box; pointer-events: none; }
+.vt-tv { position: relative; }
+.vt-tvrings { position: absolute; left: 50%; bottom: -13px; width: 0; height: 12px; z-index: 6; }
+.vt-linmeter { position: absolute; width: 1.4px; pointer-events: none; }
+
+/* Transpose snap (transpose_quantize.cpp) and the unison viewer. */
+.vt-qbutton { cursor: pointer; }
+.vt-unison { cursor: ns-resize; touch-action: none; }
+.vt-snapcallout { position: absolute; z-index: 45; background: var(--sk-body); border: 1px solid var(--sk-popup-border); border-radius: calc(var(--sk-body-rounding) * 1px); box-shadow: 0 2px 8px var(--sk-shadow); touch-action: none; }
+.vt-snaptitle { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: center; color: var(--sk-body-text); font-weight: 300; }
+.vt-snapglobal { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; background: var(--sk-body-heading-background); border-radius: 3px; font-size: 7.5px; color: var(--sk-icon-button-off); cursor: pointer; }
+.vt-snapglobal.on { color: var(--sk-icon-button-on); }
+.vt-tempo .vt-kt { display: inline-block; min-width: 18px; text-align: center; }
+.vt-ktdiv { display: inline-block; width: 1px; height: 9px; margin: 0 3px; vertical-align: middle; background: var(--sk-lighten-screen); }
+
+/* Embedded parts (VitalSim parts): each section shown on its own, the gaps in the window colour. */
+.vt-partsview .vt-root { border-radius: 6px; }
+.vt-part { position: absolute; overflow: hidden; }
+.vt-partin { position: absolute; width: 1000px; height: 606px; }
+/* The signal flow over a set of parts (FlowLayer): audio and modulation drawn above the sections, never
+   in the way of the pointer. */
+.vt-flow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+.vt-flowlabel { font-weight: 600; letter-spacing: 0.04em; paint-order: stroke; stroke: #212428; stroke-width: 6px; }
+.vt-outlabel { position: absolute; display: flex; align-items: flex-end; padding-left: 6px; color: #e8e8e8; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }

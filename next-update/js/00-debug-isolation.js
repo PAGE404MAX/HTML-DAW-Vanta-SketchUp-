@@ -5,7 +5,10 @@
     // Preview and released site share an origin on Pages. Namespacing every
     // storage operation prevents preview autosave, settings, and clear() from
     // touching the released site's data, while remaining persistent on reload.
-    const prefix = '__vanta_next_update_v1__:';
+    // New main version starts fresh; the former preview namespace remains
+    // accessible with ?preview-data=1 and is never deleted.
+    const prefix = new URLSearchParams(location.search).get('preview-data') === '1'
+      ? '__vanta_next_update_v1__:' : '__vanta_main_v2__:';
     function isolated(storage) {
       function keys() {
         const found = [];

@@ -1,6 +1,6 @@
 # Vanta SketchUp — Music Studio
 
-A zero-dependency browser DAW. Pure HTML5 + CSS3 + Web Audio API + Canvas. No build step, no bundler, no npm.
+A static browser DAW using HTML, CSS and Web Audio. The main app needs no server-side components; the optional imported synth editor includes a prebuilt React interface and WebAssembly engine. Rebuilding that editor requires npm and Emscripten.
 
 ## Run locally
 
@@ -17,11 +17,11 @@ Or use any static server. The app uses strictly relative paths (`./css/...`, `./
 
 The FL-inspired toolbar groups menus and hints at the left, transport and time above pattern and window shortcuts, with Vanta's layer, synth, drum, keyboard and FX controls fitted into the same two rows. When space is tight, the VANTA button opens the remaining controls; at very narrow desktop widths the main racks can also scroll horizontally. Existing actions and keyboard shortcuts are unchanged. The optional browser regression is `NODE_PATH=/path/to/node_modules CHROME_PATH=/path/to/chromium node tests/toolbar-layout.test.js`.
 
-## Imported synth lite test (local preview only)
+## Imported synth lite test
 
-**Help → Test imported synth (lite)** opens an attribution notice, then a separate eight-voice sound test with a small set of controls. Stop DAW playback before starting it: initializing the engine may briefly interrupt audio. This is not a DAW channel; it does not play project notes or participate in project saves or WAV exports. Closing the test releases its separate audio context. It is loaded only on request.
+**Help → Test imported synth (lite)** opens an attribution notice, then a separate eight-voice test with an expanded synth editor. Stop DAW playback before starting it: initializing the engine may briefly interrupt audio. This is not a DAW channel; it does not play project notes or participate in project saves or WAV exports. Closing the test releases its separate audio context. It is loaded only on request.
 
-The preview is distributed under [GPLv3](./LICENSE.txt); see the [third-party notices](./third-party/imported-synth/NOTICE.txt), [complete preview source archive](./preview-source.zip), and [engine build instructions](./third-party/imported-synth/source/README.txt). Original third-party copyright and license notices remain in the source. The modified engine is about 1.6 MB uncompressed and used about 92 MiB of WebAssembly memory after initialization in one local measurement; actual browser memory and performance vary. The test's build requires Emscripten, although the built website itself remains static. The stable site outside this preview is not relicensed by this notice.
+This version is distributed under [GPLv3](./LICENSE.txt); see the [third-party notices](./third-party/imported-synth/NOTICE.txt), [complete source archive](./preview-source.zip), and [engine build instructions](./third-party/imported-synth/source/README.txt). Original third-party copyright and license notices remain in the source. The modified engine is about 1.6 MB uncompressed and used about 92 MiB of WebAssembly memory after initialization in one local measurement; actual browser memory and performance vary. The test's build requires Emscripten, although the built website itself remains static. The separate legacy app outside this directory is not relicensed by this notice.
 
 ## Add instruments
 
@@ -241,3 +241,9 @@ Three probes watch the main thread — rAF frame times (frozen frames + rolling 
 ## Issues (OOC NOTE)
 
 `SPACE = PLAY` issue will cause your projectt to stop playing the audio chip, but your tab will look like its playing still, beware, issue still not resolves
+
+## Current site and earlier data
+
+The site root opens this updated studio. It starts with a fresh browser-storage namespace; previous stable and preview data are not deleted. Use Help → Open previous version to return to the earlier stable app, or Help → Open earlier preview data to access the old preview namespace. Export or copy Song Data before switching. File → Paste Song Data and JSON load remain available in the current studio.
+
+The imported synth test now uses an expanded browser-port editor with Voice, Effects, Matrix, Advanced and wavetable tools. It is still separate from songs and WAV export, limited to eight voices, and loads only on request. It uses two WebAssembly engine instances, so memory use is substantially higher than the earlier small test; broad parity, accessibility and device performance have not been comprehensively verified.

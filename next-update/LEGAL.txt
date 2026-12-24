@@ -1,9 +1,9 @@
-VANTA PREVIEW — LICENSE AND SOURCE
+VANTA CURRENT VERSION — LICENSE AND SOURCE
 
-The original Vanta preview code in this directory is distributed under the GNU General Public License, version 3. Copyright remains with the respective copyright holders. You may use, modify and redistribute the covered code under that license. It is provided WITHOUT ANY WARRANTY, including any implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE.txt for the full license.
+The original Vanta code in this directory is distributed under the GNU General Public License, version 3. Copyright remains with the respective copyright holders. You may use, modify and redistribute the covered code under that license. It is provided WITHOUT ANY WARRANTY, including any implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE.txt for the full license.
 
 The imported synth includes third-party code. Original copyright and license notices are retained in its source; see third-party/imported-synth/NOTICE.txt for attribution and dependency notices. Some third-party files provide additional permissions or carry compatible licenses, as stated in their notices.
 
-The corresponding source for this preview, including the modified synth engine and its build scripts, is available in preview-source.zip. The engine source's README.txt gives rebuild instructions and identifies the Emscripten toolchain and its source. To recreate this source archive, run python3 package-source.py in this directory.
+The corresponding source for this Vanta version, including the modified synth engine and its build scripts, is available in preview-source.zip. The engine source's README.txt gives rebuild instructions and identifies the Emscripten toolchain and its source. To recreate this source archive, run python3 package-source.py in this directory.
 
-This notice applies to the preview in this directory; it does not relicense the separate stable site in the repository root.
+This notice applies to the Vanta version in this directory; it does not relicense the separate legacy app in the repository root.

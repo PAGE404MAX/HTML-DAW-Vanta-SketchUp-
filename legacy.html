@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  VANTA SKETCHUP  ·  music studio (GitHub Pages build)
+  ----------------------------------------------------------------------------
+  Zero dependencies. Pure HTML5 + CSS3 + Web Audio API + HTML5 Canvas.
+  DAW shell, also used for isolated test copies; scripts remain ordered.
+  Relative paths only — works at / and under /repo/.
+
+  QUICK START
+    SPACE        play / pause          SHIFT+SPACE  stop & rewind
+    TAB          open 3x Osc synth     ESC          close modal / popup
+    < > or , .   previous / next layer
+    S            slide-note mode       G            ghost notes
+    C            cycle note colour     F            fit pattern to view
+    ?            shortcut reference
+
+  Piano roll : drag empty grid to draw · drag body to move · drag right edge to
+  resize · ctrl/shift/right drag empty = marquee · right-click note = erase
+  (drag to sweep) · double-click note = properties · alt-click = toggle slide.
+  Velocity lane drag edits velocities (toggle to PAN with the VELOCITY button).
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vanta SketchUp — Music Studio</title>
+<script src="./js/00-debug-isolation.js"></script>
+<link rel="stylesheet" href="./css/app.css">
+  <!-- critical layout fix kept inline: F5 revalidates this document even when
+       heuristic cache holds old app.css/js — placed blocks size to their row -->
+  <style>#playlistView .plRow{position:relative}</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TOOLBAR ================= -->
+  <div id="toolbar">
+    <div class="tb-row">
+      <div id="trModeSeg" title="PAT = solo the layer you are viewing &middot; SONG = play every unmuted layer together">
+        <button data-tmode="pattern" class="on">PAT</button>
+        <button data-tmode="song">SONG</button>
+      </div>
+      <span id="trModeStat" title="What the transport is currently playing">PLAYING: ACTIVE LAYER ONLY</span>
+      <button class="big" id="btnPlay" title="Play / Pause (Space)">&#9654; PLAY</button>
+      <button class="big" id="btnStop" title="Stop &amp; rewind (Shift+Space)">&#9632;</button>
+      <button id="btnMetro" title="Metronome click track">METRO</button>
+      <div class="sep"></div>
+      <span class="lbl">BPM</span>
+      <input type="number" id="bpm" min="60" max="220" step="1" value="128">
+      <span class="lbl">Bars</span>
+      <select id="bars" title="Loop length">
+        <option>1</option><option>2</option><option selected>4</option><option>8</option>
+      </select>
+      <div class="sep"></div>
+      <span class="lbl">Master</span>
+      <input type="range" id="master" min="0" max="200" value="78" style="width:74px">
+      <span class="val" id="masterV">78</span>
+      <div class="sep"></div>
+
+      <div id="layerBox">
+        <button id="layerPrev" title="Previous layer (&lt; or ,)">&#9664;</button>
+        <button id="layerMinus" class="danger" title="Delete layer (Del + )">&#8722;</button>
+        <div id="layerLabel"><i id="layerSwatch"></i><span id="layerText">LAYER 1 / 3</span></div>
+        <button id="layerPlus" title="Add layer">&#43;</button>
+        <button id="layerNext" title="Next layer (&gt; or .)">&#9654;</button>
+      </div>
+      <div id="presetDd">
+        <button id="btnPreset" title="Load a preset instrument into this layer"><b id="presetName">SAW LEAD</b> &#9662;</button>
+        <div class="dropdown hidden" id="presetMenu"></div>
+      </div>
+      <button class="sq" id="btnMute" title="Mute layer (M)">M</button>
+      <button class="sq" id="btnSolo" title="Solo layer (S in header)">S</button>
+      <div class="sep"></div>
+
+      <span class="lbl">Note</span>
+      <div class="seg" id="colorSeg">
+        <button data-color="red" class="on" title="Crimson red notes (C to cycle)">RED</button>
+        <button data-color="black" title="Pitch black notes (C)">BLK</button>
+        <button data-color="white" title="Stark white notes (C)">WHT</button>
+        <button data-color="steel" title="Steel silver / chrome notes (C)">STL</button>
+        <button data-color="maroon" title="Blood maroon notes (C)">MRN</button>
+        <button data-color="ghost" title="Ghost grey notes (C)">GST</button>
+      </div>
+      <div class="spacer"></div>
+      <div id="layerTabs"></div>
+    </div>
+
+    <div class="tb-row">
+      <button id="btnSlide" title="Slide draw mode for new notes (S) &middot; Shift+S converts the selection">SLIDE</button>
+      <button id="btnGhost" class="ghost-on" title="Ghost notes from other layers (G)">GHOST</button>
+      <span id="modeBadge" title="Current pointer tool">DRAW</span>
+      <div class="sep"></div>
+      <span class="lbl">Snap</span>
+      <select id="snap" title="Grid snapping">
+        <option value="1">1/1 BAR</option>
+        <option value="0.5">1/2</option>
+        <option value="0.25" selected>1/4 BEAT</option>
+        <option value="0.125">1/8</option>
+        <option value="0.0625">1/16 STEP</option>
+        <option value="0.03125">1/32</option>
+        <option value="0.3333">1/3 TRIPLET</option>
+        <option value="0">NONE</option>
+      </select>
+      <div class="sep"></div>
+      <span class="lbl">Zoom</span>
+      <button class="icon" id="zoomOut" title="Zoom out">&#8722;</button>
+      <span class="val w" id="zoomV">1.00x</span>
+      <button class="icon" id="zoomIn" title="Zoom in">&#43;</button>
+      <button id="zoomReset" title="Reset zoom">FIT</button>
+      <div class="sep"></div>
+
+      <div class="menu">
+        <button id="btnTools">TOOLS &#9662;</button>
+        <div class="dropdown hidden" id="toolsMenu">
+          <div class="mtitle">Piano Roll</div>
+          <div class="mi" data-cmd="quantize">Quantize<span class="k">ALT+Q</span></div>
+          <div class="mi" data-cmd="legato">Legato<span class="k">CTRL+L</span></div>
+          <div class="mi" data-cmd="chop">Arpeggiate / Chop<span class="k">ALT+C</span></div>
+          <div class="mi" data-cmd="arpup">Arp Up<span class="k">&#8212;</span></div>
+          <div class="mi" data-cmd="arpdn">Arp Down<span class="k">&#8212;</span></div>
+          <div class="mi" data-cmd="staccato">Staccato<span class="k">&#8212;</span></div>
+          <div class="mi" data-cmd="humanize">Humanize<span class="k">&#8212;</span></div>
+          <div class="mi" data-cmd="randomize">Randomize<span class="k">ALT+R</span></div>
+          <div class="mi" data-cmd="chord">Strum / Chord<span class="k">ALT+H</span></div>
+          <div class="mi" data-cmd="chordgen">Chord Generator…<span class="k">—</span></div>
+          <div class="mi" data-cmd="flipv">Flip Vertical<span class="k">&#8212;</span></div>
+          <div class="mi" data-cmd="fliph">Flip Horizontal<span class="k">&#8212;</span></div>
+          <div class="mdiv"></div>
+          <div class="mtitle">Transpose</div>
+          <div class="mi" data-cmd="up1">Up Semitone<span class="k">SHIFT+&#8593;</span></div>
+          <div class="mi" data-cmd="dn1">Down Semitone<span class="k">SHIFT+&#8595;</span></div>
+          <div class="mi" data-cmd="up12">Up Octave<span class="k">CTRL+&#8593;</span></div>
+          <div class="mi" data-cmd="dn12">Down Octave<span class="k">CTRL+&#8595;</span></div>
+          <div class="mdiv"></div>
+          <div class="mtitle">Selection</div>
+          <div class="mi" data-cmd="selall">Select All<span class="k">CTRL+A</span></div>
+          <div class="mi" data-cmd="dupe">Duplicate<span class="k">CTRL+D</span></div>
+          <div class="mi" data-cmd="reverse">Reverse Order<span class="k">&#8212;</span></div>
+          <div class="mi" data-cmd="delete">Delete Selected<span class="k">DEL</span></div>
+        </div>
+      </div>
+      <button id="btnVelMode" title="Toggle velocity / pan lane">VELOCITY</button>
+      <button id="btnCopy" title="Copy selected (Ctrl+C)">COPY</button>
+      <button id="btnPaste" title="Paste (Ctrl+V)">PASTE</button>
+      <div class="spacer"></div>
+      <div class="sep"></div>
+      <button id="btnNew" title="Make new sequence (Ctrl+N)">NEW</button>
+      <button id="btnSave" title="Save project as .json">SAVE</button>
+      <button id="btnLoad" title="Load .json project">LOAD</button>
+      <button id="btnMidi" title="Import a Standard MIDI File (.mid)">MIDI</button>
+      <button id="btnWav" class="danger" title="Render loop offline to 16-bit PCM WAV">WAV</button>
+      <button id="btnSongData" title="Copy the whole song as one portable VANTA1 string">SONG DATA</button>
+      <div class="sep"></div>
+      <div id="themeDd">
+        <button id="btnTheme" title="UI theme (T to cycle)">THEME <b id="themeName" style="color:var(--accentTxt2);font-weight:600">VANTA</b> &#9662;</button>
+        <div class="dropdown hidden" id="themeMenu">
+          <div class="mi" data-theme-id="vanta">VANTA RED &amp; BLACK <span class="k">1</span></div>
+          <div class="mi" data-theme-id="mono">PURE MONOCHROME <span class="k">2</span></div>
+          <div class="mi" data-theme-id="paper">PAPER TERMINAL <span class="k">3</span></div>
+          <div class="mi" data-theme-id="chrome">MIDNIGHT CHROME <span class="k">4</span></div>
+          <div class="mi" data-theme-id="lime">LIME WHITE &amp; GREEN <span class="k">5</span></div>
+        </div>
+      </div>
+      <button id="btnHelp" class="sq" title="Keyboard shortcuts (?)">?</button>
+      <button class="big" id="btnKeys" title="BandLab-style typing keyboard — play the active layer with A S D F G H J K L ; and P while enabled">KEYS OFF</button>
+      <button class="big" id="btnDrum" title="Drum machine / kit browser (SHIFT+TAB or B)">DRUMS [B]</button>
+      <button class="big" id="btnFx" title="Open the effects chain for this layer">FX</button>
+      <button class="big" id="btnSynth" title="Open 3x Osc synthesizer (TAB)">SYNTH [TAB]</button>
+    </div>
+  </div>
+
+  <!-- ================= FL TYPING KEYBOARD ================= -->
+  <div id="flBar" class="hidden">
+    <div id="flHead">
+      <span class="flT">TYPING KEYBOARD</span>
+      <span class="flHint">BANDLAB LAYOUT &middot; 18 KEYS &middot; NUMBERS STAY SHORTCUTS</span>
+      <button id="flOctDown" title="Octave down (Z)">OCT &#8722;</button>
+      <span id="flOct">C3</span>
+      <button id="flOctUp" title="Octave up (C / X)">OCT &#43;</button>
+      <span id="flShift" title="Transpose from C3">+0 ST</span>
+      <span class="flNotesLbl">NOTES</span>
+      <span id="flNotes">&mdash;</span>
+      <button id="flPanic" title="Release every held note (Esc)">PANIC</button>
+    </div>
+    <div id="flMap"></div>
+  </div>
+
+  <!-- ================= STAGE ================= -->
+  <div id="stage">
+    <div id="rollWrap"><canvas id="roll"></canvas></div>
+    <div id="splitter" title="Drag to resize the velocity lane"></div>
+    <div id="laneWrap">
+      <canvas id="vel"></canvas>
+      <div id="noteProps" class="modalish">
+        <div id="npHead"><span>NOTE PROPERTIES</span><span class="npname" id="npName">C4</span></div>
+        <div class="npBody">
+          <div class="npRow"><span class="lbl">Pitch</span><input type="range" id="npPitch" min="0" max="72" step="1"><span class="val" id="npPitchV">C4</span></div>
+          <div class="npRow"><span class="lbl">Velocity</span><input type="range" id="npVel" min="1" max="127" step="1"><span class="val" id="npVelV">100</span></div>
+          <div class="npRow" id="npSlideRow">
+            <span class="lbl">Slide</span>
+            <div class="seg" id="npSlideType" style="flex:1 1 auto">
+              <button data-st="pitch" style="flex:1 1 0" title="Slide by a semitone offset from the target note">PITCH</button>
+              <button data-st="smooth" style="flex:1 1 0" title="Curved slide to this note's pitch">SMOOTH</button>
+              <button data-st="hold" style="flex:1 1 0" title="Slide to this note's pitch and stay there">HOLD</button>
+            </div>
+          </div>
+          <div class="npRow" id="npSemisRow">
+            <span class="lbl">Offset</span>
+            <input type="range" id="npSemis" min="-24" max="24" step="1" value="0">
+            <span class="val" id="npSemisV">+0</span>
+          </div>
+          <div id="npGlideInfo" style="font-size:8px;letter-spacing:.08em;color:#6E6E6E;line-height:1.5;margin:-2px 0 1px"></div>
+          <div class="npRow"><span class="lbl">Color</span>
+            <div class="seg" id="npColorSeg" style="flex:1 1 auto">
+              <button data-color="red" style="flex:1 1 0">RED</button>
+              <button data-color="black" style="flex:1 1 0">BLK</button>
+              <button data-color="white" style="flex:1 1 0">WHT</button>
+              <button data-color="steel" style="flex:1 1 0">STL</button>
+              <button data-color="maroon" style="flex:1 1 0">MRN</button>
+              <button data-color="ghost" style="flex:1 1 0">GST</button>
+            </div>
+          </div>
+          <div class="npBtns">
+            <button id="npSlide">SLIDE</button>
+            <button id="npDupe">DUPLICATE</button>
+            <button id="npClose" class="danger">CLOSE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SYNTH MODAL ================= -->
+  <div id="backdrop">
+    <div id="synth" role="dialog" aria-label="Vanta Synth">
+      <div id="synthHead">
+        <span class="brand">VANTA SYNTH<em>.</em></span>
+        <span class="tag">PER-LAYER SYNTHESIS</span>
+        <div class="shmid">
+          <button id="sPrev" title="Previous layer (&lt;)">&#9664;</button>
+          <button id="sMinus" class="danger" title="Delete layer">&#8722;</button>
+          <button id="sPlus" title="Add layer">&#43;</button>
+          <button id="sNext" title="Next layer (&gt;)">&#9654;</button>
+        </div>
+        <div id="synthLayer"><i class="dot" id="synthDot"></i><span id="synthLayerTxt">LAYER 1</span></div>
+        <button id="sMute" class="sq" title="Mute layer">M</button>
+        <button id="sSolo" class="sq" title="Solo layer">S</button>
+        <button id="sClose" title="Close (Esc / Tab)">&#10005;</button>
+      </div>
+
+      <div id="synthNav" aria-label="Synth controls">
+        <button id="synthSound" class="on" aria-pressed="true">SOUND</button>
+        <button id="synthAdvanced" aria-pressed="false">ADVANCED</button>
+        <span id="synthNavHint">OSCILLATORS · FILTER · ENVELOPE</span>
+        <button id="synthFx" title="Open this layer’s effects chain">EFFECTS ↗</button>
+      </div>
+      <div id="synthBody">
+        <div id="synthLeft">
+          <div id="oscBank"></div>
+          <div id="scopeBank"></div>
+        </div>
+
+        <div id="synthRight">
+          <div class="panel" id="synthFilter">
+            <div class="panelT"><span>FILTER</span><b id="fltRead">LP 2.4k</b></div>
+            <div class="row2" style="margin-bottom:7px">
+              <div class="seg" id="fltSeg" style="width:100%">
+                <button data-ft="lowpass" class="on" style="flex:1 1 0">LP</button>
+                <button data-ft="highpass" style="flex:1 1 0">HP</button>
+                <button data-ft="bandpass" style="flex:1 1 0">BP</button>
+                <button data-ft="notch" style="flex:1 1 0">NT</button>
+              </div>
+            </div>
+            <div class="ctl"><div class="ctlTop"><span class="lbl">Cutoff</span><span class="v" id="cutV">2400 Hz</span></div>
+              <input type="range" id="cut" min="0" max="1000" value="650"></div>
+            <div class="ctl"><div class="ctlTop"><span class="lbl">Resonance</span><span class="v" id="resV">0.70</span></div>
+              <input type="range" id="res" min="0" max="1000" value="120"></div>
+          </div>
+
+          <div class="panel" id="modPanel">
+            <div class="panelT"><span>MOD</span><b id="modRead">LFO OFF</b></div>
+            <div class="modRow">
+              <button id="modLfoOn" class="sq" title="Enable the single LFO">LFO</button>
+              <select id="modTarget" title="LFO destination">
+                <option value="cutoff">CUTOFF</option>
+                <option value="pitch">PITCH</option>
+                <option value="pan">PAN</option>
+                <option value="level">LEVEL</option>
+              </select>
+              <select id="modShape" title="LFO shape">
+                <option value="sine">SINE</option>
+                <option value="triangle">TRI</option>
+                <option value="sawtooth">SAW</option>
+                <option value="square">SQR</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Rate</span><span class="v" id="modRateV">2.00 Hz</span></div>
+                <input type="range" id="modRate" min="0" max="1000" value="150"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Amt</span><span class="v" id="modAmtV">0%</span></div>
+                <input type="range" id="modAmt" min="0" max="1000" value="0"></div>
+            </div>
+            <div class="row2" style="margin-top:5px">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">F Env</span><span class="v" id="modFenvAmtV">0%</span></div>
+                <input type="range" id="modFenvAmt" min="0" max="1000" value="500"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">F Dec</span><span class="v" id="modFenvDecV">250 ms</span></div>
+                <input type="range" id="modFenvDec" min="0" max="1000" value="354"></div>
+            </div>
+            <div class="row2" style="margin-top:5px">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Unison</span><span class="v" id="modUniVoicesV">1</span></div>
+                <input type="range" id="modUniVoices" min="1" max="4" step="1" value="1"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Width</span><span class="v" id="modUniWidthV">24%</span></div>
+                <input type="range" id="modUniWidth" min="0" max="1000" value="240"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="synthAmp">
+            <div class="panelT"><span>AMP ENVELOPE</span><b>ADSR</b></div>
+            <canvas id="envCanvas"></canvas>
+            <div class="row2" style="margin-top:7px">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Attack</span><span class="v" id="atkV">4</span></div>
+                <input type="range" id="atk" min="0" max="1000" value="10"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Decay</span><span class="v" id="decV">220</span></div>
+                <input type="range" id="dec" min="0" max="1000" value="300"></div>
+            </div>
+            <div class="row2" style="margin-top:5px">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Sustain</span><span class="v" id="susV">70%</span></div>
+                <input type="range" id="sus" min="0" max="1000" value="700"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Release</span><span class="v" id="relV">180</span></div>
+                <input type="range" id="rel" min="0" max="1000" value="260"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="synthVoice">
+            <div class="panelT"><span>VOICE</span><b id="polyRead">POLY</b></div>
+            <div class="row2">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Glide</span><span class="v" id="glideV">0 ms</span></div>
+                <input type="range" id="glide" min="0" max="1000" value="0"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Phase</span><span class="v" id="phaseV">0&deg;</span></div>
+                <input type="range" id="phase" min="0" max="1000" value="0"></div>
+            </div>
+            <div class="row2" style="margin-top:7px">
+              <div class="seg" id="polySeg" style="width:100%">
+                <button data-poly="poly" class="on" style="flex:1 1 0">POLY</button>
+                <button data-poly="mono" style="flex:1 1 0">MONO LEGATO</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel" id="synthOutput">
+            <div class="panelT"><span>OUTPUT</span></div>
+            <div class="row2">
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Level</span><span class="v" id="lvlV">80%</span></div>
+                <input type="range" id="lvl" min="0" max="1000" value="800" aria-label="Output level"></div>
+              <div class="ctl"><div class="ctlTop"><span class="lbl">Drive</span><span class="v" id="drvV">0%</span></div>
+                <input type="range" id="drv" min="0" max="1000" value="0" aria-label="Drive"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fxRack">
+        <div id="fxHead">
+          <span class="fxTitle">EFFECTS CHAIN <em>FX</em></span>
+          <span class="fxHint">DISTORTION &rarr; CHORUS &rarr; PHASER &rarr; DELAY &rarr; REVERB &rarr; COMPRESSOR</span>
+          <button id="fxClear" title="Bypass every effect on this layer">BYPASS ALL</button>
+          <button id="fxRandom" title="New random chain (keeps the layer notes)">RANDOM</button>
+        </div>
+        <div id="fxUnits"></div>
+      </div>
+
+      <div id="synthFoot">
+        <kbd>TAB</kbd><span>CLOSE</span><kbd>ESC</kbd><span>CLOSE</span>
+        <kbd>&lt;</kbd><kbd>&gt;</kbd><span>SWITCH LAYER</span>
+        <span style="margin-left:auto;color:var(--dim)">DRAG KNOBS UP OR DOWN · ARROW KEYS FOR FINE CONTROL</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= DRUM MACHINE ================= -->
+  <div id="drumPanel">
+    <div id="drumBox" role="dialog" aria-label="Drum machine">
+      <div id="drumHead">
+        <span class="brand">DRUM MACHINE<em>.</em></span>
+        <span class="tag">CHANNEL RACK</span>
+        <span id="modeLbl" title="PAT loops this pattern only &middot; SONG plays the whole arrangement">DRUMS</span>
+        <div id="drumModeSeg" title="PATTERN loops one drum block &middot; SONG plays the arrangement chain">
+          <button data-dmode="pattern" class="on" title="Loop only the drum pattern you are working on">PAT</button>
+          <button data-dmode="song" title="Chain drum patterns into an arrangement">SONG</button>
+        </div>
+        <button id="drumClear" title="Clear the current pattern">CLEAR</button>
+        <button id="drumMuteBtn" title="Mute the drum layer (M)">MUTE</button>
+        <span style="margin-left:auto;font-size:8.5px;letter-spacing:.12em;color:var(--dim)">CLICK A PAD TO PREVIEW &middot; DRAG A FILE ONTO A PAD</span>
+        <button id="drumClose" title="Close (Esc)">&#10005;</button>
+      </div>
+      <div id="drumBody">
+        <div id="drumLeft">
+          <div id="patternBar"></div>
+          <div id="padGroups"></div>
+          <div id="padGrid"></div>
+          <div id="stepWrap">
+            <div class="secT"><span>STEP SEQUENCER</span><b id="stepRead">1/16 &middot; 2 BARS</b></div>
+            <div id="stepBanner">SONG VIEW &mdash; READ ONLY &nbsp;<button id="bannerToPattern" style="height:16px;font-size:8px;padding:0 6px">BACK TO PATTERN</button></div>
+            <div id="stepGrid"></div>
+          </div>
+          <div id="songWrap">
+            <div id="songHead"><span>SONG ARRANGEMENT</span><b id="songCount">0 SLOTS</b>
+              <span class="sp">CLICK SLOT = AUDITION &middot; &#9664;&#9654; REORDER &middot; &#10005; REMOVE &middot; DBL-CLICK = REPEATS</span></div>
+            <div id="songStrip"></div>
+          </div>
+          <div id="padFoot">
+            <button id="drumReset">RESET TO SYNTH</button>
+            <button id="drumShowRoll" title="Switch the piano roll to the drum layer">EDIT IN ROLL</button>
+            <span class="hint">DRAG A SAMPLE FROM THE BROWSER &rarr; A PAD</span>
+          </div>
+        </div>
+        <div id="drumRight">
+          <div id="drumInsp">
+            <div class="flCwBar"><span class="flCwDot"></span><div class="name" id="inspName">KICK</div><span class="flCwTag">CHANNEL SETTINGS</span></div>
+            <div class="flKnobRow" id="inspMainKnobs">
+              <div class="dc"><div class="top"><span>LEVEL</span><b id="inspGainV">90%</b></div>
+                <input type="range" id="inspGain" min="0" max="100" value="90"></div>
+              <div class="dc"><div class="top"><span>PAN</span><b id="inspPanV">C</b></div>
+                <input type="range" id="inspPan" min="-100" max="100" value="0"></div>
+              <div class="dc"><div class="top"><span>TUNE</span><b id="inspPitchV">0 st</b></div>
+                <input type="range" id="inspPitch" min="-24" max="24" value="0"></div>
+            </div>
+            <div class="flTabs" id="inspTabs">
+              <button data-itab="smp" class="on">SMP</button>
+              <button data-itab="ins">INS</button>
+              <button data-itab="misc">MISC</button>
+            </div>
+            <div class="inspPage" id="inspSmp">
+              <canvas id="inspWave" width="600" height="110"></canvas>
+              <div class="inspMeta" id="inspMeta">SYNTH</div>
+              <div id="drumBtns">
+                <button id="inspReplace">REPLACE</button>
+                <button id="inspMute">MUTE</button>
+                <button id="inspPlay">PLAY</button>
+              </div>
+            </div>
+            <div class="inspPage hidden" id="inspIns">
+              <canvas id="inspEnv" width="600" height="86"></canvas>
+              <div class="flKnobRow" id="inspEnvKnobs">
+                <div class="dc" data-e="a"><div class="top"><span>ATTACK</span><b>0 ms</b></div>
+                  <input type="range" id="inspA" min="0" max="1000" value="0"></div>
+                <div class="dc" data-e="d"><div class="top"><span>DECAY</span><b>50 ms</b></div>
+                  <input type="range" id="inspD" min="0" max="2000" value="50"></div>
+                <div class="dc" data-e="s"><div class="top"><span>SUSTAIN</span><b>100%</b></div>
+                  <input type="range" id="inspS" min="0" max="100" value="100"></div>
+                <div class="dc" data-e="r"><div class="top"><span>RELEASE</span><b>0 ms</b></div>
+                  <input type="range" id="inspR" min="0" max="2000" value="0"></div>
+              </div>
+            </div>
+            <div class="inspPage hidden" id="inspMisc">
+              <div class="flMetaRow"><span>PAD GROUP</span><b id="inspGroup">&mdash;</b></div>
+              <div class="flMetaRow"><span>SOURCE</span><b id="inspSrc">BUILT-IN</b></div>
+              <div class="flBtnRow">
+                <button id="inspGroupSet">GROUP&hellip;</button>
+                <button id="inspGroupClr">UNGROUP</button>
+              </div>
+              <div class="inspHint">SHIFT+RMB ON A PAD QUICK-GROUPS IT &middot; SHIFT+CLICK SELECTS PADS &middot; ALT+G NAMES A GROUP</div>
+            </div>
+            <div id="drumDropHint">DROP AUDIO FILES ONTO ANY PAD &mdash; DROP SEVERAL AT ONCE TO FILL THE RACK IN ORDER.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= NEW SEQUENCE ================= -->
+  <div id="newSeq">
+    <div id="nsBox" role="dialog" aria-label="Make new sequence">
+      <div id="nsHead">
+        <span class="brand">NEW SEQUENCE<em>.</em></span>
+        <span class="tag">START CLEAN</span>
+        <button id="nsX">&#10005;</button>
+      </div>
+      <div id="nsBody">
+        <div class="nsLead">Set up a fresh sequence. <b>Your current pattern is kept in undo history</b> &mdash; press <b>Ctrl+Z</b> after creating to get it back.</div>
+        <div class="nsRow">
+          <span class="lbl">LAYERS</span>
+          <button class="icon" id="nsLayersMinus" title="Fewer layers">&#8722;</button>
+          <input type="number" id="nsLayers" min="1" max="8" step="1" value="3">
+          <button class="icon" id="nsLayersPlus" title="More layers">&#43;</button>
+          <span class="lbl" style="margin-left:10px">BARS</span>
+          <select id="nsBars"><option>1</option><option>2</option><option selected>4</option><option>8</option></select>
+          <span class="lbl" style="margin-left:10px">BPM</span>
+          <input type="number" id="nsBpm" min="60" max="220" step="1" value="128">
+        </div>
+        <div class="nsChoices" id="nsChoices">
+          <div class="nsChoice sel" data-mode="empty">
+            <i class="dot"></i>
+            <div><div class="t">EMPTY SEQUENCE</div>
+            <div class="d">Blank layers, default 3x Osc patch on each. Grid only &mdash; draw your own notes.</div></div>
+          </div>
+          <div class="nsChoice" data-mode="default">
+            <i class="dot"></i>
+            <div><div class="t">DEFAULT 3-LAYER SEQUENCE</div>
+            <div class="d">Reload the built-in demo: crimson lead, gliding white 808, black pluck.</div></div>
+          </div>
+          <div class="nsChoice" data-mode="keep">
+            <i class="dot"></i>
+            <div><div class="t">CLEAR NOTES, KEEP SOUNDS</div>
+            <div class="d">Wipe every note on every layer but keep the current 3x Osc patches and layer names.</div></div>
+          </div>
+        </div>
+        <div class="nsBtns">
+          <button id="nsCancel">CANCEL</button>
+          <button id="nsCreate" class="on">CREATE SEQUENCE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HELP ================= -->
+  <div id="help">
+    <div id="helpBox">
+      <div id="helpHead">
+        <span class="brand">KEYBOARD<em>.</em></span>
+        <span class="tag" style="font-size:8.5px;letter-spacing:.14em;color:var(--dim);border:1px solid var(--line2);padding:2px 5px">SHORTCUT REFERENCE</span>
+        <button id="helpClose">&#10005; CLOSE</button>
+      </div>
+      <div class="helpGrid">
+        <div class="helpCol">
+          <h4>TRANSPORT</h4>
+          <div class="hrow"><span>Play / Pause</span><span>SPACE</span></div>
+          <div class="hrow"><span>Stop &amp; rewind</span><span>SHIFT+SPACE</span></div>
+          <h4>PLAY THE LAYER (BANDLAB LAYOUT)</h4>
+          <div class="hrow"><span>Typing keyboard on / off</span><span>P &nbsp;/&nbsp; KEYS</span></div>
+          <div class="hrow"><span>White keys &middot; C D E F G A B C D E</span><span>A S D F G H J K L ;</span></div>
+          <div class="hrow"><span>Black keys &middot; C# D# F# G# A# C# D#</span><span>W E T Y U O P</span></div>
+          <div class="hrow"><span>Top of the range</span><span>[ &nbsp;]</span></div>
+          <div class="hrow"><span>Numbers / zoom keys stay shortcuts</span><span>NOT PLAYED</span></div>
+          <div class="hrow"><span>Octave down / up</span><span>Z / X (or C)</span></div>
+          <div class="hrow"><span>Jump to octave</span><span>F1 &#8230; F8</span></div>
+          <div class="hrow"><span>Release everything</span><span>ESC / PANIC</span></div>
+          <div class="hrow"><span>Play notes with the mouse</span><span>CLICK THE KEY MAP</span></div>
+          <h4>LAYERS</h4>
+          <div class="hrow"><span>Previous / Next layer</span><span>&lt; &nbsp; &gt; &nbsp;/&nbsp; , &nbsp;. &nbsp;/ PgUp PgDn</span></div>
+          <div class="hrow"><span>Add layer</span><span>+ BUTTON</span></div>
+          <div class="hrow"><span>Delete layer</span><span>&#8722; BUTTON</span></div>
+          <div class="hrow"><span>Mute / Solo layer</span><span>M / HEADER S</span></div>
+          <h4>RACK &middot; GROUPS &middot; MIXER</h4>
+          <div class="hrow"><span>Group selected pads &mdash; name popup</span><span>ALT+G</span></div>
+          <div class="hrow"><span>Quick-group a pad &middot; multi-select pads</span><span>SHIFT+RMB &middot; SHIFT+CLICK</span></div>
+          <div class="hrow"><span>Next / previous pad group</span><span>PgUp / PgDn</span></div>
+          <div class="hrow"><span>Separate drum clip into per-channel clips</span><span>PLAYLIST RMB &rarr; SEPARATE BY CHANNEL</span></div>
+          <div class="hrow"><span>Zip / unzip the channel rack</span><span>ALT+Z / ALT+U</span></div>
+          <div class="hrow"><span>Locate channel &harr; mixer insert</span><span>ALT+L</span></div>
+          <div class="hrow"><span>Clone channel (settings + notes)</span><span>RMB ON CHANNEL NAME</span></div>
+          <div class="hrow"><span>Select channels · menu acts on all selected</span><span>ALT+CLICK / ALT+LMB DRAG</span></div>
+          <div class="hrow"><span>Playlist clip menu</span><span>RMB ON A CLIP</span></div>
+          <h4>BROWSER &middot; LEFT</h4>
+          <div class="hrow"><span>Open / close the browser</span><span>F8</span></div>
+          <div class="hrow"><span>Search the kit, pads, presets</span><span>TYPE IN SEARCH</span></div>
+          <div class="hrow"><span>Load a folder of drums</span><span>LOAD FOLDER &middot; DROP A FOLDER</span></div>
+          <div class="hrow"><span>Sample &rarr; pad</span><span>DRAG ROW ONTO PAD</span></div>
+          <div class="hrow"><span>Audition / load highlighted sample</span><span>CLICK &middot; ENTER</span></div>
+          <div class="hrow"><span>Folder remembered across reloads</span><span>AUTOMATIC</span></div>
+          <h4>VIEW</h4>
+          <div class="hrow"><span>Zoom at the cursor</span><span>SHIFT+WHEEL</span></div>
+          <div class="hrow"><span>Scroll the roll</span><span>WHEEL</span></div>
+          <div class="hrow"><span>Zoom by steps</span><span>+ / &#8722; &nbsp;&middot;&nbsp; F = FIT</span></div>
+          <div class="hrow"><span>Fit pattern to view</span><span>F / FIT</span></div>
+          <div class="hrow"><span>Playlist &middot; Channel Rack &middot; Piano Roll</span><span>F5 &middot; F6 &middot; F7</span></div>
+          <div class="hrow"><span>Browser &middot; Mixer</span><span>F8 &middot; F9</span></div>
+          <div class="hrow"><span>Zoom time axis only</span><span>CTRL+WHEEL</span></div>
+          <h4>NOTES</h4>
+          <div class="hrow"><span>Draw note</span><span>DRAG EMPTY GRID</span></div>
+          <div class="hrow"><span>Move / Resize</span><span>DRAG BODY / RIGHT EDGE</span></div>
+          <div class="hrow"><span>Marquee select</span><span>CTRL+DRAG / SHIFT+DRAG</span></div>
+          <div class="hrow"><span>Erase</span><span>RIGHT CLICK / DRAG &middot; DOUBLE CLICK</span></div>
+          <div class="hrow"><span>Note properties</span><span>SHIFT + DOUBLE CLICK</span></div>
+          <div class="hrow"><span>Randomize velocity &middot; timing &middot; pitch</span><span>ALT+R</span></div>
+          <div class="hrow"><span>Flip selection vertical / horizontal</span><span>TOOLS &rarr; FLIP</span></div>
+          <div class="hrow"><span>Slide toggle on note</span><span>ALT+CLICK</span></div>
+          <div class="hrow"><span>Slide type / offset</span><span>SHIFT + DOUBLE CLICK &rarr; SLIDE ROW</span></div>
+          <div class="hrow"><span>Slide target rule</span><span>AUTO-ADDED IF MISSING</span></div>
+          <div class="hrow"><span>Slide speed</span><span>= SLIDE NOTE LENGTH</span></div>
+        </div>
+        <div class="helpCol">
+          <h4>EDIT</h4>
+          <div class="hrow"><span>Make new sequence</span><span>CTRL+N</span></div>
+          <div class="hrow"><span>Undo / Redo</span><span>CTRL+Z / CTRL+Y</span></div>
+          <div class="hrow"><span>Export WAV</span><span>CTRL+R</span></div>
+          <div class="hrow"><span>Select all</span><span>CTRL+A</span></div>
+          <div class="hrow"><span>Copy / Paste</span><span>CTRL+C / CTRL+V</span></div>
+          <div class="hrow"><span>Duplicate</span><span>CTRL+D / CTRL+B</span></div>
+          <div class="hrow"><span>Delete selected</span><span>DEL / BACKSPACE</span></div>
+          <div class="hrow"><span>Nudge time</span><span>&#8592; &#8594;</span></div>
+          <div class="hrow"><span>Transpose semitone</span><span>SHIFT+&#8593; &#8595;</span></div>
+          <div class="hrow"><span>Transpose octave</span><span>CTRL+&#8593; &#8595;</span></div>
+          <h4>TOOLS</h4>
+          <div class="hrow"><span>Quantize</span><span>ALT+Q</span></div>
+          <div class="hrow"><span>Legato</span><span>CTRL+L</span></div>
+          <div class="hrow"><span>Chop / Arpeggiate</span><span>ALT+C</span></div>
+          <div class="hrow"><span>Strum</span><span>ALT+H</span></div>
+          <div class="hrow"><span>Chord stamp (triad / 7th / power)</span><span>STAMP MENU</span></div>
+          <div class="hrow"><span>Snap drawn notes to scale</span><span>SNAP TOGGLE</span></div>
+          <div class="hrow"><span>Arp up / down &middot; staccato &middot; humanize</span><span>TOOLS MENU</span></div>
+          <h4>MODES</h4>
+          <div class="hrow"><span>Slide draw mode</span><span>S</span></div>
+          <div class="hrow"><span>Convert selection to slide</span><span>SHIFT+S</span></div>
+          <div class="hrow"><span>Ghost notes</span><span>G</span></div>
+          <div class="hrow"><span>Cycle note color</span><span>SHIFT+C</span></div>
+          <div class="hrow"><span>3x Osc modal</span><span>TAB</span></div>
+          <div class="hrow"><span>Drum machine / kit browser</span><span>SHIFT+TAB &middot; B</span></div>
+          <div class="hrow"><span>Audition kit samples</span><span>&#8593; / &#8595;</span></div>
+          <div class="hrow"><span>Collapse / expand kit folders</span><span>&#8592; / &#8594;</span></div>
+          <div class="hrow"><span>Load sample to pad</span><span>ENTER</span></div>
+          <div class="hrow"><span>UI theme (cycle) &middot; presets</span><span>T &middot; 1-0</span></div>
+          <div class="hrow"><span>Pattern / song transport</span><span>SHIFT+P &nbsp;&middot;&nbsp; TOOLBAR</span></div>
+          <div class="hrow"><span>Swing shuffle amount</span><span>CHANNEL RACK SLIDER</span></div>
+          <div class="hrow"><span>Metronome click track</span><span>METRO BUTTON</span></div>
+          <div class="hrow"><span>Close modal / popup</span><span>ESC</span></div>
+          <h4>MOUSE</h4>
+          <div class="hrow"><span>Audition key</span><span>DRAG PIANO KEYS</span></div>
+          <div class="hrow"><span>Seek playhead</span><span>CLICK RULER</span></div>
+          <div class="hrow"><span>Loop region</span><span>DRAG RULER EDGES</span></div>
+          <div class="hrow"><span>Velocity / Pan edit</span><span>DRAG LANE STEMS</span></div>
+          <div class="hrow"><span>Step velocity (channel rack)</span><span>DRAG STEP / WHEEL</span></div>
+          <div class="hrow"><span>Rack channel menu &middot; step playhead</span><span>RIGHT-CLICK NAME</span></div>
+          <div class="hrow"><span>Playlist tools &middot; zoom</span><span>TOOLBAR &middot; &#8722; / +</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+<input type="file" id="midiInput" accept=".mid,.midi,audio/midi,audio/x-midi" style="display:none">
+<input type="file" id="kitInput" webkitdirectory directory multiple style="display:none">
+<input type="file" id="sampleInput" accept="audio/*" multiple style="display:none">
+<script src="./js/00-core-engine.js"></script>
+<script src="./js/00-ui-performance.js"></script>
+<script src="./js/01-roll-renderer.js"></script>
+<script src="./js/02-interaction.js"></script>
+<script src="./js/03-synth-ui.js"></script>
+<script src="./js/04-ui-upgrade.js"></script>
+<script src="./js/05-themes-upgrade.js"></script>
+<script src="./js/07-mobile.js"></script>
+<script src="./js/08-advanced-playlist.js"></script>
+<script src="./js/09-fl-features.js"></script>
+<script src="./js/10-side-browser.js"></script>
+<script src="./js/11-lag-finder.js"></script>
+<script src="./js/12-menubar.js"></script>
+<script src="./js/13-playlist-menu.js"></script>
+<script src="./js/14-window-manager.js"></script>
+<script src="./js/15-song-data.js"></script>
+<script src="./js/16-debug-lab.js"></script>
+<script src="./js/17-audio-diagnostics.js"></script>
+<script src="./js/18-chord-generator.js"></script>
+<script src="./js/19-midi-browser.js"></script>
+<script src="./js/20-slicer.js"></script>
+<script src="./js/21-master-visualizer.js"></script>
+<script src="./js/22-chipbox.js"></script>
+</body>
+</html>

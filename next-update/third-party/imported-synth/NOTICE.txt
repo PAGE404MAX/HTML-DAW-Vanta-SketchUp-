@@ -10,6 +10,7 @@ The engine and browser-port code are licensed under the GNU General Public Licen
 Included third-party dependencies:
 - nlohmann/json 3.1.2, copyright 2013–2018 Niels Lohmann, MIT license. The full license is in source/vital-src/third_party/json/json.h.
 - KISS FFT, copyright 2003–2010 Mark Borgerding, BSD 3-Clause license. See source/vital-src/third_party/kissfft/COPYING and LICENSES/BSD-3-Clause.
+- React and React DOM 19.3.1, Scheduler (React) and fflate 0.8.2: MIT licenses and npm-distributed package sources are included under ui-source/third-party/. The expanded web editor comes from the same GPLv3 browser port, with local modifications described in ui-source/README.txt.
 - Emscripten 6.0.9 and runtime components including musl, compiler-rt, libc++, libc++abi, libunwind and dlmalloc: see licenses/emscripten/ for the included license and copyright texts. Corresponding Emscripten sources are at https://github.com/emscripten-core/emscripten/tree/6.0.9. The exact runtime dependency inventory has not been independently audited.
 
-Changes and build information: see source/README.txt. No Vital free-version preset pack, upstream service integration, JUCE UI, font or skin is intentionally included. The test uses the engine's generated initial sound. The provenance review is not exhaustive.
+Changes and build information: see source/README.txt. No Vital free-version preset pack, upstream service integration, JUCE UI or font is intentionally included. The expanded editor includes the upstream open-source default skin and the browser port’s own skins, and generates its initial sound. The provenance review is not exhaustive.

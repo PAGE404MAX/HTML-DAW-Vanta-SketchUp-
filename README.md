@@ -1,12 +1,10 @@
 # Vanta SketchUp — Music Studio
 
-A zero-dependency browser DAW. Pure HTML5 + CSS3 + Web Audio API + Canvas. No build step, no bundler, no npm.
+The current studio is in [next-update/](next-update/README.md) and opens automatically from the site root. It is served as static files; the separate imported synth test uses a prebuilt WebAssembly engine and React editor. That version is licensed under [GPLv3](next-update/LICENSE.txt), with [source](next-update/preview-source.zip) and [third-party notices](next-update/third-party/imported-synth/NOTICE.txt).
 
-## Preview the next update
+The current studio starts with fresh browser storage. Existing data is not deleted: choose **Help → Open previous version** for the earlier stable app, or **Help → Open earlier preview data** for the prior preview namespace. Export JSON or copy Song Data before switching. The imported synth remains a separate eight-voice Help test, not a song instrument.
 
-The current site remains the default. To try the unfinished update, open **Help → Preview next update**; use the same switch to return. Save your song as JSON before switching. The preview has separate browser storage and does not automatically copy the current site's autosave, settings, or sample-browser data. You can load an exported JSON project in either version; keep your original backup.
-
-This temporary switch and the preview directory are intended to be removed when the update is approved and promoted. The preview's implementation notes and incomplete items are in [its README](next-update/README.md) and the [desktop audit](docs/desktop-audit.md).
+The historical documentation below describes the earlier app; see the [current studio README](next-update/README.md) for its features and limitations.
 
 ## Run locally
 

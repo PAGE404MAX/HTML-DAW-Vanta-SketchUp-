@@ -1943,3 +1943,7 @@ body #toolbar #tapTempo:focus-visible{outline:2px solid var(--hi);outline-offset
 #pianoRollView #pianoStrip{min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin}
 #pianoRollView #pianoStrip>*{flex-shrink:0}
 #pianoRollView #pianoStrip::-webkit-scrollbar{height:3px}
+
+/* Expanded imported editor remains opt-in and is destroyed on close. */
+#importSynthStatus.is-running{width:min(1280px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow:auto}
+#importSynthFrame{display:block;width:100%;height:min(760px,calc(100vh - 180px));min-height:420px;border:1px solid var(--line3);background:var(--panel)}

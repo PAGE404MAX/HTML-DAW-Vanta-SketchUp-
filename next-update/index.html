@@ -701,25 +701,14 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
   <h2 id="importSynthStatusTitle">Test imported synth (lite)</h2>
   <section id="importSynthNotice">
     <p id="importSynthStatusDescription"><strong>THIS IS AN IMPORT.</strong> This test uses an adaptation of the open-source Vital synthesizer, including code copyright Matt Tytel and other contributors. It is not endorsed by or affiliated with the original authors.</p>
-    <p>This preview is distributed under the GNU GPL version 3, without warranty. You may modify and share it under the license. See the <a href="./LICENSE.txt" target="_blank" rel="noopener noreferrer">license</a>, <a href="./third-party/imported-synth/NOTICE.txt" target="_blank" rel="noopener noreferrer">notices</a>, <a href="./preview-source.zip">complete preview source</a> and <a href="./third-party/imported-synth/source/README.txt" target="_blank" rel="noopener noreferrer">build instructions</a>.</p>
-    <p>This is a separate eight-voice sound test, not a DAW channel. Stop playback before starting: initializing the engine can briefly interrupt audio.</p>
+    <p>This Vanta version is distributed under the GNU GPL version 3, without warranty. You may modify and share it under the license. See the <a href="./LICENSE.txt" target="_blank" rel="noopener noreferrer">license</a>, <a href="./third-party/imported-synth/NOTICE.txt" target="_blank" rel="noopener noreferrer">notices</a>, <a href="./preview-source.zip">complete Vanta source</a> and <a href="./third-party/imported-synth/source/README.txt" target="_blank" rel="noopener noreferrer">build instructions</a>.</p>
+    <p>This is a separate eight-voice test, not a DAW channel and not included in project playback or WAV export. The expanded editor uses two engine instances for audio and wavetable editing; it can use over 180 MiB of WebAssembly memory. Stop playback before starting, as initialization can interrupt audio.</p>
     <p id="importSynthWarning" role="status" aria-live="polite"></p>
     <div class="importSynthActions"><button type="button" id="importSynthCancel" autofocus>Cancel</button><button type="button" id="importSynthStart">Start test</button></div>
   </section>
   <section id="importSynthPanel" hidden aria-label="Imported synth test controls">
-    <p id="importSynthState" role="status" aria-live="polite">Preparing audio…</p>
-    <div class="importSynthControls">
-      <label>Filter <select data-import-param="filter_1_on" disabled><option value="0">Off</option><option value="1">On</option></select></label>
-      <label>Cutoff <input type="range" data-import-param="filter_1_cutoff" min="8" max="136" step="1" value="60" disabled></label>
-      <label>Resonance <input type="range" data-import-param="filter_1_resonance" min="0" max="1" step="0.01" value="0.5" disabled></label>
-      <label>Attack <input type="range" data-import-param="env_1_attack" min="0" max="1.3" step="0.01" value="0.1495" disabled></label>
-      <label>Release <input type="range" data-import-param="env_1_release" min="0" max="1.3" step="0.01" value="0.5476" disabled></label>
-      <label>Unison <input type="range" data-import-param="osc_1_unison_voices" min="1" max="4" step="1" value="1" disabled></label>
-    </div>
-    <p>Hold a key to play. The test is separate from project playback and WAV export.</p>
-    <div id="importSynthKeys" class="importSynthKeys" aria-label="Test keyboard">
-      <button type="button" data-note="60" disabled>C4</button><button type="button" data-note="62" disabled>D4</button><button type="button" data-note="64" disabled>E4</button><button type="button" data-note="65" disabled>F4</button><button type="button" data-note="67" disabled>G4</button><button type="button" data-note="69" disabled>A4</button><button type="button" data-note="71" disabled>B4</button><button type="button" data-note="72" disabled>C5</button>
-    </div>
+    <p id="importSynthState" role="status" aria-live="polite">Click inside the editor to start its audio. This test is separate from your song.</p>
+    <iframe id="importSynthFrame" title="Imported wavetable synth test" allow="midi" loading="lazy"></iframe>
     <div class="importSynthActions"><button type="button" id="importSynthClose">Close test</button></div>
   </section>
 </dialog>
