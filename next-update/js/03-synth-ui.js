@@ -695,7 +695,7 @@ function renderDrumPanel() {
     if (state.drumGroup && (d.group || "") !== state.drumGroup) continue;
     const count = L ? L.notes.filter(function(n) { return PITCH_MAX - n.pitch === i && n.start < PATTERN_LEN * 8; }).length : 0;
     html += '<div class="pad' + (drumUI.sel === i ? " sel" : "") + (d.muted ? " muted" : "") + ((drumUI.groupSel && drumUI.groupSel.has(i)) ? " gsel" : "") +
-      '" data-pad="' + i + '">' + padLabel(i) +
+      '" data-pad="' + i + '" role="button" tabindex="0" title="Click to preview; drop a sample; Alt-click to mute; right-click to clear notes" aria-label="Select and preview ' + escapeHtml(d.name) + '">' + padLabel(i) +
       '<div class="pi">' + (count ? "\u25cf" + count : "") + '</div>' +
       '<div class="meter"><i id="pm' + i + '"></i></div>' +
       '<div class="drop">DROP</div></div>';
@@ -731,6 +731,7 @@ function paintPatternOnGrid(p, liveStep) {
     const key = el.dataset.pad + ":" + el.dataset.step;
     const has = !!on[key];
     el.classList.toggle("on", has);
+    if (el.getAttribute("aria-pressed") !== String(has)) el.setAttribute("aria-pressed", String(has));
     el.classList.toggle("ghost", has && on[key][0] < 70);
     el.classList.toggle("play", +el.dataset.step === liveStep);
   });
@@ -784,6 +785,9 @@ function renderSongStrip() {
     cnt.textContent = (S.mode === "song" ? slots + " SLOT" + (slots === 1 ? "" : "S") + " \u00b7 " + bars + " BAR" + (bars === 1 ? "" : "S") : "PATTERN MODE");
   }
   $("#stepWrap").classList.toggle("readonly", S.mode === "song");
+  $("#drumBox").classList.toggle("drum-song-mode", S.mode === "song");
+  $("#drumEditHint").textContent = S.mode === "song" ? "SWITCH TO PATTERN TO EDIT" : "CLICK STEPS TO BUILD A BEAT";
+  $$("#stepGrid .step").forEach(function(el) { el.setAttribute("aria-disabled", String(S.mode === "song")); });
   if (S.mode === "pattern") {
     strip.innerHTML = '<div id="songHint">PATTERN MODE &mdash; THE DRUM MACHINE LOOPS <b style="color:var(--hi);margin:0 5px">' +
       escapeHtml((currentPattern() || {}).name || "PATTERN A") + '</b> &nbsp;&middot;&nbsp; HIT <b style="color:var(--accentTxt2);margin:0 5px">SONG</b> TO CHAIN PATTERNS INTO A SONG</div>';
@@ -846,9 +850,11 @@ function renderStepGrid() {
   if (!grid) return;
   let html = "";
   for (let r = 0; r < state.drums.length; r++) {
+    if (state.drumGroup && (state.drums[r].group || "") !== state.drumGroup) continue;
     for (let c = 0; c < STEP_COUNT; c++) {
       html += '<div class="step' + (c % 16 === 0 ? " bbar" : c % 4 === 0 ? " b4" : "") +
-        '" data-pad="' + r + '" data-step="' + c + '" title="' +
+        '" data-pad="' + r + '" data-step="' + c + '" role="button" tabindex="0" aria-pressed="false" aria-label="' +
+        escapeHtml(state.drums[r].name) + " · step " + (c + 1) + '" title="' +
         escapeHtml(state.drums[r].name) + " · step " + (c + 1) + '"></div>';
     }
   }
@@ -859,11 +865,19 @@ function renderStepGrid() {
     ? "SONG \u00b7 THE PATTERN UNDER THE PLAYHEAD"
     : "1/16 \u00b7 32 STEPS \u00b7 " + ((currentPattern() || {}).name || "PATTERN A") + " \u00b7 LOOPED";
   $$("#stepGrid .step").forEach(function(el) {
-    el.addEventListener("pointerdown", function(e) {
+    function activate(e) {
       e.preventDefault();
+      drumUI.sel = +el.dataset.pad;
+      renderInspector();
+      $$("#padGrid .pad").forEach(function(p) { p.classList.toggle("sel", +p.dataset.pad === drumUI.sel); });
       toggleStep(+el.dataset.pad, +el.dataset.step, e.shiftKey);
+    }
+    el.addEventListener("pointerdown", activate);
+    el.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" || e.key === " ") activate(e);
     });
   });
+  $$("#stepGrid .step").forEach(function(el) { el.setAttribute("aria-disabled", String(S.mode === "song")); });
   syncStepGrid();
 }
 
@@ -926,6 +940,7 @@ function syncStepGrid() {
     const key = el.dataset.pad + ":" + el.dataset.step;
     const has = !!on[key];
     el.classList.toggle("on", has);
+    if (el.getAttribute("aria-pressed") !== String(has)) el.setAttribute("aria-pressed", String(has));
     el.classList.toggle("ghost", has && on[key][0].vel < 70);
     el.classList.toggle("play", +el.dataset.step === live);
   });
@@ -1356,6 +1371,14 @@ function wirePadEvents() {
       if (e.altKey) { state.drums[i].muted = !state.drums[i].muted; renderDrumPanel(); return; }
       previewPad(i);
     });
+    el.addEventListener("keydown", function(e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      drumUI.sel = i;
+      renderInspector();
+      $$("#padGrid .pad").forEach(function(p) { p.classList.toggle("sel", +p.dataset.pad === i); });
+      previewPad(i);
+    });
     el.addEventListener("contextmenu", function(e) { e.preventDefault(); });
     // drag & drop a sample onto the pad
     el.addEventListener("dragover", function(e) { e.preventDefault(); el.classList.add("drag"); });
@@ -1403,6 +1426,14 @@ function handleSampleFiles(fileListObj) {
 }
 
 function wireDrumUI() {
+  $$("[data-drum-bar]").forEach(function(button) {
+    button.addEventListener("click", function() {
+      const viewport = $("#drumRackViewport");
+      const target = $("#stepGrid .step[data-step=\"" + (+button.dataset.drumBar * 16) + "\"]");
+      const first = $("#stepGrid .step[data-step=\"0\"]");
+      if (target && first) viewport.scrollLeft = target.offsetLeft - first.offsetLeft;
+    });
+  });
   $("#btnDrum").addEventListener("click", function() { openDrums(); });
   $("#btnFx").addEventListener("click", function() {
     ac();

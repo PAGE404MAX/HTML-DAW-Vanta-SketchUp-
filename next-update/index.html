@@ -27,7 +27,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vanta SketchUp — Music Studio</title>
 <script src="./js/00-debug-isolation.js"></script>
-<link rel="stylesheet" href="./css/app.css?v=import-synth-lite-1">
+<link rel="stylesheet" href="./css/app.css?v=drum-rack-1">
   <!-- critical layout fix kept inline: F5 revalidates this document even when
        heuristic cache holds old app.css/js — placed blocks size to their row -->
   <style>
@@ -453,7 +453,7 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
         <span class="tag">CHANNEL RACK</span>
         <span id="modeLbl" title="PAT loops this pattern only &middot; SONG plays the whole arrangement">DRUMS</span>
         <div id="drumModeSeg" title="PATTERN loops one drum block &middot; SONG plays the arrangement chain">
-          <button data-dmode="pattern" class="on" title="Loop only the drum pattern you are working on">PAT</button>
+          <button data-dmode="pattern" class="on" title="Loop only the drum pattern you are working on">PATTERN</button>
           <button data-dmode="song" title="Chain drum patterns into an arrangement">SONG</button>
         </div>
         <button id="drumClear" title="Clear the current pattern">CLEAR</button>
@@ -465,11 +465,20 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
         <div id="drumLeft">
           <div id="patternBar"></div>
           <div id="padGroups"></div>
-          <div id="padGrid"></div>
           <div id="stepWrap">
-            <div class="secT"><span>STEP SEQUENCER</span><b id="stepRead">1/16 &middot; 2 BARS</b></div>
+            <div class="secT drumSequencerHead">
+              <span>STEP SEQUENCER <small id="drumEditHint">CLICK STEPS TO BUILD A BEAT</small></span>
+              <div class="drumStepNav"><b id="stepRead">1/16 &middot; 2 BARS</b><button type="button" data-drum-bar="0" title="Show steps 1–16">BAR 1</button><button type="button" data-drum-bar="1" title="Show steps 17–32">BAR 2 &rarr;</button></div>
+            </div>
             <div id="stepBanner">SONG VIEW &mdash; READ ONLY &nbsp;<button id="bannerToPattern" style="height:16px;font-size:8px;padding:0 6px">BACK TO PATTERN</button></div>
-            <div id="stepGrid"></div>
+            <div id="drumRackViewport" tabindex="0" aria-label="Drum channels and steps. Scroll horizontally for bar two.">
+              <div id="drumRackRows">
+                <div class="drumChannelHeading">CHANNEL / SAMPLE</div>
+                <div class="drumRuler" aria-hidden="true"><span>BAR 1 &nbsp;·&nbsp; 1</span><span>2</span><span>3</span><span>4</span><span>BAR 2 &nbsp;·&nbsp; 1</span><span>2</span><span>3</span><span>4</span></div>
+                <div id="padGrid"></div>
+                <div id="stepGrid"></div>
+              </div>
+            </div>
           </div>
           <div id="songWrap">
             <div id="songHead"><span>SONG ARRANGEMENT</span><b id="songCount">0 SLOTS</b>
@@ -479,7 +488,7 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
           <div id="padFoot">
             <button id="drumReset">RESET TO SYNTH</button>
             <button id="drumShowRoll" title="Switch the piano roll to the drum layer">EDIT IN ROLL</button>
-            <span class="hint">DRAG A SAMPLE FROM THE BROWSER &rarr; A PAD</span>
+            <span class="hint">DRAG A SAMPLE FROM THE BROWSER &rarr; A CHANNEL</span>
           </div>
         </div>
         <div id="drumRight">
@@ -494,17 +503,17 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
                 <input type="range" id="inspPitch" min="-24" max="24" value="0"></div>
             </div>
             <div class="flTabs" id="inspTabs">
-              <button data-itab="smp" class="on">SMP</button>
-              <button data-itab="ins">INS</button>
+              <button data-itab="smp" class="on">SAMPLE</button>
+              <button data-itab="ins">ENVELOPE</button>
               <button data-itab="misc">MISC</button>
             </div>
             <div class="inspPage" id="inspSmp">
               <canvas id="inspWave" width="600" height="110"></canvas>
               <div class="inspMeta" id="inspMeta">SYNTH</div>
               <div id="drumBtns">
-                <button id="inspReplace">REPLACE</button>
+                <button id="inspReplace">LOAD SAMPLE</button>
                 <button id="inspMute">MUTE</button>
-                <button id="inspPlay">PLAY</button>
+                <button id="inspPlay">PREVIEW</button>
               </div>
             </div>
             <div class="inspPage hidden" id="inspIns">
@@ -529,7 +538,7 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
               </div>
               <div class="inspHint">SHIFT+RMB ON A PAD QUICK-GROUPS IT &middot; SHIFT+CLICK SELECTS PADS &middot; ALT+G NAMES A GROUP</div>
             </div>
-            <div id="drumDropHint">DROP AUDIO FILES ONTO ANY PAD &mdash; DROP SEVERAL AT ONCE TO FILL THE RACK IN ORDER.</div>
+            <div id="drumDropHint">SELECT A CHANNEL TO EDIT IT. DROP AUDIO ON A CHANNEL, OR USE LOAD SAMPLE.</div>
           </div>
         </div>
       </div>
@@ -721,7 +730,7 @@ setTimeout(function(){var d=document.getElementById('vantaDiagnostic'),a=documen
 <script defer src="./js/01-roll-renderer.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/02-interaction.js?v=clip-drum-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/ui/knob.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
-<script defer src="./js/03-synth-ui.js?v=clip-drum-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
+<script defer src="./js/03-synth-ui.js?v=drum-rack-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/04-ui-upgrade.js?v=clip-drum-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/05-themes-upgrade.js?v=clip-drum-1" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
 <script defer src="./js/07-mobile.js" onload="__vantaBootModule(true)" onerror="__vantaBootModule(false)"></script>
